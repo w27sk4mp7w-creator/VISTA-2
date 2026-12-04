@@ -25,7 +25,6 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
       ratio="16 / 10"
       sizes="(min-width: 1200px) 560px, (min-width: 768px) 50vw, 100vw"
     />
-    <p class="office-card__category">{office.category}</p>
   </div>
   <div class="office-card__body">
     <h3 class="office-card__name"><Phrase text={office.name} /></h3>
@@ -64,55 +63,40 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
     display: flex;
     flex-direction: column;
     height: 100%;
-    overflow: hidden;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
     background: #ffffff;
     transition: border-color 0.2s;
   }
   .office-card:hover {
     border-color: var(--accent);
   }
-  .office-card__media {
-    position: relative;
-  }
-  .office-card__media :global(.photo),
-  .office-card__media :global(.photo-placeholder) {
-    border-radius: 0;
-    border: 0;
-  }
-  .office-card__category {
-    position: absolute;
-    left: 14px;
-    top: 14px;
-    margin: 0;
-    padding: 0.05em 1em;
-    border-radius: 999px;
-    background: var(--accent);
-    color: #ffffff;
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    line-height: 1.8;
-  }
   .office-card__body {
     display: flex;
     flex-direction: column;
     flex: 1;
-    padding: clamp(20px, 3vw, 30px);
-    border-top: 4px solid var(--accent);
+    padding: clamp(24px, 3.4vw, 36px);
   }
   .office-card__name {
-    margin: 0 0 0.4em;
+    margin: 0 0 0.6em;
     color: var(--accent-dark);
-    font-size: 1.45rem;
+    font-size: 1.4rem;
+    letter-spacing: 0.12em;
+  }
+  /* 事業所名の下の細い線（事業所の色） */
+  .office-card__name::after {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 1px;
+    margin-top: 0.6em;
+    background: var(--accent);
   }
   .office-card__tagline {
     /* 文節の切れ目で改行する（対応していないブラウザでは、ふつうの改行のままです） */
     word-break: auto-phrase;
   }
   .office-card__info {
-    margin: 0 0 24px;
+    margin: 0 0 28px;
     padding: 12px 0 0;
     border-top: 1px solid var(--color-line);
   }
@@ -126,10 +110,10 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
   .office-card__info dt {
     display: inline-flex;
     align-items: center;
-    gap: 0.4em;
+    gap: 0.5em;
     font-size: 1rem;
-    font-weight: 700;
     color: var(--color-muted);
+    letter-spacing: 0.08em;
   }
   .office-card__info dt :global(svg) {
     flex: none;
@@ -144,8 +128,8 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
     align-items: center;
     min-height: 44px;
     font-size: 1.2rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     font-variant-numeric: tabular-nums;
   }
   .office-card__more {

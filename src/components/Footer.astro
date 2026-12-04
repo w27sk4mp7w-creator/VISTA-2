@@ -61,7 +61,6 @@ const year = new Date().getFullYear();
       {
         offices.map((office) => (
           <li class="footer-office" data-theme={office.theme}>
-            <p class="footer-office__category">{office.category}</p>
             <p class="footer-office__name">
               <a href={url(office.path)}>
                 <Phrase text={office.name} />
@@ -99,8 +98,8 @@ const year = new Date().getFullYear();
   .site-footer {
     background: var(--color-footer-bg);
     color: var(--color-footer-text);
-    padding-block: clamp(48px, 6vw, 72px) 32px;
-    border-top: 1px solid var(--color-line);
+    padding-block: clamp(56px, 7vw, 88px) 32px;
+    border-top: 1px solid var(--color-gold);
   }
   .site-footer :global(a) {
     color: var(--color-brand-dark);
@@ -108,17 +107,17 @@ const year = new Date().getFullYear();
   .footer-top {
     display: grid;
     gap: 24px;
-    padding-bottom: 32px;
+    padding-bottom: 36px;
     border-bottom: 1px solid var(--color-border);
   }
   .footer-name {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
+    gap: 14px;
+    margin-bottom: 14px;
     font-size: 1.375rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    font-weight: 600;
+    letter-spacing: 0.18em;
   }
   .footer-name :global(svg) {
     flex: none;
@@ -138,41 +137,36 @@ const year = new Date().getFullYear();
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 28px;
+    gap: 4px 32px;
   }
   .footer-nav a {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: 0.1em;
   }
   .footer-offices {
     list-style: none;
     margin: 0;
-    padding: 32px 0;
+    padding: 36px 0;
     display: grid;
     gap: 28px;
   }
   .footer-office {
-    padding-top: 14px;
-    border-top: 3px solid var(--accent);
-  }
-  .footer-office__category {
-    margin: 0;
-    font-size: 0.9375rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--accent-dark);
+    padding-top: 12px;
+    border-top: 1px solid var(--accent);
   }
   .footer-office__name {
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     margin-bottom: 4px;
   }
   .footer-office__name a {
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
-    color: var(--color-footer-text);
+    color: var(--accent-dark);
   }
   .footer-office__info {
     margin: 0;
@@ -186,7 +180,7 @@ const year = new Date().getFullYear();
     margin-bottom: 6px;
   }
   .footer-office__info dt {
-    font-weight: 700;
+    font-weight: 600;
   }
   .footer-office__info dd {
     margin: 0;
@@ -196,6 +190,7 @@ const year = new Date().getFullYear();
     align-items: center;
     min-height: var(--tap);
     font-size: 1.125rem;
+    letter-spacing: 0.06em;
   }
   .footer-office__postal {
     display: block;
@@ -205,9 +200,11 @@ const year = new Date().getFullYear();
     padding-top: 24px;
     border-top: 1px solid var(--color-border);
     color: var(--color-footer-muted);
+    text-align: center;
+    letter-spacing: 0.1em;
   }
   .copyright small {
-    font-size: 1rem;
+    font-size: 0.9375rem;
   }
   @media (min-width: 768px) {
     .footer-top {

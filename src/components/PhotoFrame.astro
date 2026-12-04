@@ -7,7 +7,6 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { Photo } from '../data/types.ts';
-import Icon from './Icon.astro';
 
 interface Props {
   photo: Photo;
@@ -59,7 +58,6 @@ const position = photo.position?.trim() || '50% 50%';
       role="img"
       aria-label={`写真の準備中：${photo.label}`}
     >
-      <Icon name="camera" size={32} />
       <span class="photo-placeholder__label">{photo.label}</span>
       <span class="photo-placeholder__note">写真を準備中です</span>
     </div>
@@ -71,7 +69,6 @@ const position = photo.position?.trim() || '50% 50%';
   :global(.photo) {
     width: 100%;
     object-fit: cover;
-    border-radius: var(--radius);
     background: var(--color-bg-soft);
   }
   /* 写真がまだないときの枠（実際の写真を撮るまでの目印です） */
@@ -80,27 +77,33 @@ const position = photo.position?.trim() || '50% 50%';
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.2em;
+    gap: 0.3em;
     width: 100%;
     min-height: 160px;
     padding: 16px;
-    border: 1px dashed var(--color-border);
-    border-radius: var(--radius);
-    background: var(--accent-tint);
+    border: 1px solid var(--color-line);
+    background: var(--color-bg-soft);
     color: var(--color-muted);
     text-align: center;
   }
-  .photo-placeholder :global(svg) {
-    color: var(--accent);
-    margin-bottom: 0.2em;
-  }
   .photo-placeholder__label {
-    font-weight: 700;
+    font-weight: 600;
     font-size: 1.05rem;
-    line-height: 1.5;
+    line-height: 1.6;
+    letter-spacing: 0.1em;
     color: var(--color-text);
+  }
+  /* 名前の下の細い線 */
+  .photo-placeholder__label::after {
+    content: "";
+    display: block;
+    width: 28px;
+    height: 1px;
+    margin: 0.5em auto 0.3em;
+    background: var(--color-gold);
   }
   .photo-placeholder__note {
     font-size: 1rem;
+    letter-spacing: 0.08em;
   }
 </style>

@@ -30,7 +30,6 @@ import { isEmpty } from '../lib/tbd.ts';
         {
           offices.map((office) => (
             <li class="contact-card" data-theme={office.theme}>
-              <p class="badge">{office.category}</p>
               <h3 class="contact-card__name"><Phrase text={office.name} /></h3>
               <PhoneButton phone={office.phone} name={office.name} block />
               <dl class="contact-card__info">
@@ -116,13 +115,13 @@ import { isEmpty } from '../lib/tbd.ts';
     align-items: flex-start;
     padding: clamp(20px, 3vw, 32px);
     border: 1px solid var(--color-line);
-    border-top: 4px solid var(--accent);
-    border-radius: var(--radius-lg);
+    border-top: 2px solid var(--accent);
     background: #ffffff;
   }
   .contact-card__name {
-    margin: 0.5em 0 0.7em;
+    margin: 0 0 0.8em;
     color: var(--accent-dark);
+    letter-spacing: 0.12em;
   }
   .contact-card__info {
     width: 100%;
@@ -136,7 +135,7 @@ import { isEmpty } from '../lib/tbd.ts';
     border-top: 1px solid var(--color-line);
   }
   .contact-card__info dt {
-    font-weight: 700;
+    font-weight: 600;
     color: var(--color-muted);
   }
   .contact-card__info dd {
@@ -147,7 +146,7 @@ import { isEmpty } from '../lib/tbd.ts';
     align-items: center;
     min-height: var(--tap);
     margin-top: auto;
-    font-weight: 700;
+    font-weight: 600;
   }
   .box-title {
     font-size: 1.3rem;

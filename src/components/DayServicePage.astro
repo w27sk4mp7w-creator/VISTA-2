@@ -218,27 +218,30 @@ const steps = [
 <style>
   .feature {
     height: 100%;
-    padding: clamp(22px, 3vw, 30px);
+    padding: clamp(24px, 3.4vw, 36px);
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
     background: #ffffff;
   }
   .feature > :global(p:last-child) {
     margin-bottom: 0;
   }
-  /* 特徴の番号（丸の中の数字） */
+  /* 特徴の番号（数字と、その横の細い線） */
   .feature__number {
-    display: grid;
-    place-items: center;
-    width: 2.4em;
-    height: 2.4em;
-    margin: 0 0 0.7em;
-    border-radius: 50%;
-    background: var(--accent-tint);
-    color: var(--accent-dark);
-    font-size: 1.05rem;
-    font-weight: 700;
-    line-height: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin: 0 0 0.6em;
+    color: var(--accent);
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .feature__number::after {
+    content: "";
+    width: 32px;
+    height: 1px;
+    background: var(--color-gold);
   }
   .feature__title {
     color: var(--accent-dark);
@@ -262,16 +265,15 @@ const steps = [
   .sub-title {
     display: flex;
     align-items: center;
-    gap: 0.5em;
+    gap: 0.6em;
     font-size: 1.2rem;
     color: var(--accent-dark);
     margin-top: 1.8em;
   }
   .sub-title::before {
     content: "";
-    width: 6px;
+    width: 2px;
     height: 1.1em;
-    border-radius: 3px;
     background: var(--accent);
   }
   .sub-title:first-of-type {
@@ -296,11 +298,10 @@ const steps = [
     /* 手順どうしをつなぐ線（飾り） */
     content: "";
     position: absolute;
-    left: 27px;
+    left: 28px;
     top: 56px;
     bottom: 0;
-    border-left: 2px dashed var(--accent);
-    opacity: 0.45;
+    border-left: 1px solid var(--color-border);
   }
   .step__number {
     display: flex;
@@ -309,16 +310,16 @@ const steps = [
     width: 56px;
     height: 56px;
     margin: 0;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #ffffff;
+    border: 1px solid var(--accent);
+    background: #ffffff;
+    color: var(--accent-dark);
     font-size: 1.4rem;
-    font-weight: 700;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
   .step__body {
-    padding: 16px 22px;
+    padding: 16px 24px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius);
     background: #ffffff;
   }
   .step__title {

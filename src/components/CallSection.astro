@@ -18,41 +18,14 @@ const { office, heading, label = '電話する', text, id = 'call' } = Astro.pro
 ---
 <section id={id} class="section section--tint call" aria-labelledby={`${id}-title`}>
   <div class="container">
-    <div class="call-section">
-      <p class="eyebrow call-section__eyebrow" aria-hidden="true">Contact</p>
-      <h2 id={`${id}-title`} class="call-section__title">{heading}</h2>
+    <div class="cta-box">
+      <h2 id={`${id}-title`} class="cta-box__title">{heading}</h2>
       {text && <p>{text}</p>}
       <PhoneButton phone={office.phone} label={label} name={office.name} large />
-      <p class="call-section__hours">
+      <p class="cta-box__note">
         電話の受付時間：<Val v={office.phoneHours} />
       </p>
       <slot />
     </div>
   </div>
 </section>
-
-<style>
-  .call-section {
-    max-width: 46em;
-    margin-inline: auto;
-    padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 48px);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
-    background: #ffffff;
-    box-shadow: var(--shadow);
-    text-align: center;
-  }
-  .call-section__eyebrow {
-    justify-content: center;
-  }
-  .call-section__eyebrow::before {
-    display: none;
-  }
-  .call-section__title {
-    color: var(--accent-dark);
-  }
-  .call-section__hours {
-    margin: 1.2em 0 0;
-    color: var(--color-muted);
-  }
-</style>

@@ -32,7 +32,8 @@ import type { Counseling, DayService, ExternalLink, HoursRow, Job, NewsItem, Off
 // 写真について：
 //   { label: '枠に出す説明', note: '撮影のポイント', src: 'ファイル名', alt: '写真の内容の説明' }
 //   撮影した写真は src/assets/photos/ に入れ、src にファイル名、alt に写真の内容を書きます。
-//   src が '' のあいだは、写真の位置にグレーの枠が表示されます。
+//   src が '' のあいだは、写真の位置に「写真を準備中です」の枠が表示されます。
+//   枠に合わせて写真の端が切れるときは、position: '50% 0%'（上を残す）のように、残す位置を書けます。
 // 撮影のポイントの共通の文（TODO.md の写真の一覧に出ます）
 const NOTE_NO_PEOPLE = '人が写らない状態で撮影する。写る場合は、掲載前に本人の同意を得る。';
 const NOTE_EXTERIOR = '建物の正面と看板・入口が分かるように撮影する。通行人の顔や車のナンバーが写らないようにする。';
@@ -145,6 +146,15 @@ export const philosophy = {
 };
 
 // ============================================================================
+// ■ トップページの写真（理念の横に出ます）
+//   各事業所の写真（mainPhoto）の中から、出したい事業所の id を、大きく出す順に並べます（2枚まで）。
+//   写真がまだ入っていない事業所は、並べても表示されません。[] にすると写真を出しません。
+//   id：'seikotsuin'（整骨院）、'dayservice-shukugawa'（ハピネス夙川）、
+//       'dayservice-honobono'（ほのぼの）、'counseling'（カウンセリング）
+// ============================================================================
+export const topPhotos: string[] = ['dayservice-shukugawa', 'seikotsuin'];
+
+// ============================================================================
 // ■ 事業所どうしの連携（トップページ）
 // ============================================================================
 export const synergy = {
@@ -231,7 +241,18 @@ export const seikotsuin: Seikotsuin = {
   /** 健康保険の取り扱いの説明文（ご自身で確認した文章を入れてください） */
   insuranceNote: '【要確認：保険適用の説明文】',
 
-  mainPhoto: { label: '外観写真', note: NOTE_EXTERIOR, src: '', alt: '' },
+  /**
+   * 外観の写真。窓ガラスに貼られた文字（症状の名前など）は、柔道整復師法の広告の制限をふまえて、
+   * 文字が読めないように窓ガラスの部分だけをぼかしています（看板はそのままです）。
+   * position: '50% 0%' は、横長の枠で写真の上下が切れるとき、看板のある上側を残す設定です。
+   */
+  mainPhoto: {
+    label: '外観写真',
+    note: NOTE_EXTERIOR,
+    src: 'seikotsuin-exterior.jpg',
+    alt: 'そめかわ整骨院の外観。建物の外壁に「そめかわ整骨院」と書かれた赤い看板があります。',
+    position: '50% 0%',
+  },
   photos: [
     { label: '受付・待合の写真', note: `明るく、片付いた状態で撮影する。${NOTE_NO_PEOPLE}`, src: '', alt: '' },
     { label: '施術スペースの写真', note: `ベッドなどの設備が分かるように撮影する。${NOTE_NO_PEOPLE}`, src: '', alt: '' },
@@ -303,7 +324,13 @@ export const happinessShukugawa: DayService = {
   /** '' にすると表示されません */
   visitNote: '【要確認：見学・体験についての補足（費用・所要時間など。なければ空に）】',
 
-  mainPhoto: { label: '外観写真', note: NOTE_EXTERIOR, src: '', alt: '' },
+  /** 入口の写真 */
+  mainPhoto: {
+    label: '入口の写真',
+    note: NOTE_EXTERIOR,
+    src: 'shukugawa-entrance.jpg',
+    alt: 'デイサービス ハピネス夙川の入口。ガラス戸に「デイサービス ハピネス夙川」と大きく書かれています。',
+  },
   photos: [
     { label: '室内（フロア）の写真', note: `明るく、片付いた状態で撮影する。${NOTE_NO_PEOPLE}`, src: '', alt: '' },
     { label: '設備の写真', note: `入浴設備や送迎車など、紹介したい設備を撮影する（送迎車はナンバーが写らないように）。${NOTE_NO_PEOPLE}`, src: '', alt: '' },

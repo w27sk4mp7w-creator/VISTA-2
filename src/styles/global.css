@@ -1,26 +1,31 @@
 /* ==========================================================================
    株式会社たにぐく 公式サイト ─ 共通のスタイル
    --------------------------------------------------------------------------
-   ・清潔感のある白と、落ち着いた青緑（会社の基調色）を中心にしたデザインです。
+   ・あたたかみのある生成り色（クリーム色）の背景と、カエルのマークに合わせた緑を
+     会社の基調色にしています。飾りは控えめにして、実際の写真と文字を中心にしています。
+   ・文字は、丸みのある「Zen Maru Gothic」（SIL Open Font License 1.1）を、
+     このサイトの中から配信しています（外部のサービスからは読み込みません）。
+     読み込みの設定は src/layouts/BaseLayout.astro にあります。
    ・文字の色は、背景に対して WCAG AA（コントラスト比 4.5 以上）を満たす濃さにしています。
    ・事業所ごとの色は、下の [data-theme="…"] で決めています。
+     整骨院は看板の赤、ハピネス夙川は入口の文字のオレンジに合わせています。
      新しい事業所を足すときは、ブロックを1つコピーして名前と色を変えてください。
    ========================================================================== */
 
 :root {
   /* 文字と背景 */
-  --color-text: #1b2b33;
-  --color-muted: #4a5a63;
-  --color-bg: #ffffff;
-  --color-bg-soft: #f3f8fa;
-  --color-border: #c9d7dd;
-  --color-line: #dde8ec;
-  --color-border-strong: #8ea3ac;
+  --color-text: #33302b;
+  --color-muted: #5f574d;
+  --color-bg: #fffdf8;
+  --color-bg-soft: #f7f1e6;
+  --color-border: #d6cab6;
+  --color-line: #e8dfd0;
+  --color-border-strong: #a39684;
 
-  /* 会社の基調色（深い青緑） */
-  --color-brand: #0b5c74;
-  --color-brand-dark: #073f52;
-  --color-brand-tint: #e9f3f6;
+  /* 会社の基調色（カエルの緑） */
+  --color-brand: #2b6a47;
+  --color-brand-dark: #1d4f33;
+  --color-brand-tint: #e9f2ea;
 
   /* 事業所ごとの差し色（初期値は会社の色。ページやカードごとに data-theme で切り替え） */
   --accent: var(--color-brand);
@@ -33,20 +38,17 @@
   --color-tbd-border: #c99a00;
 
   /* フッター */
-  --color-footer-bg: #0c2a36;
-  --color-footer-text: #ffffff;
-  --color-footer-muted: #c5d5dc;
+  --color-footer-bg: #f1e9dc;
+  --color-footer-text: #33302b;
+  --color-footer-muted: #5a5248;
 
-  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Meiryo", "Noto Sans JP",
-    "Noto Sans CJK JP", sans-serif;
-  /* 見出しに添える英語の飾り文字 */
-  --font-en: "Helvetica Neue", "Segoe UI", "Arial", sans-serif;
+  --font-sans: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Meiryo", sans-serif;
 
-  --shadow-sm: 0 1px 2px rgba(11, 45, 60, 0.05), 0 6px 16px rgba(11, 45, 60, 0.05);
-  --shadow: 0 2px 6px rgba(11, 45, 60, 0.06), 0 16px 40px rgba(11, 45, 60, 0.1);
+  --shadow-sm: 0 1px 2px rgba(70, 55, 30, 0.06);
+  --shadow: 0 2px 10px rgba(70, 55, 30, 0.08);
 
-  --radius: 14px;
-  --radius-lg: 22px;
+  --radius: 12px;
+  --radius-lg: 18px;
   --radius-small: 8px;
   --container: 1160px;
   --gutter: clamp(16px, 4vw, 32px);
@@ -56,27 +58,27 @@
 
 /* 事業所ごとの差し色 ---------------------------------------------------- */
 [data-theme="seikotsuin"] {
-  /* そめかわ整骨院：青緑 */
-  --accent: #0b6a6e;
-  --accent-dark: #084f52;
-  --accent-tint: #e7f3f2;
+  /* そめかわ整骨院：看板の赤 */
+  --accent: #b42820;
+  --accent-dark: #8a1d16;
+  --accent-tint: #fbeeec;
 }
 [data-theme="shukugawa"] {
-  /* デイサービス ハピネス夙川：柿色 */
-  --accent: #a3461a;
-  --accent-dark: #7d3410;
-  --accent-tint: #fbf0e9;
+  /* デイサービス ハピネス夙川：入口の文字のオレンジ */
+  --accent: #b0530c;
+  --accent-dark: #843e08;
+  --accent-tint: #fcf0e3;
 }
 [data-theme="honobono"] {
   /* デイサービスほのぼの：若草色 */
-  --accent: #3d6b26;
-  --accent-dark: #2d521b;
-  --accent-tint: #eef5e8;
+  --accent: #4b7020;
+  --accent-dark: #385516;
+  --accent-tint: #eff4e4;
 }
 [data-theme="counseling"] {
   /* そめかわメンタルカウンセリング：藤色 */
-  --accent: #674a8c;
-  --accent-dark: #4e366d;
+  --accent: #694b91;
+  --accent-dark: #4f386f;
   --accent-tint: #f3eff8;
 }
 
@@ -97,8 +99,9 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 1.125rem; /* 18px */
-  line-height: 1.85;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  line-height: 1.9;
+  letter-spacing: 0.04em;
   color: var(--color-text);
   background: var(--color-bg);
   line-break: strict;
@@ -196,7 +199,7 @@ strong {
 
 /* セクションの見出し（SectionHead 部品で使います） */
 .section-head {
-  margin-bottom: clamp(28px, 4vw, 44px);
+  margin-bottom: clamp(28px, 4vw, 40px);
 }
 .section-head > :last-child {
   margin-bottom: 0;
@@ -204,6 +207,16 @@ strong {
 .section-title {
   margin-bottom: 0.4em;
   color: var(--color-text);
+}
+/* 見出しの下の短い線 */
+.section-title::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 4px;
+  margin-top: 0.45em;
+  border-radius: 4px;
+  background: var(--accent);
 }
 .section-lead {
   max-width: 42em;
@@ -217,46 +230,12 @@ strong {
   text-align: center;
 }
 .section-head--center .section-title::after {
-  content: "";
-  display: block;
-  width: 44px;
-  height: 3px;
-  margin: 0.55em auto 0;
-  border-radius: 3px;
-  background: var(--accent);
+  margin-inline: auto;
 }
-.section-head--center .section-lead {
+.section-head--center .section-lead,
+.section-head--center .section-lead p {
   margin-inline: auto;
   text-wrap: balance;
-}
-
-/* 見出しに添える英語の小さな飾り文字（読み上げでは読まれません） */
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.75em;
-  margin: 0 0 0.6em;
-  font-family: var(--font-en);
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.eyebrow::before {
-  content: "";
-  flex: none;
-  width: 28px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-}
-.section-head--center .eyebrow {
-  justify-content: center;
-}
-.section-head--center .eyebrow::before {
-  display: none;
 }
 
 .lead {
@@ -324,41 +303,22 @@ strong {
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 8px 20px -10px var(--accent);
   transition:
     background-color 0.2s,
-    border-color 0.2s,
-    box-shadow 0.2s,
-    transform 0.2s;
+    border-color 0.2s;
 }
 .button:hover {
   background: var(--accent-dark);
   border-color: var(--accent-dark);
   color: #ffffff;
-  transform: translateY(-1px);
-  box-shadow: 0 12px 24px -12px var(--accent-dark);
 }
 .button--outline {
   background: #ffffff;
   color: var(--accent-dark);
-  box-shadow: none;
 }
 .button--outline:hover {
   background: var(--accent-tint);
   color: var(--accent-dark);
-  box-shadow: none;
-}
-.button--white {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: var(--color-brand-dark);
-  box-shadow: none;
-}
-.button--white:hover {
-  background: var(--color-brand-tint);
-  border-color: var(--color-brand-tint);
-  color: var(--color-brand-dark);
-  box-shadow: none;
 }
 .button--large {
   min-height: 64px;
@@ -410,7 +370,6 @@ strong {
   border-radius: var(--radius);
   padding: clamp(20px, 3vw, 32px);
   background: #ffffff;
-  box-shadow: var(--shadow-sm);
 }
 .box > :last-child {
   margin-bottom: 0;
@@ -421,7 +380,6 @@ strong {
 .box--tint {
   border-color: transparent;
   background: var(--accent-tint);
-  box-shadow: none;
 }
 
 /* 白いカード */
@@ -429,7 +387,24 @@ strong {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: #ffffff;
-  box-shadow: var(--shadow-sm);
+}
+
+/* ページの最後の「お問い合わせ」「お電話でのお問い合わせ」の箱（ContactBand・CallSection 部品で使います） */
+.cta-box {
+  max-width: 46em;
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 52px) clamp(20px, 4vw, 48px);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  text-align: center;
+}
+.cta-box__title {
+  color: var(--accent-dark);
+}
+.cta-box__note {
+  margin: 1.2em 0 0;
+  color: var(--color-muted);
 }
 
 /* カードを並べる */
@@ -579,9 +554,6 @@ strong {
   *::after {
     scroll-behavior: auto !important;
     transition: none !important;
-  }
-  .button:hover {
-    transform: none;
   }
 }
 

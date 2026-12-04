@@ -66,7 +66,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="about" class="section" aria-labelledby="about-title">
     <div class="container">
-      <SectionHead id="about-title" en="About" title="カウンセリングについて" />
+      <SectionHead id="about-title" title="カウンセリングについて" />
       <div class="text-block">
         <Paragraphs text={office.premise} />
       </div>
@@ -79,7 +79,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="qualifications" class="section section--soft" aria-labelledby="qualifications-title">
     <div class="container">
-      <SectionHead id="qualifications-title" en="Qualification" title="相談員の資格" />
+      <SectionHead id="qualifications-title" title="相談員の資格" />
       <div class="box text-block">
         <Paragraphs text={office.qualifications} />
       </div>
@@ -88,7 +88,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="fee" class="section" aria-labelledby="fee-title">
     <div class="container">
-      <SectionHead id="fee-title" en="Fee & Hours" title="料金・営業時間" />
+      <SectionHead id="fee-title" title="料金・営業時間" />
       <InfoTable caption="料金">
         <InfoRow label="料金" value={office.fee} />
       </InfoTable>
@@ -103,7 +103,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="reservation" class="section section--soft" aria-labelledby="reservation-title">
     <div class="container">
-      <SectionHead id="reservation-title" en="Reservation" title="ご予約の方法" />
+      <SectionHead id="reservation-title" title="ご予約の方法" />
       <div class="text-block">
         <Paragraphs text={office.reservationMethod} />
       </div>

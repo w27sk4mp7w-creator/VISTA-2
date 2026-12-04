@@ -16,6 +16,7 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@fontsource/zen-maru-gothic": "^5.3.1",
     "astro": "^7.4.14"
   },
   "devDependencies": {

@@ -1,7 +1,8 @@
 ---
 /**
- * 写真の枠。写真がまだない（src が ''）ときは、グレーの枠と説明を表示します。
+ * 写真の枠。写真がまだない（src が ''）ときは、「写真を準備中です」の枠と説明を表示します。
  * 写真は src/assets/photos/ に置き、src/data/site.ts の src にファイル名を書きます。
+ * 事業所で実際に撮った写真だけを使います（人物の素材写真やAIで作った画像は使いません）。
  */
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -16,8 +17,9 @@ interface Props {
   sizes?: string;
   /** ページの上部など、すぐに表示したい写真なら true */
   eager?: boolean;
+  class?: string;
 }
-const { photo, ratio = '4 / 3', sizes = '(min-width: 768px) 50vw, 100vw', eager = false } = Astro.props;
+const { photo, ratio = '4 / 3', sizes = '(min-width: 768px) 50vw, 100vw', eager = false, class: className } = Astro.props;
 
 const files = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/photos/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
@@ -34,21 +36,30 @@ if (fileName !== '') {
   }
   image = files[key].default;
 }
+// 元の写真より大きいサイズは作らない
+const widths = image ? [...new Set([480, 800, 1200].filter((w) => w < image.width).concat(image.width))] : [];
+const position = photo.position?.trim() || '50% 50%';
 ---
 {
   image ? (
     <Image
       src={image}
       alt={photo.alt.trim() || photo.label}
-      widths={[480, 800, 1200].filter((w) => w <= image.width).concat(image.width < 480 ? [image.width] : [])}
+      widths={widths}
       sizes={sizes}
       loading={eager ? 'eager' : 'lazy'}
-      class="photo"
-      style={`aspect-ratio: ${ratio}`}
+      fetchpriority={eager ? 'high' : undefined}
+      class:list={['photo', className]}
+      style={`aspect-ratio: ${ratio}; object-position: ${position};`}
     />
   ) : (
-    <div class="photo-placeholder" style={`aspect-ratio: ${ratio}`} role="img" aria-label={`写真の準備中：${photo.label}`}>
-      <Icon name="camera" size={36} />
+    <div
+      class:list={['photo-placeholder', className]}
+      style={`aspect-ratio: ${ratio}`}
+      role="img"
+      aria-label={`写真の準備中：${photo.label}`}
+    >
+      <Icon name="camera" size={32} />
       <span class="photo-placeholder__label">{photo.label}</span>
       <span class="photo-placeholder__note">写真を準備中です</span>
     </div>
@@ -56,11 +67,12 @@ if (fileName !== '') {
 }
 
 <style>
-  .photo {
+  /* <Image> 部品の中の img に効かせるため :global にしています */
+  :global(.photo) {
     width: 100%;
     object-fit: cover;
     border-radius: var(--radius);
-    background: #e8eef1;
+    background: var(--color-bg-soft);
   }
   /* 写真がまだないときの枠（実際の写真を撮るまでの目印です） */
   .photo-placeholder {
@@ -68,23 +80,25 @@ if (fileName !== '') {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.3em;
+    gap: 0.2em;
     width: 100%;
     min-height: 160px;
     padding: 16px;
-    border: 2px dashed #9db0b8;
+    border: 1px dashed var(--color-border);
     border-radius: var(--radius);
-    background: repeating-linear-gradient(135deg, #eef3f5 0 14px, #e7eef1 14px 28px);
-    color: #3c4f58;
+    background: var(--accent-tint);
+    color: var(--color-muted);
     text-align: center;
   }
   .photo-placeholder :global(svg) {
-    color: #5d717a;
+    color: var(--accent);
+    margin-bottom: 0.2em;
   }
   .photo-placeholder__label {
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     line-height: 1.5;
+    color: var(--color-text);
   }
   .photo-placeholder__note {
     font-size: 1rem;

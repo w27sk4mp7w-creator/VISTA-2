@@ -24,7 +24,7 @@ const hasMap = Boolean(mapEmbedSrc(raw)) || isTbd(raw);
 ---
 <section id={id} class="section" aria-labelledby={`${id}-title`}>
   <div class="container">
-    <SectionHead id={`${id}-title`} en="Access" title="アクセス" />
+    <SectionHead id={`${id}-title`} title="アクセス" />
     <div class:list={['access', { 'access--with-map': hasMap }]}>
       <div class="access__info">
         <InfoTable caption={`${office.name}の所在地と交通`}>

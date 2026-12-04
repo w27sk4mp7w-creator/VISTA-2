@@ -15,7 +15,6 @@ import PhotoGallery from '../components/PhotoGallery.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Val from '../components/Val.astro';
 import { company, recruit } from '../data/site.ts';
-import { decor } from '../lib/decor.ts';
 import { isSet } from '../lib/tbd.ts';
 ---
 <BaseLayout
@@ -23,7 +22,7 @@ import { isSet } from '../lib/tbd.ts';
   description={`${company.name}の採用情報です。募集している職種、勤務地、雇用形態、給与、勤務時間、応募方法をご案内します。`}
   path="/recruit/"
 >
-  <PageHeader title="採用情報" en="Recruit" image={decor.recruit} />
+  <PageHeader title="採用情報" />
 
   <section class="section" aria-labelledby="message-title">
     <div class="container">
@@ -41,7 +40,7 @@ import { isSet } from '../lib/tbd.ts';
 
   <section id="jobs" class="section section--soft" aria-labelledby="jobs-title">
     <div class="container">
-      <SectionHead id="jobs-title" en="Jobs" title="募集している職種" />
+      <SectionHead id="jobs-title" title="募集している職種" />
       {
         recruit.jobs.length === 0 ? (
           <p>現在募集している職種はありません。</p>
@@ -72,7 +71,7 @@ import { isSet } from '../lib/tbd.ts';
     recruit.externalLinks.length > 0 && (
       <section id="external" class="section" aria-labelledby="external-title">
         <div class="container">
-          <SectionHead id="external-title" en="Links" title="求人票（外部のサイト）" />
+          <SectionHead id="external-title" title="求人票（外部のサイト）" />
           <ul class="external-links">
             {recruit.externalLinks.map((link) => (
               <li>
@@ -117,7 +116,6 @@ import { isSet } from '../lib/tbd.ts';
     border-top: 4px solid var(--color-brand);
     border-radius: var(--radius-lg);
     background: #ffffff;
-    box-shadow: var(--shadow-sm);
   }
   .job-card__title {
     color: var(--color-brand-dark);

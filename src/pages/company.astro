@@ -27,11 +27,11 @@ const representative = isEmpty(company.representativeTitle)
   description={`${company.name}の会社概要（代表者、所在地、事業内容、連絡先）と代表あいさつです。`}
   path="/company/"
 >
-  <PageHeader title="会社概要" en="Company" />
+  <PageHeader title="会社概要" />
 
   <section class="section" aria-labelledby="company-table-title">
     <div class="container">
-      <SectionHead id="company-table-title" en="Profile" title="会社の基本情報" />
+      <SectionHead id="company-table-title" title="会社の基本情報" />
       <InfoTable caption="会社の基本情報">
         <InfoRow label="会社名" value={company.name} />
         <InfoRow label="代表者" value={representative} />
@@ -90,7 +90,7 @@ const representative = isEmpty(company.representativeTitle)
 
   <section id="greeting" class="section section--soft" aria-labelledby="greeting-title">
     <div class="container">
-      <SectionHead id="greeting-title" en="Message" title="代表あいさつ" />
+      <SectionHead id="greeting-title" title="代表あいさつ" />
       <div class="greeting">
         <div class="greeting__photo">
           <PhotoFrame photo={greeting.photo} ratio="3 / 4" sizes="(min-width: 768px) 260px, 70vw" />
@@ -137,7 +137,6 @@ const representative = isEmpty(company.representativeTitle)
     border: 1px solid var(--color-line);
     border-radius: var(--radius-lg);
     background: #ffffff;
-    box-shadow: var(--shadow-sm);
   }
   .greeting__photo {
     width: min(100%, 260px);

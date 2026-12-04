@@ -123,7 +123,7 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     position: relative;
     z-index: 20;
     background: #ffffff;
-    box-shadow: 0 1px 0 var(--color-line), 0 6px 18px rgba(11, 45, 60, 0.04);
+    border-bottom: 1px solid var(--color-line);
   }
 
   .header-top {
@@ -134,7 +134,7 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     min-height: 76px;
   }
 
-  /* 文字ロゴ（仮） */
+  /* 社名ロゴ（カエルのマークと社名） */
   .logo {
     display: inline-flex;
     align-items: center;
@@ -194,10 +194,10 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     font-weight: 700;
   }
   .header-phone__number {
-    font-family: var(--font-en);
     font-size: 1.5rem;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
     color: var(--accent-dark);
   }
   .header-phone:hover .header-phone__number {
@@ -372,6 +372,7 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
       padding: 0;
     }
     .site-nav__item {
+      display: flex;
       flex: 1 1 0;
     }
     .site-nav__item--sub {
@@ -379,6 +380,7 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     }
     .site-nav__link {
       position: relative;
+      flex: 1;
       align-items: center;
       min-height: 74px;
       padding: 10px 14px;

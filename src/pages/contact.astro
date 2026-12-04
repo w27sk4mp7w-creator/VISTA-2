@@ -1,0 +1,153 @@
+---
+/**
+ * お問い合わせのページ（事業所ごとの電話番号と受付時間の一覧）
+ * フォームは置いていません。フォームを後で足す方法は README.md をご覧ください。
+ * 電話番号・受付時間は src/data/site.ts から読み込んでいます。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PhoneButton from '../components/PhoneButton.astro';
+import PhoneLink from '../components/PhoneLink.astro';
+import Phrase from '../components/Phrase.astro';
+import Val from '../components/Val.astro';
+import { company, offices } from '../data/site.ts';
+import { url } from '../lib/links.ts';
+import { isEmpty } from '../lib/tbd.ts';
+---
+<BaseLayout
+  title="お問い合わせ"
+  description={`${company.name}の各事業所の電話番号と受付時間の一覧です。`}
+  path="/contact/"
+>
+  <PageHeader title="お問い合わせ" lead="お問い合わせは、各事業所へお電話でお願いいたします。" />
+
+  <section class="section" aria-labelledby="offices-title">
+    <div class="container">
+      <h2 id="offices-title" class="section-title">事業所ごとのお問い合わせ先</h2>
+      <ul class="contact-list">
+        {
+          offices.map((office) => (
+            <li class="contact-card" data-theme={office.theme}>
+              <p class="badge">{office.category}</p>
+              <h3 class="contact-card__name"><Phrase text={office.name} /></h3>
+              <PhoneButton phone={office.phone} name={office.name} block />
+              <dl class="contact-card__info">
+                <div>
+                  <dt>受付時間</dt>
+                  <dd>
+                    <Val v={office.phoneHours} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>住所</dt>
+                  <dd>
+                    {!isEmpty(office.postalCode) && (
+                      <>
+                        〒<Val v={office.postalCode} />
+                        <br />
+                      </>
+                    )}
+                    <Val v={office.address} />
+                  </dd>
+                </div>
+              </dl>
+              <a class="contact-card__link" href={url(office.path)}>
+                {office.name}のページを見る
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="company-contact-title">
+    <div class="container">
+      <div class="grid grid--2">
+        <div class="box">
+          <h2 id="company-contact-title" class="box-title">会社へのお問い合わせ</h2>
+          {
+            isEmpty(company.phone) ? (
+              <p>各事業所へお問い合わせください。</p>
+            ) : (
+              <>
+                <p>
+                  電話：<PhoneLink phone={company.phone} name={company.name} />
+                </p>
+                {!isEmpty(company.phoneHours) && (
+                  <p>
+                    受付時間：<Val v={company.phoneHours} />
+                  </p>
+                )}
+              </>
+            )
+          }
+          <p>採用についてのご案内は、<a href={url('/recruit/')}>採用情報</a>のページをご覧ください。</p>
+        </div>
+        <div class="box">
+          <h2 class="box-title">お問い合わせフォームについて</h2>
+          <p>このサイトには、お問い合わせフォーム（入力欄）はありません。お手数ですが、お電話でご連絡ください。</p>
+          <p>
+            個人情報の取り扱いについては、<a href={url('/privacy/')}>プライバシーポリシー</a>をご覧ください。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+  }
+  .contact-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-top: 6px solid var(--accent);
+    border-radius: var(--radius);
+    background: #ffffff;
+  }
+  .contact-card__name {
+    margin: 0.4em 0 0.6em;
+    color: var(--accent-dark);
+  }
+  .contact-card__info {
+    width: 100%;
+    margin: 16px 0 8px;
+  }
+  .contact-card__info div {
+    display: grid;
+    grid-template-columns: 5.5em minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 0;
+    border-top: 1px solid var(--color-border);
+  }
+  .contact-card__info dt {
+    font-weight: 700;
+  }
+  .contact-card__info dd {
+    margin: 0;
+  }
+  .contact-card__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    margin-top: auto;
+    font-weight: 700;
+  }
+  .box-title {
+    font-size: 1.3rem;
+  }
+  @media (min-width: 768px) {
+    .contact-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

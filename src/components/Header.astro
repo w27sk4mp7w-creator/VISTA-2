@@ -1,0 +1,316 @@
+---
+/**
+ * 全ページ共通のヘッダー（社名ロゴ・4事業所への案内・採用・お問い合わせ）。
+ * 事業所の並びは src/data/site.ts の offices の順番です。
+ */
+import { company, offices } from '../data/site.ts';
+import { url } from '../lib/links.ts';
+import LogoMark from './LogoMark.astro';
+import Phrase from './Phrase.astro';
+
+interface Props {
+  /** 今いるページの場所（例：'/seikotsuin/'） */
+  currentPath: string;
+}
+const { currentPath } = Astro.props;
+const current = (path: string) => (currentPath === path ? 'page' : undefined);
+const prefix = company.name.startsWith('株式会社') ? '株式会社' : '';
+const shortName = company.name.replace(/^株式会社/, '');
+---
+<header class="site-header">
+  <div class="container header-top">
+    <a class="logo" href={url('/')} aria-current={current('/')}>
+      <LogoMark size={40} />
+      <span class="logo__text">
+        {prefix && <span class="logo__prefix">{prefix}</span>}
+        <span class="logo__name">{shortName}</span>
+      </span>
+    </a>
+
+    <nav class="header-utility" aria-label="採用情報・お問い合わせ">
+      <ul>
+        <li><a class="header-utility__link" href={url('/recruit/')} aria-current={current('/recruit/')}>採用情報</a></li>
+        <li><a class="button header-utility__contact" href={url('/contact/')} aria-current={current('/contact/')}>お問い合わせ</a></li>
+      </ul>
+    </nav>
+
+    <button type="button" class="menu-button" aria-expanded="false" aria-controls="site-menu" data-menu-button>
+      <span class="menu-button__icon" aria-hidden="true"><span></span></span>
+      <span class="menu-button__label">メニュー</span>
+    </button>
+  </div>
+
+  <nav id="site-menu" class="site-nav" aria-label="メインメニュー">
+    <div class="container">
+      <ul class="site-nav__list">
+        {
+          offices.map((office) => (
+            <li class="site-nav__item" data-theme={office.theme}>
+              <a class="site-nav__link" href={url(office.path)} aria-current={current(office.path)}>
+                <span class="site-nav__category">{office.category}</span>
+                <span class="site-nav__name"><Phrase text={office.name} /></span>
+              </a>
+            </li>
+          ))
+        }
+        <li class="site-nav__item site-nav__item--sub">
+          <a class="site-nav__link" href={url('/recruit/')} aria-current={current('/recruit/')}>
+            <span class="site-nav__name">採用情報</span>
+          </a>
+        </li>
+        <li class="site-nav__item site-nav__item--sub">
+          <a class="site-nav__link" href={url('/contact/')} aria-current={current('/contact/')}>
+            <span class="site-nav__name">お問い合わせ</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<script>
+  // スマホ表示のときのメニューの開け閉め（このサイトで使っている JavaScript はこれだけです）
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const menu = document.getElementById('site-menu');
+  if (button && menu) {
+    const label = button.querySelector('.menu-button__label');
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('is-open', open);
+      if (label) label.textContent = open ? '閉じる' : 'メニュー';
+    };
+    button.addEventListener('click', () => {
+      setOpen(button.getAttribute('aria-expanded') !== 'true');
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        button.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 72px;
+  }
+
+  /* 文字ロゴ（仮） */
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--tap);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .logo__text {
+    display: flex;
+    flex-direction: column;
+  }
+  .logo__prefix {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    color: var(--color-muted);
+  }
+  .logo__name {
+    font-size: 1.625rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: 0.12em;
+    color: var(--color-brand-dark);
+  }
+
+  /* 採用情報・お問い合わせ（パソコン表示） */
+  .header-utility {
+    display: none;
+  }
+  .header-utility ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .header-utility__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0 0.4em;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .header-utility__link[aria-current="page"] {
+    color: var(--color-brand-dark);
+    text-decoration-thickness: 3px;
+  }
+  .header-utility__contact {
+    min-height: var(--tap);
+    padding-inline: 1.2em;
+  }
+
+  /* メニューボタン（スマホ表示・JavaScript が動くときだけ表示） */
+  .menu-button {
+    display: none;
+  }
+  :global(.js) .menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tap);
+    min-width: var(--tap);
+    padding: 0 14px;
+    border: 2px solid var(--color-brand);
+    border-radius: var(--radius-small);
+    background: #ffffff;
+    color: var(--color-brand-dark);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .menu-button__icon {
+    position: relative;
+    display: block;
+    width: 20px;
+    height: 14px;
+    border-top: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+  }
+  .menu-button__icon span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 4px;
+    border-top: 2px solid currentColor;
+  }
+  .menu-button[aria-expanded="true"] .menu-button__icon {
+    border-color: transparent;
+  }
+  .menu-button[aria-expanded="true"] .menu-button__icon::before,
+  .menu-button[aria-expanded="true"] .menu-button__icon::after {
+    content: "";
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: 4px;
+    border-top: 2px solid currentColor;
+  }
+  .menu-button[aria-expanded="true"] .menu-button__icon::before {
+    transform: rotate(45deg);
+  }
+  .menu-button[aria-expanded="true"] .menu-button__icon::after {
+    transform: rotate(-45deg);
+  }
+  .menu-button[aria-expanded="true"] .menu-button__icon span {
+    display: none;
+  }
+
+  /* メインメニュー */
+  .site-nav {
+    border-top: 1px solid var(--color-border);
+  }
+  :global(.js) .site-nav {
+    display: none;
+  }
+  :global(.js) .site-nav.is-open {
+    display: block;
+  }
+  .site-nav__list {
+    list-style: none;
+    margin: 0;
+    padding: 12px 0 16px;
+    display: grid;
+    gap: 8px;
+  }
+  .site-nav__link {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 56px;
+    padding: 8px 14px;
+    border-left: 6px solid var(--accent);
+    border-radius: var(--radius-small);
+    background: var(--color-bg-soft);
+    color: var(--color-text);
+    text-decoration: none;
+    line-height: 1.45;
+  }
+  .site-nav__link:hover .site-nav__name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+  }
+  .site-nav__link[aria-current="page"] {
+    background: var(--accent-tint);
+  }
+  .site-nav__link[aria-current="page"] .site-nav__name {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.22em;
+  }
+  .site-nav__category {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent-dark);
+  }
+  .site-nav__name {
+    font-weight: 700;
+  }
+  .site-nav__item--sub .site-nav__link {
+    border-left-color: var(--color-brand);
+  }
+
+  /* パソコン表示 */
+  @media (min-width: 1024px) {
+    .header-top {
+      min-height: 84px;
+    }
+    .header-utility {
+      display: block;
+    }
+    :global(.js) .menu-button {
+      display: none;
+    }
+    .site-nav,
+    :global(.js) .site-nav {
+      display: block;
+      background: #ffffff;
+    }
+    .site-nav__list {
+      display: flex;
+      gap: 0;
+      padding: 0;
+    }
+    .site-nav__item {
+      flex: 1 1 auto;
+    }
+    .site-nav__item--sub {
+      display: none;
+    }
+    .site-nav__link {
+      min-height: 72px;
+      padding: 10px 18px;
+      border-left: 1px solid var(--color-border);
+      border-top: 5px solid var(--accent);
+      border-radius: 0;
+      background: #ffffff;
+    }
+    .site-nav__item:last-of-type .site-nav__link,
+    .site-nav__item:nth-child(4) .site-nav__link {
+      border-right: 1px solid var(--color-border);
+    }
+  }
+</style>

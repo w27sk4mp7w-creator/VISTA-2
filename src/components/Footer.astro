@@ -1,0 +1,156 @@
+---
+/**
+ * 全ページ共通のフッター（4事業所の名前・電話・住所、会社概要、プライバシーポリシー、コピーライト）。
+ * 内容はすべて src/data/site.ts から読み込みます。
+ */
+import { company, offices } from '../data/site.ts';
+import { url } from '../lib/links.ts';
+import { isEmpty } from '../lib/tbd.ts';
+import PhoneLink from './PhoneLink.astro';
+import Phrase from './Phrase.astro';
+import Val from './Val.astro';
+
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <p class="footer-name">{company.name}</p>
+
+    <ul class="footer-offices">
+      {
+        offices.map((office) => (
+          <li class="footer-office" data-theme={office.theme}>
+            <p class="footer-office__name">
+              <a href={url(office.path)}><Phrase text={office.name} /></a>
+            </p>
+            <dl class="footer-office__info">
+              <div>
+                <dt>電話</dt>
+                <dd>
+                  <PhoneLink phone={office.phone} name={office.name} />
+                </dd>
+              </div>
+              <div>
+                <dt>住所</dt>
+                <dd>
+                  {!isEmpty(office.postalCode) && (
+                    <span class="footer-office__postal">
+                      〒<Val v={office.postalCode} />
+                    </span>
+                  )}
+                  <Val v={office.address} />
+                </dd>
+              </div>
+            </dl>
+          </li>
+        ))
+      }
+    </ul>
+
+    <nav class="footer-nav" aria-label="フッターメニュー">
+      <ul>
+        <li><a href={url('/company/')}>会社概要</a></li>
+        <li><a href={url('/recruit/')}>採用情報</a></li>
+        <li><a href={url('/contact/')}>お問い合わせ</a></li>
+        <li><a href={url('/privacy/')}>プライバシーポリシー</a></li>
+      </ul>
+    </nav>
+
+    <p class="copyright"><small>&copy; {year} {company.name}</small></p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--color-footer-bg);
+    color: var(--color-footer-text);
+    padding-block: 48px 32px;
+  }
+  .site-footer :global(a) {
+    color: #ffffff;
+  }
+  .footer-name {
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 24px;
+  }
+  .footer-offices {
+    list-style: none;
+    margin: 0 0 32px;
+    padding: 0;
+    display: grid;
+    gap: 24px;
+  }
+  .footer-office {
+    border-top: 4px solid var(--accent-tint);
+    padding-top: 12px;
+  }
+  .footer-office__name {
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .footer-office__name a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+  .footer-office__info {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--color-footer-muted);
+  }
+  .footer-office__info div {
+    display: grid;
+    grid-template-columns: 3em minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .footer-office__info dt {
+    font-weight: 700;
+  }
+  .footer-office__info dd {
+    margin: 0;
+  }
+  .footer-office__info :global(.phone-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: 1.125rem;
+  }
+  .footer-office__postal {
+    display: block;
+  }
+  .footer-nav ul {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 16px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+  }
+  .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 700;
+  }
+  .copyright {
+    margin: 0;
+    color: var(--color-footer-muted);
+  }
+  .copyright small {
+    font-size: 1rem;
+  }
+  @media (min-width: 768px) {
+    .footer-offices {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .footer-offices {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

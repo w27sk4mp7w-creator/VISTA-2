@@ -1,0 +1,62 @@
+---
+/**
+ * 事業所のページの「アクセス」欄（住所・交通・駐車場・電話・地図）。
+ */
+import type { Office } from '../data/types.ts';
+import { isEmpty } from '../lib/tbd.ts';
+import InfoRow from './InfoRow.astro';
+import InfoTable from './InfoTable.astro';
+import MapFrame from './MapFrame.astro';
+import PhoneLink from './PhoneLink.astro';
+import Val from './Val.astro';
+
+interface Props {
+  office: Office;
+  id?: string;
+}
+const { office, id = 'access' } = Astro.props;
+---
+<section id={id} class="section" aria-labelledby={`${id}-title`}>
+  <div class="container">
+    <h2 id={`${id}-title`} class="section-title">アクセス</h2>
+    <div class="access">
+      <div class="access__info">
+        <InfoTable caption={`${office.name}の所在地と交通`}>
+          <InfoRow label="住所">
+            {
+              !isEmpty(office.postalCode) && (
+                <>
+                  〒<Val v={office.postalCode} />
+                  <br />
+                </>
+              )
+            }
+            <Val v={office.address} />
+          </InfoRow>
+          <InfoRow label="交通" value={office.access} />
+          <InfoRow label="駐車場" value={office.parking} />
+          <InfoRow label="電話">
+            <PhoneLink phone={office.phone} name={office.name} />
+          </InfoRow>
+        </InfoTable>
+      </div>
+      <div class="access__map">
+        <MapFrame office={office} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .access {
+    display: grid;
+    gap: 24px;
+  }
+  @media (min-width: 1024px) {
+    .access {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+  }
+</style>

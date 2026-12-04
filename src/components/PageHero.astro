@@ -1,0 +1,59 @@
+---
+/**
+ * 事業所のページの上部（事業所名・ひとことの説明・ボタン・写真）。
+ */
+import type { Office } from '../data/types.ts';
+import PhotoFrame from './PhotoFrame.astro';
+import Phrase from './Phrase.astro';
+import Val from './Val.astro';
+
+interface Props {
+  office: Office;
+}
+const { office } = Astro.props;
+---
+<section class="page-hero">
+  <div class="container page-hero__inner">
+    <div class="page-hero__text">
+      <p class="badge">{office.category}</p>
+      <h1 class="page-hero__title"><Phrase text={office.name} /></h1>
+      <p class="page-hero__tagline"><Val v={office.tagline} /></p>
+      <div class="button-row page-hero__actions">
+        <slot name="actions" />
+      </div>
+      <slot />
+    </div>
+    <div class="page-hero__photo">
+      <PhotoFrame photo={office.mainPhoto} eager sizes="(min-width: 1024px) 540px, 100vw" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    background: var(--accent-tint);
+    border-top: 6px solid var(--accent);
+    padding-block: clamp(32px, 5vw, 64px);
+  }
+  .page-hero__inner {
+    display: grid;
+    gap: 28px;
+    align-items: center;
+  }
+  .page-hero__title {
+    margin: 0.4em 0 0.4em;
+    color: var(--accent-dark);
+  }
+  .page-hero__tagline {
+    font-size: 1.2rem;
+  }
+  .page-hero__actions {
+    margin-top: 24px;
+  }
+  @media (min-width: 1024px) {
+    .page-hero__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 48px;
+    }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+/**
+ * 「項目名 ─ 内容」の表。中に InfoRow を並べます。
+ */
+interface Props {
+  /** 表の名前（読み上げ用。画面には出ません） */
+  caption?: string;
+}
+const { caption } = Astro.props;
+---
+<table class="table info-table">
+  {caption && <caption class="sr-only">{caption}</caption>}
+  <tbody>
+    <slot />
+  </tbody>
+</table>
+
+<style>
+  .info-table :global(td > p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

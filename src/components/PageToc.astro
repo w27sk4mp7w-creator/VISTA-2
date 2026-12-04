@@ -1,0 +1,22 @@
+---
+/**
+ * ページの中の目次（長いページで、見たい場所へすぐ移動できるようにする）。
+ */
+interface Props {
+  items: { id: string; label: string }[];
+}
+const { items } = Astro.props;
+---
+<nav class="page-toc" aria-label="このページの内容">
+  <div class="container">
+    <ul>
+      {
+        items.map((item) => (
+          <li>
+            <a href={`#${item.id}`}>{item.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</nav>

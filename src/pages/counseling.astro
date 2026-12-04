@@ -1,0 +1,158 @@
+---
+/**
+ * そめかわメンタルカウンセリングのページ
+ *
+ * ※ 医療行為ではないことを前提にしています。
+ *   「治療」「診断」「○○が治る」といった言葉は使わないでください。
+ * ※ 心身の状態は要配慮個人情報にあたるため、相談内容を書き込むフォームは置きません。
+ *   お問い合わせは、電話または予約用の連絡先だけにしています。
+ * 事実情報は src/data/site.ts の「■ そめかわメンタルカウンセリング」から読み込んでいます。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AccessSection from '../components/AccessSection.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import CallSection from '../components/CallSection.astro';
+import Icon from '../components/Icon.astro';
+import InfoRow from '../components/InfoRow.astro';
+import InfoTable from '../components/InfoTable.astro';
+import PageHero from '../components/PageHero.astro';
+import PageToc from '../components/PageToc.astro';
+import Paragraphs from '../components/Paragraphs.astro';
+import PhoneButton from '../components/PhoneButton.astro';
+import PhoneLink from '../components/PhoneLink.astro';
+import PhotoGallery from '../components/PhotoGallery.astro';
+import { counseling as office } from '../data/site.ts';
+import { localBusinessJsonLd } from '../lib/jsonld.ts';
+import { officeDescription, officeTitle } from '../lib/seo.ts';
+---
+<BaseLayout
+  title={officeTitle(office)}
+  description={officeDescription(office, 'カウンセリングの内容、料金・時間、予約の方法、お問い合わせ先')}
+  path={office.path}
+  theme={office.theme}
+  call={{ phone: office.phone, name: office.name }}
+  jsonLd={localBusinessJsonLd(office)}
+>
+  <Breadcrumb current={office.name} />
+
+  <PageHero office={office}>
+    <PhoneButton slot="actions" phone={office.phone} name={office.name} large />
+  </PageHero>
+
+  <section class="emergency-section" aria-labelledby="emergency-title">
+    <div class="container">
+      <div class="emergency">
+        <h2 id="emergency-title" class="emergency__title">
+          <Icon name="alert" size={28} />
+          緊急のときは
+        </h2>
+        <Paragraphs text={office.emergencyNotice} />
+      </div>
+    </div>
+  </section>
+
+  <PageToc
+    items={[
+      { id: 'about', label: 'カウンセリングについて' },
+      { id: 'qualifications', label: '相談員の資格' },
+      { id: 'fee', label: '料金・時間' },
+      { id: 'reservation', label: 'ご予約の方法' },
+      { id: 'photos', label: '相談室の様子' },
+      { id: 'access', label: 'アクセス' },
+    ]}
+  />
+
+  <section id="about" class="section" aria-labelledby="about-title">
+    <div class="container">
+      <h2 id="about-title" class="section-title">カウンセリングについて</h2>
+      <div class="text-block">
+        <Paragraphs text={office.premise} />
+      </div>
+      <div class="box text-block">
+        <h3 class="box-title">カウンセリングの内容</h3>
+        <Paragraphs text={office.content} />
+      </div>
+    </div>
+  </section>
+
+  <section id="qualifications" class="section section--soft" aria-labelledby="qualifications-title">
+    <div class="container">
+      <h2 id="qualifications-title" class="section-title">相談員の資格</h2>
+      <div class="box text-block">
+        <Paragraphs text={office.qualifications} />
+      </div>
+    </div>
+  </section>
+
+  <section id="fee" class="section" aria-labelledby="fee-title">
+    <div class="container">
+      <h2 id="fee-title" class="section-title">料金・時間</h2>
+      <InfoTable caption="料金と相談の時間">
+        <InfoRow label="料金" value={office.fee} />
+        <InfoRow label="相談の時間" value={office.hours} />
+        <InfoRow label="休業日" value={office.closedDays} />
+      </InfoTable>
+    </div>
+  </section>
+
+  <section id="reservation" class="section section--soft" aria-labelledby="reservation-title">
+    <div class="container">
+      <h2 id="reservation-title" class="section-title">ご予約の方法</h2>
+      <div class="text-block">
+        <Paragraphs text={office.reservationMethod} />
+      </div>
+      <InfoTable caption="予約・お問い合わせの連絡先">
+        <InfoRow label="電話">
+          <PhoneLink phone={office.phone} name={office.name} />
+        </InfoRow>
+        <InfoRow label="電話の受付時間" value={office.phoneHours} />
+        <InfoRow label="予約用の連絡先" value={office.reservationContact} />
+      </InfoTable>
+      <div class="box text-block privacy-note">
+        <h3 class="box-title">ご相談の内容について</h3>
+        <p>
+          心身の状態などのご相談の内容は、とても大切な個人情報です。そのため、このサイトには、ご相談の内容を書き込む欄（フォーム）を設けていません。お問い合わせ・ご予約は、お電話または予約用の連絡先でお願いいたします。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <PhotoGallery title="相談室の様子" photos={office.photos} />
+
+  <AccessSection office={office} />
+
+  <CallSection office={office} heading="お電話でのお問い合わせ" text="お問い合わせは、お電話でお願いいたします。" />
+</BaseLayout>
+
+<style>
+  .emergency-section {
+    padding-block: 32px 8px;
+  }
+  .emergency {
+    max-width: 52em;
+    padding: clamp(18px, 3vw, 28px);
+    border: 3px solid #8f1d1d;
+    border-radius: var(--radius);
+    background: #fdf2f2;
+  }
+  .emergency__title {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4em;
+    font-size: 1.3rem;
+    color: #8f1d1d;
+  }
+  .emergency__title :global(svg) {
+    flex: none;
+    margin-top: 0.15em;
+  }
+  .emergency > :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .box-title {
+    font-size: 1.15rem;
+  }
+  .privacy-note {
+    margin-top: 24px;
+  }
+</style>

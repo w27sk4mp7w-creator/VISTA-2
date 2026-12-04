@@ -1,0 +1,30 @@
+---
+/**
+ * 表の1行。value が '' のときは行ごと表示しません。
+ * value のかわりに中身を直接書くこともできます（電話番号のリンクなど）。
+ */
+import type { Text } from '../data/types.ts';
+import { isEmpty } from '../lib/tbd.ts';
+import Paragraphs from './Paragraphs.astro';
+
+interface Props {
+  label: string;
+  value?: Text | null;
+  /** 項目名に添える短い言い換え */
+  gloss?: string;
+}
+const { label, value, gloss } = Astro.props;
+const hasSlot = Astro.slots.has('default');
+const show = hasSlot || !isEmpty(value);
+---
+{
+  show && (
+    <tr>
+      <th scope="row">
+        {label}
+        {gloss && <span class="gloss">{gloss}</span>}
+      </th>
+      <td>{hasSlot ? <slot /> : <Paragraphs text={value} />}</td>
+    </tr>
+  )
+}

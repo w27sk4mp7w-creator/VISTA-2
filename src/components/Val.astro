@@ -1,0 +1,13 @@
+---
+/**
+ * 文字を表示する部品。「要確認」の目印が入っていれば、目立つ色で表示します。
+ */
+import { splitTbd } from '../lib/tbd.ts';
+
+interface Props {
+  v: string | undefined | null;
+}
+const { v } = Astro.props;
+const parts = v ? splitTbd(v) : [];
+---
+{parts.map((p) => (p.tbd ? <span class="tbd">{p.text}</span> : p.text))}

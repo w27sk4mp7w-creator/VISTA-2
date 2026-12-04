@@ -1,13 +1,16 @@
 ---
 /**
  * 事業所のページの「アクセス」欄（住所・交通・駐車場・電話・地図）。
+ * 地図を埋め込まない場合（site.ts の mapEmbedUrl が ''）は、表の下に「Googleマップで場所を見る」ボタンだけを出します。
  */
 import type { Office } from '../data/types.ts';
-import { isEmpty } from '../lib/tbd.ts';
+import { mapEmbedSrc } from '../lib/links.ts';
+import { isEmpty, isTbd } from '../lib/tbd.ts';
 import InfoRow from './InfoRow.astro';
 import InfoTable from './InfoTable.astro';
 import MapFrame from './MapFrame.astro';
 import PhoneLink from './PhoneLink.astro';
+import SectionHead from './SectionHead.astro';
 import Val from './Val.astro';
 
 interface Props {
@@ -15,11 +18,14 @@ interface Props {
   id?: string;
 }
 const { office, id = 'access' } = Astro.props;
+const raw = office.mapEmbedUrl.trim();
+/** 地図（埋め込み、または準備中の枠）を表示するか */
+const hasMap = Boolean(mapEmbedSrc(raw)) || isTbd(raw);
 ---
 <section id={id} class="section" aria-labelledby={`${id}-title`}>
   <div class="container">
-    <h2 id={`${id}-title`} class="section-title">アクセス</h2>
-    <div class="access">
+    <SectionHead id={`${id}-title`} en="Access" title="アクセス" />
+    <div class:list={['access', { 'access--with-map': hasMap }]}>
       <div class="access__info">
         <InfoTable caption={`${office.name}の所在地と交通`}>
           <InfoRow label="住所">
@@ -51,9 +57,13 @@ const { office, id = 'access' } = Astro.props;
   .access {
     display: grid;
     gap: 24px;
+    max-width: 52em;
+  }
+  .access--with-map {
+    max-width: none;
   }
   @media (min-width: 1024px) {
-    .access {
+    .access--with-map {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 40px;
       align-items: start;

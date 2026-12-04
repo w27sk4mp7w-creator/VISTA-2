@@ -5,15 +5,17 @@
  * src/data/site.ts の「■ 採用情報」で増やしたり、切り替えたりできます。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactBand from '../components/ContactBand.astro';
 import Icon from '../components/Icon.astro';
 import InfoRow from '../components/InfoRow.astro';
 import InfoTable from '../components/InfoTable.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import PhotoGallery from '../components/PhotoGallery.astro';
+import SectionHead from '../components/SectionHead.astro';
 import Val from '../components/Val.astro';
 import { company, recruit } from '../data/site.ts';
-import { url } from '../lib/links.ts';
+import { decor } from '../lib/decor.ts';
 import { isSet } from '../lib/tbd.ts';
 ---
 <BaseLayout
@@ -21,7 +23,7 @@ import { isSet } from '../lib/tbd.ts';
   description={`${company.name}の採用情報です。募集している職種、勤務地、雇用形態、給与、勤務時間、応募方法をご案内します。`}
   path="/recruit/"
 >
-  <PageHeader title="採用情報" />
+  <PageHeader title="採用情報" en="Recruit" image={decor.recruit} />
 
   <section class="section" aria-labelledby="message-title">
     <div class="container">
@@ -39,7 +41,7 @@ import { isSet } from '../lib/tbd.ts';
 
   <section id="jobs" class="section section--soft" aria-labelledby="jobs-title">
     <div class="container">
-      <h2 id="jobs-title" class="section-title">募集している職種</h2>
+      <SectionHead id="jobs-title" en="Jobs" title="募集している職種" />
       {
         recruit.jobs.length === 0 ? (
           <p>現在募集している職種はありません。</p>
@@ -70,9 +72,7 @@ import { isSet } from '../lib/tbd.ts';
     recruit.externalLinks.length > 0 && (
       <section id="external" class="section" aria-labelledby="external-title">
         <div class="container">
-          <h2 id="external-title" class="section-title">
-            求人票（外部のサイト）
-          </h2>
+          <SectionHead id="external-title" en="Links" title="求人票（外部のサイト）" />
           <ul class="external-links">
             {recruit.externalLinks.map((link) => (
               <li>
@@ -97,18 +97,11 @@ import { isSet } from '../lib/tbd.ts';
 
   <PhotoGallery title="職場の様子" photos={recruit.photos} />
 
-  <section class="section section--tint" aria-labelledby="apply-title">
-    <div class="container">
-      <div class="box text-block">
-        <h2 id="apply-title" class="apply-title">応募・お問い合わせ</h2>
-        <p>応募の方法は、各職種の「応募方法」をご覧ください。採用についてのご質問は、お問い合わせのページにある連絡先へお願いいたします。</p>
-        <a class="button" href={url('/contact/')}>
-          お問い合わせ先を見る
-          <Icon name="arrow" size={20} />
-        </a>
-      </div>
-    </div>
-  </section>
+  <ContactBand
+    title="応募・お問い合わせ"
+    text="応募の方法は、各職種の「応募方法」をご覧ください。採用についてのご質問は、お問い合わせのページにある連絡先へお願いいたします。"
+    label="お問い合わせ先を見る"
+  />
 </BaseLayout>
 
 <style>
@@ -119,11 +112,12 @@ import { isSet } from '../lib/tbd.ts';
   }
   .job-card {
     height: 100%;
-    padding: 20px;
-    border: 1px solid var(--color-border);
-    border-top: 6px solid var(--color-brand);
-    border-radius: var(--radius);
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid var(--color-line);
+    border-top: 4px solid var(--color-brand);
+    border-radius: var(--radius-lg);
     background: #ffffff;
+    box-shadow: var(--shadow-sm);
   }
   .job-card__title {
     color: var(--color-brand-dark);
@@ -141,8 +135,5 @@ import { isSet } from '../lib/tbd.ts';
     gap: 0.3em;
     min-height: var(--tap);
     font-weight: 700;
-  }
-  .apply-title {
-    font-size: 1.4rem;
   }
 </style>

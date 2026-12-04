@@ -52,8 +52,9 @@ const description = frontmatter.description ?? `${company.name}の${frontmatter.
   .text-page :global(h2) {
     font-size: 1.35rem;
     margin-top: 2em;
-    padding-bottom: 0.3em;
-    border-bottom: 2px solid var(--color-border);
+    padding-bottom: 0.4em;
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-brand-dark);
   }
   .text-page :global(h3) {
     font-size: 1.15rem;
@@ -67,7 +68,7 @@ const description = frontmatter.description ?? `${company.name}の${frontmatter.
   .text-page :global(th),
   .text-page :global(td) {
     padding: 0.6em 0.8em;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-line);
     text-align: left;
     vertical-align: top;
   }

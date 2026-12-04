@@ -20,6 +20,7 @@ import PageToc from './PageToc.astro';
 import Paragraphs from './Paragraphs.astro';
 import PhoneButton from './PhoneButton.astro';
 import PhotoGallery from './PhotoGallery.astro';
+import SectionHead from './SectionHead.astro';
 import Val from './Val.astro';
 
 interface Props {
@@ -76,8 +77,8 @@ const steps = [
 
   <section id="features" class="section" aria-labelledby="features-title">
     <div class="container">
-      <h2 id="features-title" class="section-title">事業所の特徴</h2>
-      <div class="grid grid--3">
+      <SectionHead id="features-title" en="Features" title="事業所の特徴" />
+      <div class:list={['grid', office.features.length % 3 === 0 ? 'grid--3' : 'grid--2', 'features']}>
         {
           office.features.map((feature, i) => (
             <div class="feature">
@@ -97,7 +98,7 @@ const steps = [
 
   <section id="schedule" class="section section--soft" aria-labelledby="schedule-title">
     <div class="container">
-      <h2 id="schedule-title" class="section-title">1日の流れ</h2>
+      <SectionHead id="schedule-title" en="Schedule" title="1日の流れ" />
       <table class="table schedule-table">
         <caption class="sr-only">1日の流れ（時刻と内容）</caption>
         <thead>
@@ -133,7 +134,7 @@ const steps = [
 
   <section id="info" class="section" aria-labelledby="info-title">
     <div class="container">
-      <h2 id="info-title" class="section-title">営業日・ご利用の案内</h2>
+      <SectionHead id="info-title" en="Information" title="営業日・ご利用の案内" />
       <h3 class="sub-title">営業日・営業時間</h3>
       <HoursTable rows={office.hours} caption="営業時間と営業する曜日" openLabel="営業" closedLabel="休み" />
       <InfoTable caption="休みと補足">
@@ -144,6 +145,7 @@ const steps = [
       <InfoTable caption="ご利用の案内">
         <InfoRow label="サービス提供時間" gloss="介護保険のサービスとして、事業所でお過ごしいただく時間" value={office.serviceHours} />
         <InfoRow label="定員" gloss="1日にご利用いただける人数" value={office.capacity} />
+        <InfoRow label="サービスを提供する地域" gloss="ふだんサービスを提供している地域" value={office.serviceArea} />
         <InfoRow label="送迎の範囲" gloss="ご自宅への送り迎えができる地域" value={office.transportArea} />
         <InfoRow label="ご利用いただける方" value={office.eligibility} />
         <InfoRow
@@ -157,7 +159,7 @@ const steps = [
 
   <section id="fee" class="section section--soft" aria-labelledby="fee-title">
     <div class="container">
-      <h2 id="fee-title" class="section-title">料金</h2>
+      <SectionHead id="fee-title" en="Fee" title="料金" />
       <div class="text-block">
         <p class="lead">介護保険の自己負担割合により異なります。詳しくはお問い合わせください。</p>
         <p class="note">自己負担割合：介護保険のサービスを利用したときに、ご本人が負担する割合のことです。</p>
@@ -171,7 +173,7 @@ const steps = [
 
   <section id="flow" class="section" aria-labelledby="flow-title">
     <div class="container">
-      <h2 id="flow-title" class="section-title">ご利用までの流れ</h2>
+      <SectionHead id="flow-title" en="Flow" title="ご利用までの流れ" />
       <ol class="steps">
         {
           steps.map((step, i) => (
@@ -216,23 +218,36 @@ const steps = [
 <style>
   .feature {
     height: 100%;
-    padding: 20px;
-    border-radius: var(--radius);
-    border-top: 6px solid var(--accent);
-    background: var(--accent-tint);
+    padding: clamp(24px, 3vw, 32px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: #ffffff;
+    box-shadow: var(--shadow-sm);
   }
   .feature > :global(p:last-child) {
     margin-bottom: 0;
   }
   .feature__number {
-    margin: 0 0 0.2em;
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--accent-dark);
-    line-height: 1.2;
+    margin: 0 0 0.5em;
+    font-family: var(--font-en);
+    font-size: 2.25rem;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+  .feature__number::after {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 2px;
+    margin-top: 0.4em;
+    background: var(--accent);
+    opacity: 0.5;
   }
   .feature__title {
     color: var(--accent-dark);
+    font-size: 1.25rem;
   }
 
   .schedule-table {
@@ -241,49 +256,78 @@ const steps = [
   .schedule-table thead th:first-child {
     width: 34%;
   }
+  .schedule-table td {
+    border-left: 1px solid var(--color-line);
+  }
 
   .fee-table-title,
   .visit-note__title {
     font-size: 1.15rem;
   }
   .sub-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
     font-size: 1.2rem;
     color: var(--accent-dark);
-    margin-top: 1.4em;
+    margin-top: 1.8em;
+  }
+  .sub-title::before {
+    content: "";
+    width: 6px;
+    height: 1.1em;
+    border-radius: 3px;
+    background: var(--accent);
   }
   .sub-title:first-of-type {
     margin-top: 0;
   }
 
+  /* ご利用までの流れ（縦に並ぶ手順） */
   .steps {
     list-style: none;
     margin: 0 0 32px;
     padding: 0;
-    display: grid;
-    gap: 16px;
-    max-width: 48em;
+    max-width: 50em;
   }
   .step {
+    position: relative;
     display: grid;
-    grid-template-columns: 52px minmax(0, 1fr);
-    gap: 16px;
-    padding: 16px 18px;
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius);
-    background: #ffffff;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 20px;
+    padding-bottom: 24px;
+  }
+  .step:not(:last-child)::before {
+    /* 手順どうしをつなぐ線（飾り） */
+    content: "";
+    position: absolute;
+    left: 27px;
+    top: 56px;
+    bottom: 0;
+    border-left: 2px dashed var(--accent);
+    opacity: 0.45;
   }
   .step__number {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
     margin: 0;
     border-radius: 50%;
     background: var(--accent);
     color: #ffffff;
+    font-family: var(--font-en);
     font-size: 1.4rem;
-    font-weight: 800;
+    font-weight: 600;
+    box-shadow: 0 8px 18px -10px var(--accent);
+  }
+  .step__body {
+    padding: 16px 22px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: #ffffff;
+    box-shadow: var(--shadow-sm);
   }
   .step__title {
     margin-bottom: 0.3em;

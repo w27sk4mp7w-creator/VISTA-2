@@ -1,15 +1,32 @@
 ---
 /**
  * 会社概要・採用情報など、事業所以外のページの上部（見出しと説明）。
+ * 背景には雰囲気づくりのフリー素材の写真を薄く敷いています（src/lib/decor.ts）。
  */
+import type { ImageMetadata } from 'astro';
+import { decor } from '../lib/decor.ts';
+import MoodImage from './MoodImage.astro';
+
 interface Props {
   title: string;
   lead?: string;
+  /** 英語の飾り文字（例：Company） */
+  en?: string;
+  /** 背景の写真（省略すると src/lib/decor.ts の pageHeader） */
+  image?: ImageMetadata | null;
 }
-const { title, lead } = Astro.props;
+const { title, lead, en, image = decor.pageHeader } = Astro.props;
 ---
-<section class="page-header">
-  <div class="container">
+<section class:list={['page-header', { 'page-header--image': image }]}>
+  {
+    image && (
+      <div class="page-header__media">
+        <MoodImage image={image} sizes="100vw" eager class="page-header__img" />
+      </div>
+    )
+  }
+  <div class="container page-header__inner">
+    {en && <p class="eyebrow" aria-hidden="true">{en}</p>}
     <h1 class="page-header__title">{title}</h1>
     {lead && <p class="lead page-header__lead">{lead}</p>}
     <slot />
@@ -18,16 +35,49 @@ const { title, lead } = Astro.props;
 
 <style>
   .page-header {
-    background: var(--color-brand-tint);
-    border-top: 6px solid var(--color-brand);
-    padding-block: clamp(32px, 5vw, 56px);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--color-brand-tint) 0%, #ffffff 90%);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .page-header__media {
+    position: absolute;
+    inset: 0;
+  }
+  .page-header__media :global(.page-header__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* 写真の上に白い膜をかけて、文字を読みやすくする */
+  .page-header__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(255, 255, 255, 0.84) 40%,
+      rgba(255, 255, 255, 0.3) 75%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+  }
+  .page-header__inner {
+    position: relative;
+    padding-block: clamp(48px, 7vw, 96px);
   }
   .page-header__title {
     color: var(--color-brand-dark);
+    letter-spacing: 0.08em;
     margin-bottom: 0.3em;
   }
   .page-header__lead {
     max-width: 42em;
     margin-bottom: 0;
+  }
+  @media (max-width: 767px) {
+    .page-header__media::after {
+      background: rgba(255, 255, 255, 0.88);
+    }
   }
 </style>

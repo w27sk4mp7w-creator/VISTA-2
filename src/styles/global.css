@@ -1,24 +1,26 @@
 /* ==========================================================================
    株式会社たにぐく 公式サイト ─ 共通のスタイル
    --------------------------------------------------------------------------
-   ・色はすべて白い背景・白い文字に対して WCAG AA（コントラスト比 4.5 以上）を満たす濃さです。
+   ・清潔感のある白と、落ち着いた青緑（会社の基調色）を中心にしたデザインです。
+   ・文字の色は、背景に対して WCAG AA（コントラスト比 4.5 以上）を満たす濃さにしています。
    ・事業所ごとの色は、下の [data-theme="…"] で決めています。
      新しい事業所を足すときは、ブロックを1つコピーして名前と色を変えてください。
    ========================================================================== */
 
 :root {
   /* 文字と背景 */
-  --color-text: #1f2328;
-  --color-muted: #4a5159;
+  --color-text: #1b2b33;
+  --color-muted: #4a5a63;
   --color-bg: #ffffff;
-  --color-bg-soft: #f5f6f8;
-  --color-border: #c4cad1;
-  --color-border-strong: #8a929b;
+  --color-bg-soft: #f3f8fa;
+  --color-border: #c9d7dd;
+  --color-line: #dde8ec;
+  --color-border-strong: #8ea3ac;
 
-  /* 会社の基調色（藍色） */
-  --color-brand: #1f4e79;
-  --color-brand-dark: #163a5c;
-  --color-brand-tint: #eaf1f7;
+  /* 会社の基調色（深い青緑） */
+  --color-brand: #0b5c74;
+  --color-brand-dark: #073f52;
+  --color-brand-tint: #e9f3f6;
 
   /* 事業所ごとの差し色（初期値は会社の色。ページやカードごとに data-theme で切り替え） */
   --accent: var(--color-brand);
@@ -31,16 +33,22 @@
   --color-tbd-border: #c99a00;
 
   /* フッター */
-  --color-footer-bg: #1b2a38;
+  --color-footer-bg: #0c2a36;
   --color-footer-text: #ffffff;
-  --color-footer-muted: #d5dde5;
+  --color-footer-muted: #c5d5dc;
 
   --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Meiryo", "Noto Sans JP",
     "Noto Sans CJK JP", sans-serif;
+  /* 見出しに添える英語の飾り文字 */
+  --font-en: "Helvetica Neue", "Segoe UI", "Arial", sans-serif;
 
-  --radius: 12px;
+  --shadow-sm: 0 1px 2px rgba(11, 45, 60, 0.05), 0 6px 16px rgba(11, 45, 60, 0.05);
+  --shadow: 0 2px 6px rgba(11, 45, 60, 0.06), 0 16px 40px rgba(11, 45, 60, 0.1);
+
+  --radius: 14px;
+  --radius-lg: 22px;
   --radius-small: 8px;
-  --container: 1120px;
+  --container: 1160px;
   --gutter: clamp(16px, 4vw, 32px);
   --tap: 48px; /* 押しやすい大きさの最小値（44px 以上） */
   --call-bar-height: 72px;
@@ -51,13 +59,13 @@
   /* そめかわ整骨院：青緑 */
   --accent: #0b6a6e;
   --accent-dark: #084f52;
-  --accent-tint: #e6f3f3;
+  --accent-tint: #e7f3f2;
 }
 [data-theme="shukugawa"] {
   /* デイサービス ハピネス夙川：柿色 */
   --accent: #a3461a;
   --accent-dark: #7d3410;
-  --accent-tint: #fbefe7;
+  --accent-tint: #fbf0e9;
 }
 [data-theme="honobono"] {
   /* デイサービスほのぼの：若草色 */
@@ -89,7 +97,8 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 1.125rem; /* 18px */
-  line-height: 1.8;
+  line-height: 1.85;
+  letter-spacing: 0.02em;
   color: var(--color-text);
   background: var(--color-bg);
   line-break: strict;
@@ -107,9 +116,10 @@ h1,
 h2,
 h3,
 h4 {
-  line-height: 1.45;
+  line-height: 1.5;
   margin: 0 0 0.6em;
   font-weight: 700;
+  letter-spacing: 0.05em;
   word-break: auto-phrase;
   text-wrap: balance;
 }
@@ -118,7 +128,7 @@ h1 {
   font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
 }
 h2 {
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
 }
 h3 {
   font-size: 1.3rem;
@@ -135,6 +145,11 @@ table {
   margin: 0 0 1em;
 }
 
+/* 段落の最後の行に1〜2文字だけが残る改行を減らす（対応していないブラウザでは、ふつうの改行のままです） */
+p {
+  text-wrap: pretty;
+}
+
 ul,
 ol {
   padding-left: 1.4em;
@@ -147,7 +162,7 @@ a {
   text-underline-offset: 0.22em;
 }
 a:hover {
-  text-decoration-thickness: 3px;
+  text-decoration-thickness: 2px;
 }
 
 strong {
@@ -170,7 +185,7 @@ strong {
 }
 
 .section {
-  padding-block: clamp(48px, 6vw, 80px);
+  padding-block: clamp(56px, 8vw, 104px);
 }
 .section--soft {
   background: var(--color-bg-soft);
@@ -179,10 +194,69 @@ strong {
   background: var(--accent-tint);
 }
 
+/* セクションの見出し（SectionHead 部品で使います） */
+.section-head {
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+.section-head > :last-child {
+  margin-bottom: 0;
+}
 .section-title {
-  border-left: 6px solid var(--accent);
-  padding-left: 0.6em;
-  margin-bottom: 1em;
+  margin-bottom: 0.4em;
+  color: var(--color-text);
+}
+.section-lead {
+  max-width: 42em;
+  margin-top: 0.9em;
+  color: var(--color-muted);
+}
+.section-lead > p:last-child {
+  margin-bottom: 0;
+}
+.section-head--center {
+  text-align: center;
+}
+.section-head--center .section-title::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin: 0.55em auto 0;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.section-head--center .section-lead {
+  margin-inline: auto;
+  text-wrap: balance;
+}
+
+/* 見出しに添える英語の小さな飾り文字（読み上げでは読まれません） */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  margin: 0 0 0.6em;
+  font-family: var(--font-en);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.eyebrow::before {
+  content: "";
+  flex: none;
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.section-head--center .eyebrow {
+  justify-content: center;
+}
+.section-head--center .eyebrow::before {
+  display: none;
 }
 
 .lead {
@@ -238,7 +312,7 @@ strong {
   justify-content: center;
   gap: 0.5em;
   min-height: 52px;
-  padding: 0.55em 1.4em;
+  padding: 0.55em 1.6em;
   border: 2px solid var(--accent);
   border-radius: 999px;
   background: var(--accent);
@@ -246,27 +320,50 @@ strong {
   font-weight: 700;
   font-size: 1.125rem;
   line-height: 1.4;
+  letter-spacing: 0.06em;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  box-shadow: 0 8px 20px -10px var(--accent);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
 }
 .button:hover {
   background: var(--accent-dark);
   border-color: var(--accent-dark);
   color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -12px var(--accent-dark);
 }
 .button--outline {
   background: #ffffff;
   color: var(--accent-dark);
+  box-shadow: none;
 }
 .button--outline:hover {
   background: var(--accent-tint);
   color: var(--accent-dark);
+  box-shadow: none;
+}
+.button--white {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--color-brand-dark);
+  box-shadow: none;
+}
+.button--white:hover {
+  background: var(--color-brand-tint);
+  border-color: var(--color-brand-tint);
+  color: var(--color-brand-dark);
+  box-shadow: none;
 }
 .button--large {
   min-height: 64px;
   font-size: 1.25rem;
-  padding-inline: 1.8em;
+  padding-inline: clamp(1.1em, 4vw, 2em);
 }
 .button--block {
   display: flex;
@@ -286,13 +383,14 @@ strong {
 /* 分野のラベル（からだ・介護・こころ） */
 .badge {
   display: inline-block;
-  padding: 0.1em 0.8em;
+  padding: 0.1em 0.9em;
   border-radius: 999px;
   background: var(--accent);
   color: #ffffff;
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.7;
+  letter-spacing: 0.08em;
 }
 
 /* 「要確認」の目印 */
@@ -308,10 +406,11 @@ strong {
 
 /* 枠で囲んだ説明の箱 */
 .box {
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius);
-  padding: clamp(16px, 3vw, 28px);
+  padding: clamp(20px, 3vw, 32px);
   background: #ffffff;
+  box-shadow: var(--shadow-sm);
 }
 .box > :last-child {
   margin-bottom: 0;
@@ -322,12 +421,21 @@ strong {
 .box--tint {
   border-color: transparent;
   background: var(--accent-tint);
+  box-shadow: none;
+}
+
+/* 白いカード */
+.card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  box-shadow: var(--shadow-sm);
 }
 
 /* カードを並べる */
 .grid {
   display: grid;
-  gap: clamp(16px, 3vw, 28px);
+  gap: clamp(20px, 3vw, 32px);
 }
 @media (min-width: 768px) {
   .grid--2 {
@@ -341,7 +449,11 @@ strong {
 /* 表 */
 .table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
   background: #ffffff;
 }
 .table caption {
@@ -351,20 +463,33 @@ strong {
 }
 .table th,
 .table td {
-  border: 1px solid var(--color-border);
-  padding: 0.7em 0.9em;
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.85em 1.1em;
   text-align: left;
   vertical-align: top;
 }
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
 .table th {
   background: var(--accent-tint);
+  color: var(--accent-dark);
   font-weight: 700;
+}
+.table thead th {
+  background: var(--accent);
+  color: #ffffff;
+  border-bottom: 0;
+  letter-spacing: 0.08em;
 }
 
 /* 項目名と内容の表（会社概要・営業日など） */
 .info-table th {
   width: 30%;
   min-width: 9em;
+}
+.info-table td {
+  border-left: 1px solid var(--color-line);
 }
 .info-table .gloss {
   display: block;
@@ -373,8 +498,15 @@ strong {
   color: var(--color-muted);
   line-height: 1.6;
   margin-top: 0.2em;
+  letter-spacing: 0.02em;
 }
 @media (max-width: 599px) {
+  .info-table {
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+  }
   .info-table,
   .info-table tbody,
   .info-table tr,
@@ -388,49 +520,68 @@ strong {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-small);
     overflow: hidden;
+    background: #ffffff;
   }
   .info-table th,
-  .info-table td {
+  .info-table td,
+  .info-table tbody tr:last-child > * {
     border: 0;
   }
 }
 
 /* ページの中の目次 */
 .page-toc {
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
   background: #ffffff;
+  border-bottom: 1px solid var(--color-line);
 }
 .page-toc ul {
   list-style: none;
   margin: 0;
-  padding: 8px 0;
+  padding: 14px 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: 8px 10px;
 }
 .page-toc a {
   display: inline-flex;
   align-items: center;
-  min-height: var(--tap);
-  padding: 0 0.8em;
-  border-radius: var(--radius-small);
+  min-height: 46px;
+  padding: 0 1.1em;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--accent-dark);
+  font-size: 1rem;
   font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.page-toc a:hover {
+  background: var(--accent-tint);
+  border-color: var(--accent);
 }
 .page-toc a::before {
   content: "";
-  width: 0.5em;
-  height: 0.5em;
-  margin-right: 0.5em;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.6em;
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
   transform: rotate(45deg) translateY(-0.15em);
 }
 
-/* 動きを減らす設定の方へ（このサイトはもともと動きを使っていません） */
+/* 動きを減らす設定の方へ */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
+    transition: none !important;
+  }
+  .button:hover {
+    transform: none;
   }
 }
 

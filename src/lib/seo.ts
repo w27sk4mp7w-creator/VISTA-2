@@ -5,6 +5,7 @@
 import { company, offices, site } from '../data/site.ts';
 import type { Office } from '../data/types.ts';
 import { splitJapaneseAddress } from './jsonld.ts';
+import { markdownPagePaths } from './pages.ts';
 import { isSet, stripTbd } from './tbd.ts';
 
 /** 会社の所在地の「都道府県＋市区町村」（例：兵庫県西宮市） */
@@ -24,7 +25,7 @@ export function officeDescription(office: Office, topics: string): string {
   return `${area}${office.name}（${site.name}）の${topics}をご案内します。`;
 }
 
-/** サイトのすべてのページ（サイトマップで使います） */
+/** サイトのすべてのページ（サイトマップで使います。Markdown で足したページも入ります） */
 export function allPagePaths(): string[] {
-  return ['/', ...offices.map((o) => o.path), '/company/', '/recruit/', '/contact/', '/privacy/'];
+  return ['/', ...offices.map((o) => o.path), '/company/', '/recruit/', '/contact/', ...markdownPagePaths()];
 }

@@ -12,6 +12,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import AccessSection from '../components/AccessSection.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import CallSection from '../components/CallSection.astro';
+import HoursTable from '../components/HoursTable.astro';
 import Icon from '../components/Icon.astro';
 import InfoRow from '../components/InfoRow.astro';
 import InfoTable from '../components/InfoTable.astro';
@@ -27,7 +28,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 ---
 <BaseLayout
   title={officeTitle(office)}
-  description={officeDescription(office, 'カウンセリングの内容、料金・時間、予約の方法、お問い合わせ先')}
+  description={officeDescription(office, 'カウンセリングの内容、料金・営業時間、予約の方法、お問い合わせ先')}
   path={office.path}
   theme={office.theme}
   call={{ phone: office.phone, name: office.name }}
@@ -55,7 +56,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
     items={[
       { id: 'about', label: 'カウンセリングについて' },
       { id: 'qualifications', label: '相談員の資格' },
-      { id: 'fee', label: '料金・時間' },
+      { id: 'fee', label: '料金・営業時間' },
       { id: 'reservation', label: 'ご予約の方法' },
       { id: 'photos', label: '相談室の様子' },
       { id: 'access', label: 'アクセス' },
@@ -86,11 +87,15 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="fee" class="section" aria-labelledby="fee-title">
     <div class="container">
-      <h2 id="fee-title" class="section-title">料金・時間</h2>
-      <InfoTable caption="料金と相談の時間">
+      <h2 id="fee-title" class="section-title">料金・営業時間</h2>
+      <InfoTable caption="料金">
         <InfoRow label="料金" value={office.fee} />
-        <InfoRow label="相談の時間" value={office.hours} />
-        <InfoRow label="休業日" value={office.closedDays} />
+      </InfoTable>
+      <h3 class="box-title">営業時間</h3>
+      <HoursTable rows={office.hours} caption="営業時間と営業する曜日" openLabel="営業" closedLabel="休み" />
+      <InfoTable caption="休みと補足">
+        <InfoRow label="休み" value={office.closedDays} />
+        <InfoRow label="補足" value={office.hoursNote} />
       </InfoTable>
     </div>
   </section>

@@ -1,10 +1,12 @@
 ---
 /**
- * 全ページ共通のフッター（4事業所の名前・電話・住所、会社概要、プライバシーポリシー、コピーライト）。
+ * 全ページ共通のフッター（4事業所の名前・電話・住所、会社概要などへのリンク、コピーライト）。
+ * プライバシーポリシーへのリンクは、src/pages/privacy.md があるときだけ出ます。
  * 内容はすべて src/data/site.ts から読み込みます。
  */
 import { company, offices } from '../data/site.ts';
 import { url } from '../lib/links.ts';
+import { hasPrivacyPage } from '../lib/pages.ts';
 import { isEmpty } from '../lib/tbd.ts';
 import PhoneLink from './PhoneLink.astro';
 import Phrase from './Phrase.astro';
@@ -52,7 +54,11 @@ const year = new Date().getFullYear();
         <li><a href={url('/company/')}>会社概要</a></li>
         <li><a href={url('/recruit/')}>採用情報</a></li>
         <li><a href={url('/contact/')}>お問い合わせ</a></li>
-        <li><a href={url('/privacy/')}>プライバシーポリシー</a></li>
+        {hasPrivacyPage() && (
+          <li>
+            <a href={url('/privacy/')}>プライバシーポリシー</a>
+          </li>
+        )}
       </ul>
     </nav>
 

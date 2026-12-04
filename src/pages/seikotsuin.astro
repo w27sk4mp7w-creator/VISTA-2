@@ -11,6 +11,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import AccessSection from '../components/AccessSection.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import CallSection from '../components/CallSection.astro';
+import HoursTable from '../components/HoursTable.astro';
 import InfoRow from '../components/InfoRow.astro';
 import InfoTable from '../components/InfoTable.astro';
 import PageHero from '../components/PageHero.astro';
@@ -18,16 +19,9 @@ import PageToc from '../components/PageToc.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import PhoneButton from '../components/PhoneButton.astro';
 import PhotoGallery from '../components/PhotoGallery.astro';
-import Val from '../components/Val.astro';
 import { seikotsuin as office } from '../data/site.ts';
 import { localBusinessJsonLd } from '../lib/jsonld.ts';
 import { officeDescription, officeTitle } from '../lib/seo.ts';
-import { parseDays, WEEK_DAYS } from '../lib/days.ts';
-import { isTbd } from '../lib/tbd.ts';
-
-/** 表の行（曜日の書き方は src/lib/days.ts で読み取ります。未確定の行は null） */
-const rows = office.hours.map((row) => ({ ...row, open: isTbd(row.days) ? null : parseDays(row.days) }));
-const hasConfirmedRow = rows.some((row) => row.open !== null);
 ---
 <BaseLayout
   title={officeTitle(office)}
@@ -56,51 +50,7 @@ const hasConfirmedRow = rows.some((row) => row.open !== null);
     <div class="container">
       <h2 id="hours-title" class="section-title">施術時間・休診日</h2>
 
-      <div class="hours-table-wrap">
-        <table class="table hours-table">
-          <caption class="sr-only">施術時間と受付する曜日</caption>
-          <thead>
-            <tr>
-              <th scope="col">時間</th>
-              {WEEK_DAYS.map((day) => <th scope="col">{day}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {
-              rows.map((row) => (
-                <tr>
-                  <th scope="row">
-                    <span class="hours-table__label">{row.label}</span>
-                    <span class="hours-table__time">
-                      <Val v={row.time} />
-                    </span>
-                  </th>
-                  {row.open === null ? (
-                    <td colspan="8" class="hours-table__pending">
-                      <Val v={row.days} />
-                    </td>
-                  ) : (
-                    WEEK_DAYS.map((day) =>
-                      row.open?.has(day) ? (
-                        <td class="hours-table__open">
-                          <span aria-hidden="true">○</span>
-                          <span class="sr-only">受付</span>
-                        </td>
-                      ) : (
-                        <td class="hours-table__closed">
-                          <span aria-hidden="true">休</span>
-                          <span class="sr-only">休診</span>
-                        </td>
-                      ),
-                    )
-                  )}
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-      {hasConfirmedRow && <p class="note">○：受付　休：休診</p>}
+      <HoursTable rows={office.hours} caption="施術時間と受付する曜日" openLabel="受付" closedLabel="休診" />
 
       <InfoTable caption="休診日と予約">
         <InfoRow label="休診日" value={office.closedDays} />
@@ -125,56 +75,3 @@ const hasConfirmedRow = rows.some((row) => row.open !== null);
 
   <CallSection office={office} heading="お電話でのお問い合わせ" text="お問い合わせは、お電話でお願いいたします。" />
 </BaseLayout>
-
-<style>
-  .hours-table-wrap {
-    margin-bottom: 0.5em;
-  }
-  .hours-table {
-    table-layout: fixed;
-    margin-bottom: 0.5em;
-  }
-  .hours-table th,
-  .hours-table td {
-    text-align: center;
-    vertical-align: middle;
-    padding: 0.6em 0.2em;
-  }
-  .hours-table thead th:first-child {
-    width: 34%;
-  }
-  .hours-table tbody th {
-    text-align: left;
-    padding-inline: 0.7em;
-  }
-  .hours-table__label {
-    display: block;
-  }
-  .hours-table__time {
-    display: block;
-    font-weight: 400;
-    font-size: 1rem;
-  }
-  .hours-table__open {
-    color: var(--accent-dark);
-    font-weight: 700;
-    font-size: 1.2rem;
-  }
-  .hours-table__closed {
-    color: var(--color-muted);
-    background: var(--color-bg-soft);
-  }
-  .hours-table__pending {
-    text-align: left !important;
-    padding-inline: 0.8em !important;
-  }
-  @media (min-width: 768px) {
-    .hours-table thead th:first-child {
-      width: 26%;
-    }
-    .hours-table th,
-    .hours-table td {
-      padding: 0.8em 0.4em;
-    }
-  }
-</style>

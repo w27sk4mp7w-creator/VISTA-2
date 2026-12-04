@@ -1,9 +1,14 @@
 ---
 /**
- * 事業所のページの上部（事業所名・ひとことの説明・ボタン・写真）。
+ * 事業所のページの上部（事業所名・ひとことの説明・ボタン・写真・電話／休み／住所のまとめ）。
+ * 写真は、事業所の写真（site.ts の mainPhoto）があればその写真、なければ雰囲気づくりのフリー素材です。
  */
 import type { Office } from '../data/types.ts';
-import PhotoFrame from './PhotoFrame.astro';
+import { officeDecor } from '../lib/decor.ts';
+import { isEmpty } from '../lib/tbd.ts';
+import Icon from './Icon.astro';
+import OfficeVisual from './OfficeVisual.astro';
+import PhoneLink from './PhoneLink.astro';
 import Phrase from './Phrase.astro';
 import Val from './Val.astro';
 
@@ -11,49 +16,178 @@ interface Props {
   office: Office;
 }
 const { office } = Astro.props;
+const en = officeDecor[office.id]?.en;
+const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
 ---
 <section class="page-hero">
-  <div class="container page-hero__inner">
-    <div class="page-hero__text">
-      <p class="badge">{office.category}</p>
-      <h1 class="page-hero__title"><Phrase text={office.name} /></h1>
-      <p class="page-hero__tagline"><Val v={office.tagline} /></p>
-      <div class="button-row page-hero__actions">
-        <slot name="actions" />
+  <div class="page-hero__top">
+    <div class="container page-hero__inner">
+      <div class="page-hero__text">
+        {en && <p class="eyebrow" aria-hidden="true">{en}</p>}
+        <p class="badge">{office.category}</p>
+        <h1 class="page-hero__title"><Phrase text={office.name} /></h1>
+        <p class="page-hero__tagline"><Val v={office.tagline} /></p>
+        <div class="button-row page-hero__actions">
+          <slot name="actions" />
+        </div>
+        <slot />
       </div>
-      <slot />
+      <div class="page-hero__visual">
+        <OfficeVisual office={office} eager note sizes="(min-width: 1200px) 560px, (min-width: 1024px) 46vw, 100vw" />
+      </div>
     </div>
-    <div class="page-hero__photo">
-      <PhotoFrame photo={office.mainPhoto} eager sizes="(min-width: 1024px) 540px, 100vw" />
-    </div>
+  </div>
+  <div class="container">
+    <ul class="quick-info" aria-label={`${office.name}の電話・${closedLabel}・住所`}>
+      <li class="quick-info__item">
+        <span class="quick-info__icon"><Icon name="phone" size={22} /></span>
+        <span class="quick-info__text">
+          <span class="quick-info__label">電話</span>
+          <span class="quick-info__value quick-info__value--phone">
+            <PhoneLink phone={office.phone} name={office.name} />
+          </span>
+        </span>
+      </li>
+      <li class="quick-info__item">
+        <span class="quick-info__icon"><Icon name="clock" size={22} /></span>
+        <span class="quick-info__text">
+          <span class="quick-info__label">{closedLabel}</span>
+          <span class="quick-info__value"><Val v={office.closedDays} /></span>
+        </span>
+      </li>
+      <li class="quick-info__item">
+        <span class="quick-info__icon"><Icon name="map" size={22} /></span>
+        <span class="quick-info__text">
+          <span class="quick-info__label">住所</span>
+          <span class="quick-info__value">
+            {!isEmpty(office.postalCode) && <>〒<Val v={office.postalCode} />　</>}
+            <Val v={office.address} />
+          </span>
+        </span>
+      </li>
+    </ul>
   </div>
 </section>
 
 <style>
   .page-hero {
-    background: var(--accent-tint);
-    border-top: 6px solid var(--accent);
-    padding-block: clamp(32px, 5vw, 64px);
+    position: relative;
+  }
+  .page-hero__top {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(36px, 5vw, 72px) clamp(72px, 8vw, 104px);
+    background: linear-gradient(160deg, var(--accent-tint) 0%, #ffffff 85%);
   }
   .page-hero__inner {
     display: grid;
-    gap: 28px;
+    gap: 32px;
     align-items: center;
   }
   .page-hero__title {
-    margin: 0.4em 0 0.4em;
+    margin: 0.5em 0 0.4em;
     color: var(--accent-dark);
+    letter-spacing: 0.06em;
   }
   .page-hero__tagline {
     font-size: 1.2rem;
+    max-width: 30em;
+    /* 文節の切れ目で改行する（対応していないブラウザでは、ふつうの改行のままです） */
+    word-break: auto-phrase;
   }
   .page-hero__actions {
-    margin-top: 24px;
+    margin-top: 28px;
+  }
+  .page-hero__visual {
+    position: relative;
+  }
+  /* 写真の後ろの色の板（飾り） */
+  .page-hero__visual::before {
+    content: "";
+    position: absolute;
+    inset: 18px -14px -18px 18px;
+    border-radius: calc(var(--radius-lg) + 6px);
+    background: var(--accent);
+    opacity: 0.14;
+  }
+  .page-hero__visual :global(.office-visual),
+  .page-hero__visual :global(.photo),
+  .page-hero__visual :global(.photo-placeholder) {
+    position: relative;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+
+  /* 電話・休み・住所のまとめ */
+  .quick-info {
+    position: relative;
+    list-style: none;
+    margin: -48px 0 0;
+    padding: 8px 24px;
+    display: grid;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: #ffffff;
+    box-shadow: var(--shadow);
+  }
+  .quick-info__item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+  }
+  .quick-info__item + .quick-info__item {
+    border-top: 1px solid var(--color-line);
+  }
+  .quick-info__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--accent-tint);
+    color: var(--accent-dark);
+  }
+  .quick-info__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.5;
+  }
+  .quick-info__label {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+  .quick-info__value {
+    font-weight: 700;
+  }
+  .quick-info__value--phone :global(.phone-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-en);
+    font-size: 1.35rem;
+    letter-spacing: 0.04em;
+  }
+
+  @media (min-width: 900px) {
+    .quick-info {
+      grid-template-columns: auto auto minmax(0, 1.6fr);
+      gap: 0 28px;
+      padding: 10px 32px;
+    }
+    .quick-info__item + .quick-info__item {
+      border-top: 0;
+      border-left: 1px solid var(--color-line);
+      padding-left: 28px;
+    }
   }
   @media (min-width: 1024px) {
     .page-hero__inner {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 48px;
+      gap: 64px;
     }
   }
 </style>

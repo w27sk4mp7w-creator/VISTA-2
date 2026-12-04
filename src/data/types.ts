@@ -99,6 +99,8 @@ export interface DayService extends OfficeBase {
   serviceHours: string;
   /** 定員 */
   capacity: string;
+  /** ふだんサービスを提供している地域。ない場合は '' */
+  serviceArea: string;
   /** 送迎の範囲 */
   transportArea: string;
   /** ご利用いただける方 */

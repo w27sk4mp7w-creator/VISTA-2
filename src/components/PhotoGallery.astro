@@ -1,9 +1,12 @@
 ---
 /**
  * 写真を並べる欄（事業所の様子など）。
+ * ここには、事業所で実際に撮った写真だけを入れます（フリー素材の写真は使いません）。
+ * 写真がまだないところには、グレーの枠（写真を準備中です）が表示されます。
  */
 import type { Photo } from '../data/types.ts';
 import PhotoFrame from './PhotoFrame.astro';
+import SectionHead from './SectionHead.astro';
 
 interface Props {
   title: string;
@@ -16,9 +19,7 @@ const { title, photos, id = 'photos' } = Astro.props;
   photos.length > 0 && (
     <section id={id} class="section section--soft" aria-labelledby={`${id}-title`}>
       <div class="container">
-        <h2 id={`${id}-title`} class="section-title">
-          {title}
-        </h2>
+        <SectionHead id={`${id}-title`} en="Gallery" title={title} />
         <div class="grid grid--2">
           {photos.map((photo) => (
             <figure class="gallery-item">
@@ -36,8 +37,11 @@ const { title, photos, id = 'photos' } = Astro.props;
   .gallery-item {
     margin: 0;
   }
+  .gallery-item :global(.photo) {
+    box-shadow: var(--shadow-sm);
+  }
   figcaption {
-    margin-top: 8px;
+    margin-top: 10px;
     font-size: 1rem;
     color: var(--color-muted);
   }

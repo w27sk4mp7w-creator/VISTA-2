@@ -19,6 +19,7 @@ import PageToc from '../components/PageToc.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import PhoneButton from '../components/PhoneButton.astro';
 import PhotoGallery from '../components/PhotoGallery.astro';
+import SectionHead from '../components/SectionHead.astro';
 import { seikotsuin as office } from '../data/site.ts';
 import { localBusinessJsonLd } from '../lib/jsonld.ts';
 import { officeDescription, officeTitle } from '../lib/seo.ts';
@@ -48,7 +49,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="hours" class="section" aria-labelledby="hours-title">
     <div class="container">
-      <h2 id="hours-title" class="section-title">施術時間・休診日</h2>
+      <SectionHead id="hours-title" en="Hours" title="施術時間・休診日" />
 
       <HoursTable rows={office.hours} caption="施術時間と受付する曜日" openLabel="受付" closedLabel="休診" />
 
@@ -62,7 +63,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="insurance" class="section section--soft" aria-labelledby="insurance-title">
     <div class="container">
-      <h2 id="insurance-title" class="section-title">健康保険の取り扱いについて</h2>
+      <SectionHead id="insurance-title" en="Insurance" title="健康保険の取り扱いについて" />
       <div class="box text-block">
         <Paragraphs text={office.insuranceNote} />
       </div>

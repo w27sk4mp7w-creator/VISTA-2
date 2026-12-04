@@ -1,23 +1,29 @@
 ---
 /**
  * トップページ（会社全体）
- * 文章や事実情報は src/data/site.ts から読み込んでいます。
+ * 文章や事実情報は src/data/site.ts から、飾りの写真は src/lib/decor.ts から読み込んでいます。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import LogoMark from '../components/LogoMark.astro';
+import ContactBand from '../components/ContactBand.astro';
+import Icon from '../components/Icon.astro';
+import MoodImage from '../components/MoodImage.astro';
 import OfficeCard from '../components/OfficeCard.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import Phrase from '../components/Phrase.astro';
+import SectionHead from '../components/SectionHead.astro';
 import Val from '../components/Val.astro';
-import Icon from '../components/Icon.astro';
 import { company, news, offices, philosophy, site, synergy } from '../data/site.ts';
 import { formatJapaneseDate, normalizeDate } from '../lib/dates.ts';
+import { decor } from '../lib/decor.ts';
 import { url } from '../lib/links.ts';
 import { companyArea } from '../lib/seo.ts';
 import { isEmpty } from '../lib/tbd.ts';
 
 const area = companyArea();
 const title = `${company.name}${area ? `（${area}）` : ''}｜整骨院・デイサービス・カウンセリング`;
+
+/** 理念の一文を「、」のところで改行しやすくする */
+const catchChunks = philosophy.catchphrase.split(/(?<=、)/);
 
 /** お知らせ：新しい順に5件まで（日付の書き方は src/lib/dates.ts でそろえます） */
 const latestNews = news
@@ -27,14 +33,25 @@ const latestNews = news
 ---
 <BaseLayout title={title} fullTitle description={site.description} path="/">
   {/* 理念（ファーストビュー） */}
-  <section class="hero" aria-labelledby="hero-title">
+  <section class:list={['hero', { 'hero--image': decor.top }]} aria-labelledby="hero-title">
+    {
+      decor.top && (
+        <div class="hero__media">
+          <MoodImage image={decor.top} sizes="100vw" eager class="hero__img" />
+        </div>
+      )
+    }
     <div class="container hero__inner">
       <div class="hero__text">
+        <p class="eyebrow hero__eyebrow" aria-hidden="true">Body, Care &amp; Mind</p>
         <h1 id="hero-title" class="hero__company">
           {area && <span class="hero__area">{area}</span>}
           {company.name}
         </h1>
-        <p class="hero__catch">{philosophy.catchphrase}</p>
+        {!isEmpty(philosophy.label) && <p class="hero__label">{philosophy.label}</p>}
+        <p class="hero__catch">
+          {catchChunks.map((chunk) => <span class="hero__chunk">{chunk}</span>)}
+        </p>
         <p class="hero__lead">{philosophy.lead}</p>
         {!isEmpty(philosophy.glossary) && <p class="hero__glossary">※{philosophy.glossary}</p>}
         {
@@ -45,12 +62,12 @@ const latestNews = news
           )
         }
         <div class="button-row hero__actions">
-          <a class="button button--large" href="#offices">事業所のご案内</a>
+          <a class="button button--large" href="#offices">
+            事業所のご案内
+            <Icon name="arrow" size={20} />
+          </a>
           <a class="button button--large button--outline" href={url('/contact/')}>お問い合わせ</a>
         </div>
-      </div>
-      <div class="hero__visual" aria-hidden="true">
-        <LogoMark size={280} />
       </div>
     </div>
   </section>
@@ -58,9 +75,14 @@ const latestNews = news
   {/* 4つの事業所 */}
   <section id="offices" class="section" aria-labelledby="offices-title">
     <div class="container">
-      <h2 id="offices-title" class="section-title">{offices.length}つの事業所</h2>
-      <p class="text-block">からだ・介護・こころに関わる事業所があります。くわしくは各事業所のページをご覧ください。</p>
-      <div class="grid grid--2">
+      <SectionHead
+        id="offices-title"
+        en="Our Offices"
+        title={`${offices.length}つの事業所`}
+        lead="からだ・介護・こころに関わる事業所があります。くわしくは各事業所のページをご覧ください。"
+        center
+      />
+      <div class="grid grid--2 offices-grid">
         {offices.map((office) => <OfficeCard office={office} />)}
       </div>
     </div>
@@ -69,10 +91,7 @@ const latestNews = news
   {/* 事業所どうしの連携 */}
   <section id="synergy" class="section section--soft" aria-labelledby="synergy-title">
     <div class="container">
-      <h2 id="synergy-title" class="section-title">事業所どうしの連携</h2>
-      <div class="text-block">
-        <Paragraphs text={synergy.lead} />
-      </div>
+      <SectionHead id="synergy-title" en="Collaboration" title="事業所どうしの連携" lead={synergy.lead} center />
 
       <div class="synergy-diagram">
         <ul class="synergy-diagram__offices" aria-label="連携する事業所">
@@ -80,14 +99,14 @@ const latestNews = news
             offices.map((office) => (
               <li class="synergy-diagram__office" data-theme={office.theme}>
                 <span class="synergy-diagram__category">{office.category}</span>
-                <span class="synergy-diagram__name"><Phrase text={office.name} /></span>
+                <span class="synergy-diagram__name">
+                  <Phrase text={office.name} />
+                </span>
               </li>
             ))
           }
         </ul>
-        <p class="synergy-diagram__goal">
-          力を合わせて、地域で困っている方を支えることをめざします
-        </p>
+        <p class="synergy-diagram__goal">力を合わせて、地域で困っている方を支えることをめざします</p>
       </div>
 
       <div class="box synergy-details">
@@ -99,35 +118,37 @@ const latestNews = news
 
   {/* お知らせ */}
   <section id="news" class="section" aria-labelledby="news-title">
-    <div class="container">
-      <h2 id="news-title" class="section-title">お知らせ</h2>
-      {
-        latestNews.length === 0 ? (
-          <p>現在、お知らせはありません。</p>
-        ) : (
-          <ul class="news-list">
-            {latestNews.map((item) => (
-              <li class="news-item">
-                <time class="news-item__date" datetime={item.isoDate}>
-                  {formatJapaneseDate(item.isoDate)}
-                </time>
-                <div class="news-item__body">
-                  <p class="news-item__title">
-                    {item.link ? (
-                      <a href={url(item.link.trim())}>
+    <div class="container news-layout">
+      <SectionHead id="news-title" en="News" title="お知らせ" />
+      <div class="news-body">
+        {
+          latestNews.length === 0 ? (
+            <p class="news-empty">現在、お知らせはありません。</p>
+          ) : (
+            <ul class="news-list">
+              {latestNews.map((item) => (
+                <li class="news-item">
+                  <time class="news-item__date" datetime={item.isoDate}>
+                    {formatJapaneseDate(item.isoDate)}
+                  </time>
+                  <div class="news-item__body">
+                    <p class="news-item__title">
+                      {item.link ? (
+                        <a href={url(item.link.trim())}>
+                          <Val v={item.title} />
+                        </a>
+                      ) : (
                         <Val v={item.title} />
-                      </a>
-                    ) : (
-                      <Val v={item.title} />
-                    )}
-                  </p>
-                  <Paragraphs text={item.body} class="news-item__text" />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )
-      }
+                      )}
+                    </p>
+                    <Paragraphs text={item.body} class="news-item__text" />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
     </div>
   </section>
 
@@ -136,91 +157,177 @@ const latestNews = news
     <div class="container">
       <h2 id="more-title" class="sr-only">そのほかのご案内</h2>
       <div class="grid grid--2">
-        <div class="box more-box">
-          <h3>採用情報</h3>
-          <p>採用についてのご案内は、採用情報のページをご覧ください。</p>
-          <a class="button" href={url('/recruit/')}>
-            採用情報を見る
-            <Icon name="arrow" size={20} />
-          </a>
-        </div>
-        <div class="box more-box">
-          <h3>会社概要</h3>
-          <p>{company.name}の所在地や事業内容、代表あいさつをご案内しています。</p>
-          <a class="button button--outline" href={url('/company/')}>
-            会社概要を見る
-            <Icon name="arrow" size={20} />
-          </a>
-        </div>
+        <article class="more-card card">
+          {
+            decor.recruit && (
+              <div class="more-card__media">
+                <MoodImage image={decor.recruit} sizes="(min-width: 768px) 50vw, 100vw" class="more-card__img" />
+              </div>
+            )
+          }
+          <div class="more-card__body">
+            <p class="eyebrow" aria-hidden="true">Recruit</p>
+            <h3 class="more-card__title">採用情報</h3>
+            <p>採用についてのご案内は、採用情報のページをご覧ください。</p>
+            <a class="button" href={url('/recruit/')}>
+              採用情報を見る
+              <Icon name="arrow" size={20} />
+            </a>
+          </div>
+        </article>
+        <article class="more-card card">
+          {
+            decor.pageHeader && (
+              <div class="more-card__media">
+                <MoodImage image={decor.pageHeader} sizes="(min-width: 768px) 50vw, 100vw" class="more-card__img" />
+              </div>
+            )
+          }
+          <div class="more-card__body">
+            <p class="eyebrow" aria-hidden="true">Company</p>
+            <h3 class="more-card__title">会社概要</h3>
+            <p>{company.name}の所在地や事業内容、代表あいさつをご案内しています。</p>
+            <a class="button button--outline" href={url('/company/')}>
+              会社概要を見る
+              <Icon name="arrow" size={20} />
+            </a>
+          </div>
+        </article>
       </div>
     </div>
   </section>
+
+  <ContactBand />
 </BaseLayout>
 
 <style>
   /* 理念（ファーストビュー） */
   .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--color-brand-tint) 0%, #ffffff 100%);
+  }
+  .hero__media {
+    position: relative;
+    aspect-ratio: 16 / 10;
     background: var(--color-brand-tint);
-    padding-block: clamp(40px, 7vw, 96px);
+  }
+  .hero__media :global(.hero__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
   }
   .hero__inner {
-    display: grid;
-    gap: 32px;
-    align-items: center;
+    position: relative;
+    padding-block: 36px 56px;
+  }
+  .hero:not(.hero--image) .hero__inner {
+    padding-block: clamp(48px, 8vw, 112px);
+  }
+  .hero__text {
+    max-width: 700px;
+  }
+  .hero__eyebrow {
+    color: var(--color-brand);
   }
   .hero__company {
     font-size: 1.25rem;
-    color: var(--color-brand-dark);
-    letter-spacing: 0.06em;
-    margin-bottom: 0.8em;
+    color: var(--color-text);
+    letter-spacing: 0.14em;
+    margin-bottom: 1.2em;
   }
   .hero__area {
     display: block;
     font-size: 1rem;
     font-weight: 700;
     color: var(--color-muted);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
+  }
+  .hero__label {
+    display: inline-block;
+    margin: 0 0 0.8em;
+    padding: 0.05em 1em;
+    border: 1px solid var(--color-brand);
+    border-radius: 999px;
+    color: var(--color-brand-dark);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
   }
   .hero__catch {
-    font-size: clamp(1.875rem, 1.3rem + 2.6vw, 3rem);
-    font-weight: 800;
-    line-height: 1.4;
+    font-size: clamp(1.5rem, 1rem + 2.4vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.55;
+    letter-spacing: 0.04em;
     color: var(--color-brand-dark);
-    margin-bottom: 0.6em;
-    word-break: auto-phrase;
-    text-wrap: balance;
+    margin-bottom: 0.7em;
+  }
+  .hero__chunk {
+    display: inline-block;
   }
   .hero__lead {
-    font-size: 1.2rem;
-    max-width: 34em;
+    font-size: 1.15rem;
+    color: var(--color-text);
+    max-width: 32em;
   }
-  .hero__glossary {
+  .hero__glossary,
+  .hero__status {
     font-size: 1rem;
     color: var(--color-muted);
     max-width: 40em;
   }
-  .hero__status {
-    font-size: 1rem;
-  }
   .hero__actions {
-    margin-top: 28px;
+    margin-top: 32px;
   }
-  .hero__visual {
-    display: none;
-  }
+
   @media (min-width: 1024px) {
-    .hero__inner {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 64px;
+    .hero--image {
+      display: flex;
+      align-items: center;
+      min-height: clamp(560px, 76vh, 700px);
+      background: var(--color-brand-tint);
     }
-    .hero__visual {
-      display: block;
+    .hero--image .hero__media {
+      position: absolute;
+      inset: 0;
+      aspect-ratio: auto;
     }
+    /* 写真の左側を白くぼかして、文字を読みやすくする */
+    .hero--image .hero__media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0.88) 38%,
+        rgba(255, 255, 255, 0.35) 62%,
+        rgba(255, 255, 255, 0) 80%
+      );
+    }
+    /* 島が文字の右に来るよう、写真を左右反転して使っています */
+    .hero--image .hero__media :global(.hero__img) {
+      transform: scaleX(-1);
+    }
+    .hero--image .hero__inner {
+      padding-block: 72px;
+    }
+    /* 説明文が写真の島に重ならない幅にする */
+    .hero--image .hero__lead {
+      max-width: 28em;
+    }
+  }
+
+  /* 事業所 */
+  .offices-grid {
+    gap: clamp(24px, 3vw, 36px);
   }
 
   /* 事業所どうしの連携の図 */
   .synergy-diagram {
-    margin: 32px 0;
+    max-width: 1000px;
+    margin: 0 auto 40px;
   }
   .synergy-diagram__offices {
     list-style: none;
@@ -234,19 +341,28 @@ const latestNews = news
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+  @media (min-width: 1024px) {
+    .synergy-diagram__offices {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
   .synergy-diagram__office {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 12px 14px;
+    padding: 14px 16px;
     border-radius: var(--radius);
-    border: 2px solid var(--accent);
+    border: 1px solid var(--color-line);
+    border-top: 4px solid var(--accent);
     background: #ffffff;
+    box-shadow: var(--shadow-sm);
     line-height: 1.5;
+    text-align: center;
   }
   .synergy-diagram__category {
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 700;
+    letter-spacing: 0.12em;
     color: var(--accent-dark);
   }
   .synergy-diagram__name {
@@ -254,13 +370,14 @@ const latestNews = news
   }
   .synergy-diagram__goal {
     position: relative;
-    margin: 28px 0 0;
-    padding: 16px 20px;
-    border-radius: var(--radius);
-    background: var(--color-brand);
+    margin: 32px 0 0;
+    padding: 18px 24px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-brand-dark), var(--color-brand));
     color: #ffffff;
     font-weight: 700;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
     text-align: center;
   }
   .synergy-diagram__goal::before {
@@ -268,14 +385,13 @@ const latestNews = news
     content: "";
     position: absolute;
     left: 50%;
-    top: -28px;
-    height: 28px;
-    border-left: 3px solid var(--color-brand);
+    top: -32px;
+    height: 32px;
+    border-left: 2px dashed var(--color-brand);
   }
-  @media (min-width: 1024px) {
-    .synergy-diagram__offices {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+  .synergy-details {
+    max-width: 1000px;
+    margin-inline: auto;
   }
   .synergy-details__title {
     font-size: 1.15rem;
@@ -286,17 +402,19 @@ const latestNews = news
     list-style: none;
     margin: 0;
     padding: 0;
-    border-top: 1px solid var(--color-border);
+    border-top: 1px solid var(--color-line);
   }
   .news-item {
     display: grid;
     gap: 4px 24px;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--color-border);
+    padding: 20px 0;
+    border-bottom: 1px solid var(--color-line);
   }
   .news-item__date {
-    font-weight: 700;
-    color: var(--color-muted);
+    font-family: var(--font-en);
+    font-weight: 600;
+    color: var(--color-brand);
+    letter-spacing: 0.06em;
   }
   .news-item__title {
     font-weight: 700;
@@ -305,18 +423,55 @@ const latestNews = news
   .news-item__body :global(.news-item__text) {
     margin-bottom: 0.3em;
   }
+  .news-empty {
+    margin: 0;
+    padding: 24px;
+    border-radius: var(--radius);
+    background: var(--color-bg-soft);
+    color: var(--color-muted);
+  }
   @media (min-width: 768px) {
     .news-item {
       grid-template-columns: 11em minmax(0, 1fr);
     }
   }
+  @media (min-width: 1024px) {
+    .news-layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 48px;
+      align-items: start;
+    }
+  }
 
-  .more-box {
+  /* 採用情報・会社概要 */
+  .more-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 100%;
+  }
+  .more-card__media {
+    aspect-ratio: 16 / 7;
+    overflow: hidden;
+    background: var(--color-brand-tint);
+  }
+  .more-card__media :global(.more-card__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .more-card__body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    flex: 1;
+    padding: clamp(24px, 3vw, 36px);
   }
-  .more-box .button {
+  .more-card__title {
+    font-size: 1.5rem;
+  }
+  .more-card__body .button {
     margin-top: auto;
   }
 </style>

@@ -22,6 +22,7 @@ import Paragraphs from '../components/Paragraphs.astro';
 import PhoneButton from '../components/PhoneButton.astro';
 import PhoneLink from '../components/PhoneLink.astro';
 import PhotoGallery from '../components/PhotoGallery.astro';
+import SectionHead from '../components/SectionHead.astro';
 import { counseling as office } from '../data/site.ts';
 import { localBusinessJsonLd } from '../lib/jsonld.ts';
 import { officeDescription, officeTitle } from '../lib/seo.ts';
@@ -65,7 +66,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="about" class="section" aria-labelledby="about-title">
     <div class="container">
-      <h2 id="about-title" class="section-title">カウンセリングについて</h2>
+      <SectionHead id="about-title" en="About" title="カウンセリングについて" />
       <div class="text-block">
         <Paragraphs text={office.premise} />
       </div>
@@ -78,7 +79,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="qualifications" class="section section--soft" aria-labelledby="qualifications-title">
     <div class="container">
-      <h2 id="qualifications-title" class="section-title">相談員の資格</h2>
+      <SectionHead id="qualifications-title" en="Qualification" title="相談員の資格" />
       <div class="box text-block">
         <Paragraphs text={office.qualifications} />
       </div>
@@ -87,7 +88,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="fee" class="section" aria-labelledby="fee-title">
     <div class="container">
-      <h2 id="fee-title" class="section-title">料金・営業時間</h2>
+      <SectionHead id="fee-title" en="Fee & Hours" title="料金・営業時間" />
       <InfoTable caption="料金">
         <InfoRow label="料金" value={office.fee} />
       </InfoTable>
@@ -102,7 +103,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="reservation" class="section section--soft" aria-labelledby="reservation-title">
     <div class="container">
-      <h2 id="reservation-title" class="section-title">ご予約の方法</h2>
+      <SectionHead id="reservation-title" en="Reservation" title="ご予約の方法" />
       <div class="text-block">
         <Paragraphs text={office.reservationMethod} />
       </div>
@@ -131,12 +132,13 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
 <style>
   .emergency-section {
-    padding-block: 32px 8px;
+    padding-block: 40px 8px;
   }
   .emergency {
     max-width: 52em;
-    padding: clamp(18px, 3vw, 28px);
-    border: 3px solid #8f1d1d;
+    padding: clamp(20px, 3vw, 28px) clamp(20px, 3vw, 32px);
+    border: 2px solid #8f1d1d;
+    border-left-width: 8px;
     border-radius: var(--radius);
     background: #fdf2f2;
   }
@@ -156,6 +158,11 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
   }
   .box-title {
     font-size: 1.15rem;
+    color: var(--accent-dark);
+  }
+  .box + .box-title,
+  .info-table + .box-title {
+    margin-top: 1.6em;
   }
   .privacy-note {
     margin-top: 24px;

@@ -1,0 +1,89 @@
+---
+/**
+ * ページの最後に置く「お問い合わせ」の帯（会社全体のページで使います）。
+ * 背景には雰囲気づくりのフリー素材の写真を使っています（src/lib/decor.ts の contactBand）。
+ */
+import { decor } from '../lib/decor.ts';
+import { url } from '../lib/links.ts';
+import Icon from './Icon.astro';
+import MoodImage from './MoodImage.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+  /** ボタンの文字 */
+  label?: string;
+  /** 英語の飾り文字 */
+  en?: string;
+}
+const {
+  title = 'お問い合わせ',
+  text = 'お問い合わせは、各事業所へお電話でお願いいたします。電話番号と受付時間は、お問い合わせのページにまとめています。',
+  label = 'お問い合わせ先の一覧へ',
+  en = 'Contact',
+} = Astro.props;
+const image = decor.contactBand;
+---
+<section class:list={['contact-band', { 'contact-band--image': image }]} aria-labelledby="contact-band-title">
+  {
+    image && (
+      <div class="contact-band__media">
+        <MoodImage image={image} sizes="100vw" class="contact-band__img" />
+      </div>
+    )
+  }
+  <div class="container contact-band__inner">
+    <p class="eyebrow contact-band__eyebrow" aria-hidden="true">{en}</p>
+    <h2 id="contact-band-title" class="contact-band__title">{title}</h2>
+    <p class="contact-band__text">{text}</p>
+    <a class="button button--white button--large" href={url('/contact/')}>
+      {label}
+      <Icon name="arrow" size={20} />
+    </a>
+  </div>
+</section>
+
+<style>
+  .contact-band {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-brand-dark);
+    color: #ffffff;
+    text-align: center;
+  }
+  .contact-band__media {
+    position: absolute;
+    inset: 0;
+  }
+  .contact-band__media :global(.contact-band__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* 写真の上に濃い色の膜をかけて、白い文字を読みやすくする */
+  .contact-band__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 40, 54, 0.8);
+  }
+  .contact-band__inner {
+    position: relative;
+    padding-block: clamp(64px, 9vw, 112px);
+  }
+  .contact-band__eyebrow {
+    justify-content: center;
+    color: #d6ecf2;
+  }
+  .contact-band__eyebrow::before {
+    display: none;
+  }
+  .contact-band__title {
+    color: #ffffff;
+    letter-spacing: 0.1em;
+  }
+  .contact-band__text {
+    max-width: 36em;
+    margin: 0 auto 32px;
+  }
+</style>

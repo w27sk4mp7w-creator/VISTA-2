@@ -9,7 +9,9 @@ import InfoTable from '../components/InfoTable.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import PhoneLink from '../components/PhoneLink.astro';
+import ContactBand from '../components/ContactBand.astro';
 import PhotoFrame from '../components/PhotoFrame.astro';
+import SectionHead from '../components/SectionHead.astro';
 import Val from '../components/Val.astro';
 import { company, greeting, offices } from '../data/site.ts';
 import { url } from '../lib/links.ts';
@@ -25,11 +27,11 @@ const representative = isEmpty(company.representativeTitle)
   description={`${company.name}の会社概要（代表者、所在地、事業内容、連絡先）と代表あいさつです。`}
   path="/company/"
 >
-  <PageHeader title="会社概要" />
+  <PageHeader title="会社概要" en="Company" />
 
   <section class="section" aria-labelledby="company-table-title">
     <div class="container">
-      <h2 id="company-table-title" class="section-title">会社の基本情報</h2>
+      <SectionHead id="company-table-title" en="Profile" title="会社の基本情報" />
       <InfoTable caption="会社の基本情報">
         <InfoRow label="会社名" value={company.name} />
         <InfoRow label="代表者" value={representative} />
@@ -45,6 +47,7 @@ const representative = isEmpty(company.representativeTitle)
           <Val v={company.address} />
         </InfoRow>
         <InfoRow label="法人番号" value={company.corporateNumber} />
+        <InfoRow label="創業" value={company.businessStarted} />
         <InfoRow label="設立" value={company.founded} />
         <InfoRow label="資本金" value={company.capital} />
         <InfoRow label="従業員数" value={company.employees} />
@@ -87,7 +90,7 @@ const representative = isEmpty(company.representativeTitle)
 
   <section id="greeting" class="section section--soft" aria-labelledby="greeting-title">
     <div class="container">
-      <h2 id="greeting-title" class="section-title">代表あいさつ</h2>
+      <SectionHead id="greeting-title" en="Message" title="代表あいさつ" />
       <div class="greeting">
         <div class="greeting__photo">
           <PhotoFrame photo={greeting.photo} ratio="3 / 4" sizes="(min-width: 768px) 260px, 70vw" />
@@ -110,6 +113,8 @@ const representative = isEmpty(company.representativeTitle)
       </div>
     </div>
   </section>
+
+  <ContactBand />
 </BaseLayout>
 
 <style>
@@ -127,7 +132,12 @@ const representative = isEmpty(company.representativeTitle)
   }
   .greeting {
     display: grid;
-    gap: 24px;
+    gap: 28px;
+    padding: clamp(24px, 4vw, 48px);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: #ffffff;
+    box-shadow: var(--shadow-sm);
   }
   .greeting__photo {
     width: min(100%, 260px);
@@ -136,15 +146,16 @@ const representative = isEmpty(company.representativeTitle)
     margin-bottom: 1em;
   }
   .greeting__sign {
-    margin: 1.5em 0 0;
+    margin: 1.8em 0 0;
     text-align: right;
     font-weight: 700;
-    line-height: 1.7;
+    line-height: 1.8;
+    letter-spacing: 0.1em;
   }
   @media (min-width: 768px) {
     .greeting {
       grid-template-columns: 260px minmax(0, 1fr);
-      gap: 40px;
+      gap: 48px;
       align-items: start;
     }
   }

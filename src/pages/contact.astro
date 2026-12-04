@@ -8,6 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PhoneButton from '../components/PhoneButton.astro';
 import PhoneLink from '../components/PhoneLink.astro';
+import SectionHead from '../components/SectionHead.astro';
 import Phrase from '../components/Phrase.astro';
 import Val from '../components/Val.astro';
 import { company, offices } from '../data/site.ts';
@@ -20,11 +21,11 @@ import { isEmpty } from '../lib/tbd.ts';
   description={`${company.name}の各事業所の電話番号と受付時間の一覧です。`}
   path="/contact/"
 >
-  <PageHeader title="お問い合わせ" lead="お問い合わせは、各事業所へお電話でお願いいたします。" />
+  <PageHeader title="お問い合わせ" en="Contact" lead="お問い合わせは、各事業所へお電話でお願いいたします。" />
 
   <section class="section" aria-labelledby="offices-title">
     <div class="container">
-      <h2 id="offices-title" class="section-title">事業所ごとのお問い合わせ先</h2>
+      <SectionHead id="offices-title" en="Offices" title="事業所ごとのお問い合わせ先" />
       <ul class="contact-list">
         {
           offices.map((office) => (
@@ -107,35 +108,37 @@ import { isEmpty } from '../lib/tbd.ts';
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 20px;
+    gap: 24px;
   }
   .contact-card {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    padding: 20px;
-    border: 1px solid var(--color-border);
-    border-top: 6px solid var(--accent);
-    border-radius: var(--radius);
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid var(--color-line);
+    border-top: 4px solid var(--accent);
+    border-radius: var(--radius-lg);
     background: #ffffff;
+    box-shadow: var(--shadow-sm);
   }
   .contact-card__name {
-    margin: 0.4em 0 0.6em;
+    margin: 0.5em 0 0.7em;
     color: var(--accent-dark);
   }
   .contact-card__info {
     width: 100%;
-    margin: 16px 0 8px;
+    margin: 18px 0 8px;
   }
   .contact-card__info div {
     display: grid;
     grid-template-columns: 5.5em minmax(0, 1fr);
     gap: 8px;
-    padding: 8px 0;
-    border-top: 1px solid var(--color-border);
+    padding: 10px 0;
+    border-top: 1px solid var(--color-line);
   }
   .contact-card__info dt {
     font-weight: 700;
+    color: var(--color-muted);
   }
   .contact-card__info dd {
     margin: 0;

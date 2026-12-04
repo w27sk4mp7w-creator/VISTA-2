@@ -60,8 +60,9 @@ if (fileName !== '') {
     width: 100%;
     object-fit: cover;
     border-radius: var(--radius);
-    background: #e8eaed;
+    background: #e8eef1;
   }
+  /* 写真がまだないときの枠（実際の写真を撮るまでの目印です） */
   .photo-placeholder {
     display: flex;
     flex-direction: column;
@@ -71,11 +72,14 @@ if (fileName !== '') {
     width: 100%;
     min-height: 160px;
     padding: 16px;
-    border: 2px dashed #8a929b;
+    border: 2px dashed #9db0b8;
     border-radius: var(--radius);
-    background: #e8eaed;
-    color: #3f454c;
+    background: repeating-linear-gradient(135deg, #eef3f5 0 14px, #e7eef1 14px 28px);
+    color: #3c4f58;
     text-align: center;
+  }
+  .photo-placeholder :global(svg) {
+    color: #5d717a;
   }
   .photo-placeholder__label {
     font-weight: 700;

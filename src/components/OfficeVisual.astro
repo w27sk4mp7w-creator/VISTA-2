@@ -1,0 +1,61 @@
+---
+/**
+ * 事業所の写真の枠（ページ上部とトップページのカードで使います）。
+ * ・事業所の写真（site.ts の mainPhoto）があれば、その写真を表示します。
+ * ・なければ、雰囲気づくりのフリー素材（src/lib/decor.ts）を表示します。
+ * ・どちらもなければ、グレーの枠（写真を準備中です）を表示します。
+ */
+import type { Office } from '../data/types.ts';
+import { officeDecor } from '../lib/decor.ts';
+import MoodImage from './MoodImage.astro';
+import PhotoFrame from './PhotoFrame.astro';
+
+interface Props {
+  office: Office;
+  /** 縦横の比率（例：'4 / 3'、'16 / 10'） */
+  ratio?: string;
+  sizes?: string;
+  eager?: boolean;
+  /** フリー素材のときに「写真はイメージです」と添える */
+  note?: boolean;
+}
+const { office, ratio = '4 / 3', sizes = '(min-width: 768px) 50vw, 100vw', eager = false, note = false } = Astro.props;
+const hasRealPhoto = office.mainPhoto.src.trim() !== '';
+const mood = hasRealPhoto ? null : (officeDecor[office.id]?.image ?? null);
+---
+{
+  mood ? (
+    <div class="office-visual" style={`aspect-ratio: ${ratio}`}>
+      <MoodImage image={mood} sizes={sizes} eager={eager} class="office-visual__img" />
+      {note && <span class="office-visual__note">写真はイメージです</span>}
+    </div>
+  ) : (
+    <PhotoFrame photo={office.mainPhoto} ratio={ratio} sizes={sizes} eager={eager} />
+  )
+}
+
+<style>
+  .office-visual {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--accent-tint);
+  }
+  .office-visual :global(.office-visual__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .office-visual__note {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 0.1em 0.8em;
+    border-radius: 999px;
+    background: rgba(12, 30, 38, 0.72);
+    color: #ffffff;
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+</style>

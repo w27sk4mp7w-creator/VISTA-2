@@ -12,6 +12,7 @@ import Phrase from '../components/Phrase.astro';
 import Val from '../components/Val.astro';
 import { company, offices } from '../data/site.ts';
 import { url } from '../lib/links.ts';
+import { hasPrivacyPage } from '../lib/pages.ts';
 import { isEmpty } from '../lib/tbd.ts';
 ---
 <BaseLayout
@@ -87,9 +88,13 @@ import { isEmpty } from '../lib/tbd.ts';
         <div class="box">
           <h2 class="box-title">お問い合わせフォームについて</h2>
           <p>このサイトには、お問い合わせフォーム（入力欄）はありません。お手数ですが、お電話でご連絡ください。</p>
-          <p>
-            個人情報の取り扱いについては、<a href={url('/privacy/')}>プライバシーポリシー</a>をご覧ください。
-          </p>
+          {
+            hasPrivacyPage() && (
+              <p>
+                個人情報の取り扱いについては、<a href={url('/privacy/')}>プライバシーポリシー</a>をご覧ください。
+              </p>
+            )
+          }
         </div>
       </div>
     </div>

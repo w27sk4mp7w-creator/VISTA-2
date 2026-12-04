@@ -57,30 +57,30 @@ export interface OfficeBase {
   parking: string;
   /** 地図の埋め込み用URL（README の「地図の埋め込み」を参照）。地図を埋め込まない場合は '' */
   mapEmbedUrl: string;
+  /** 営業時間の表（整骨院では「施術時間」として表示します） */
+  hours: HoursRow[];
+  /** 休み（休診日・休業日） */
+  closedDays: string;
+  /** 営業時間の補足。ない場合は '' */
+  hoursNote: string;
   /** ページ上部とトップページのカードに出る写真 */
   mainPhoto: Photo;
   /** ページの「様子」の欄に出る写真 */
   photos: Photo[];
 }
 
-/** 施術時間の表の1行 */
+/** 営業時間の表の1行 */
 export interface HoursRow {
   /** 時間帯の名前（例：午前） */
   label: string;
   /** 時間（例：9:00〜12:00） */
   time: string;
-  /** 受付する曜日を「月火水木金土日祝」の文字で書いたもの（例：'月火水木金土'、'月〜金'。読み取り方は src/lib/days.ts） */
+  /** 営業する曜日を「月火水木金土日祝」の文字で書いたもの（例：'月火水木金土'、'月〜金'。読み取り方は src/lib/days.ts） */
   days: string;
 }
 
 export interface Seikotsuin extends OfficeBase {
   type: 'seikotsuin';
-  /** 施術時間の表 */
-  hours: HoursRow[];
-  /** 休診日 */
-  closedDays: string;
-  /** 施術時間の補足（最終受付など）。ない場合は '' */
-  hoursNote: string;
   /** 予約の有無 */
   reservation: string;
   /** 健康保険の取り扱いの説明 */
@@ -95,9 +95,7 @@ export interface DayService extends OfficeBase {
   schedule: { time: string; program: string }[];
   /** 1日の流れの補足。ない場合は '' */
   scheduleNote: string;
-  /** 営業日 */
-  openDays: string;
-  /** サービス提供時間 */
+  /** サービス提供時間（介護保険のサービスを提供する時間） */
   serviceHours: string;
   /** 定員 */
   capacity: string;
@@ -123,10 +121,6 @@ export interface Counseling extends OfficeBase {
   qualifications: Text;
   /** 料金 */
   fee: string;
-  /** 相談の時間 */
-  hours: string;
-  /** 休業日 */
-  closedDays: string;
   /** 予約方法 */
   reservationMethod: Text;
   /** 予約用の連絡先（電話以外にある場合）。ない場合は '' */

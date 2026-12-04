@@ -1,0 +1,132 @@
+---
+/**
+ * 営業時間の表（曜日ごとに「○」と「休」が並ぶ表）。
+ * 事業所の hours（src/data/site.ts）を表示します。曜日の書き方は src/lib/days.ts で読み取ります。
+ * 祝日の列は、どれかの行の days に「祝」と書いたときだけ表示します
+ * （祝日のことを書いていないのに「休」と表示しないためです）。
+ */
+import type { HoursRow } from '../data/types.ts';
+import { parseDays, WEEK_DAYS } from '../lib/days.ts';
+import { isTbd } from '../lib/tbd.ts';
+import Val from './Val.astro';
+
+interface Props {
+  rows: HoursRow[];
+  /** 表の説明（画面の読み上げで使われます） */
+  caption: string;
+  /** 「○」の意味（例：受付、営業） */
+  openLabel: string;
+  /** 「休」の意味（例：休診、休み） */
+  closedLabel: string;
+}
+const { rows, caption, openLabel, closedLabel } = Astro.props;
+
+/** 表の行（未確定の行は open が null） */
+const parsed = rows.map((row) => ({ ...row, open: isTbd(row.days) ? null : parseDays(row.days) }));
+const hasConfirmedRow = parsed.some((row) => row.open !== null);
+const days = WEEK_DAYS.filter((day) => day !== '祝' || parsed.some((row) => row.open?.has('祝')));
+---
+<div class="hours-table-wrap">
+  <table class="table hours-table">
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">時間</th>
+        {days.map((day) => <th scope="col">{day}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        parsed.map((row) => (
+          <tr>
+            <th scope="row">
+              <span class="hours-table__label">{row.label}</span>
+              <span class="hours-table__time">
+                <Val v={row.time} />
+              </span>
+            </th>
+            {row.open === null ? (
+              <td colspan={days.length} class="hours-table__pending">
+                <Val v={row.days} />
+              </td>
+            ) : (
+              days.map((day) =>
+                row.open?.has(day) ? (
+                  <td class="hours-table__open">
+                    <span aria-hidden="true">○</span>
+                    <span class="sr-only">{openLabel}</span>
+                  </td>
+                ) : (
+                  <td class="hours-table__closed">
+                    <span aria-hidden="true">休</span>
+                    <span class="sr-only">{closedLabel}</span>
+                  </td>
+                ),
+              )
+            )}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+{hasConfirmedRow && <p class="note hours-legend">○：{openLabel}　休：{closedLabel}</p>}
+
+<style>
+  .hours-table-wrap {
+    margin-bottom: 0.5em;
+  }
+  .hours-table {
+    table-layout: fixed;
+    margin-bottom: 0.5em;
+  }
+  .hours-table th,
+  .hours-table td {
+    text-align: center;
+    vertical-align: middle;
+    padding: 0.6em 0.2em;
+  }
+  .hours-table thead th:first-child {
+    width: 36%;
+  }
+  .hours-table tbody th {
+    text-align: left;
+    padding-inline: 0.7em;
+  }
+  .hours-table__label {
+    display: block;
+  }
+  .hours-table__time {
+    display: block;
+    font-weight: 400;
+    font-size: 1rem;
+  }
+  .hours-table__open {
+    color: var(--accent-dark);
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+  .hours-table__closed {
+    color: var(--color-muted);
+    background: var(--color-bg-soft);
+  }
+  .hours-table__pending {
+    text-align: left !important;
+    padding-inline: 0.8em !important;
+  }
+  .hours-legend {
+    margin-bottom: 1em;
+  }
+  @media (min-width: 768px) {
+    .hours-table {
+      max-width: 52em;
+    }
+    .hours-table thead th:first-child {
+      width: 26%;
+    }
+    .hours-table th,
+    .hours-table td {
+      padding: 0.8em 0.4em;
+    }
+  }
+</style>

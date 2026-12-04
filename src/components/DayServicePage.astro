@@ -12,6 +12,7 @@ import { isEmpty } from '../lib/tbd.ts';
 import AccessSection from './AccessSection.astro';
 import Breadcrumb from './Breadcrumb.astro';
 import CallSection from './CallSection.astro';
+import HoursTable from './HoursTable.astro';
 import InfoRow from './InfoRow.astro';
 import InfoTable from './InfoTable.astro';
 import PageHero from './PageHero.astro';
@@ -49,7 +50,7 @@ const steps = [
 ---
 <BaseLayout
   title={officeTitle(office)}
-  description={officeDescription(office, '特徴、1日の流れ、営業日・サービス提供時間、ご利用までの流れ、お問い合わせ先')}
+  description={officeDescription(office, '特徴、1日の流れ、営業日・営業時間、ご利用までの流れ、お問い合わせ先')}
   path={office.path}
   theme={office.theme}
   call={{ phone: office.phone, name: office.name }}
@@ -133,9 +134,15 @@ const steps = [
   <section id="info" class="section" aria-labelledby="info-title">
     <div class="container">
       <h2 id="info-title" class="section-title">営業日・ご利用の案内</h2>
-      <InfoTable caption="営業日とご利用の案内">
-        <InfoRow label="営業日" value={office.openDays} />
-        <InfoRow label="サービス提供時間" gloss="事業所でお過ごしいただく時間" value={office.serviceHours} />
+      <h3 class="sub-title">営業日・営業時間</h3>
+      <HoursTable rows={office.hours} caption="営業時間と営業する曜日" openLabel="営業" closedLabel="休み" />
+      <InfoTable caption="休みと補足">
+        <InfoRow label="休み" value={office.closedDays} />
+        <InfoRow label="補足" value={office.hoursNote} />
+      </InfoTable>
+      <h3 class="sub-title">ご利用の案内</h3>
+      <InfoTable caption="ご利用の案内">
+        <InfoRow label="サービス提供時間" gloss="介護保険のサービスとして、事業所でお過ごしいただく時間" value={office.serviceHours} />
         <InfoRow label="定員" gloss="1日にご利用いただける人数" value={office.capacity} />
         <InfoRow label="送迎の範囲" gloss="ご自宅への送り迎えができる地域" value={office.transportArea} />
         <InfoRow label="ご利用いただける方" value={office.eligibility} />
@@ -238,6 +245,14 @@ const steps = [
   .fee-table-title,
   .visit-note__title {
     font-size: 1.15rem;
+  }
+  .sub-title {
+    font-size: 1.2rem;
+    color: var(--accent-dark);
+    margin-top: 1.4em;
+  }
+  .sub-title:first-of-type {
+    margin-top: 0;
   }
 
   .steps {

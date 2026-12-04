@@ -75,7 +75,7 @@ async function collectPhotos() {
   const photos = [];
   const seen = new Set();
   const isPhoto = (v) => v && typeof v === 'object' && 'label' in v && 'note' in v && 'src' in v && 'alt' in v;
-  const exportLabels = { recruit: '採用情報', company: '会社概要', philosophy: 'トップページ', synergy: 'トップページ' };
+  const exportLabels = { recruit: '採用情報', company: '会社概要', greeting: '会社概要（代表あいさつ）', philosophy: 'トップページ', synergy: 'トップページ' };
 
   const walk = (value, page, key) => {
     if (!value || typeof value !== 'object' || seen.has(value)) return;

@@ -1,5 +1,5 @@
 /**
- * 施術時間の表の「曜日」（site.ts の hours の days）を読み取る道具です（ふだん触る必要はありません）。
+ * 営業時間の表の「曜日」（site.ts の hours の days）を読み取る道具です（ふだん触る必要はありません）。
  *
  * 次のような書き方が使えます。
  *   '月火水木金土'      … 曜日の文字を並べる
@@ -8,7 +8,7 @@
  *   '月曜〜土曜・祝日'  … 「曜」「曜日」「祝日」の文字が入っていてもかまいません
  *
  * 曜日以外の文字（「第2土曜は休み」など）が入っていると、まちがった表を出さないように、
- * サイトを作るとき（npm run build）にエラーで止まります。例外は closedDays や hoursNote に書いてください。
+ * サイトを作るとき（npm run build）にエラーで止まります。例外は「休み」や「補足」（closedDays・hoursNote）に書いてください。
  */
 
 /** 表の列の並び */
@@ -28,13 +28,13 @@ function isWeekDay(c: string | undefined): c is WeekDay {
 
 function fail(days: string, reason: string): never {
   throw new Error(
-    `施術時間の表の曜日「${days}」を読み取れません（${reason}）。` +
+    `営業時間の表の曜日「${days}」を読み取れません（${reason}）。` +
       `'月火水木金土' のように曜日の文字を並べるか、'月〜金' のように範囲で書いてください。` +
-      `使える文字は「月火水木金土日祝」です。例外（第2土曜は休み など）は closedDays や hoursNote に書いてください。`,
+      `使える文字は「月火水木金土日祝」です。例外（第2土曜は休み など）は、休み（closedDays）や補足（hoursNote）に書いてください。`,
   );
 }
 
-/** 曜日の書き方を読み取り、受付する曜日の集まりを返します */
+/** 曜日の書き方を読み取り、営業する曜日の集まりを返します */
 export function parseDays(days: string): Set<WeekDay> {
   const text = days.replace(/祝日/g, '祝').replace(/曜日?/g, '').replace(SEPARATORS, '');
   const chars = [...text];

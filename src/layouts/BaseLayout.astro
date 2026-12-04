@@ -2,10 +2,12 @@
 /**
  * すべてのページに共通の枠組み（<head> の設定・ヘッダー・フッター・電話ボタン）。
  */
-// 文字（Zen Maru Gothic）。このサイトの中から配信します（Google Fonts などの外部のサービスは使いません）。
-// ふつうの太さ（500）と太字（700）だけを読み込んでいます。
-import '@fontsource/zen-maru-gothic/500.css';
-import '@fontsource/zen-maru-gothic/700.css';
+// 文字は游明朝体です（パソコンに入っている文字。設定は src/styles/global.css の --font-serif）。
+// 游明朝体もヒラギノ明朝も入っていない機器（Android など）のために、明朝体の Noto Serif JP を
+// このサイトの中から配信します（Google Fonts などの外部のサービスは使いません）。
+// 游明朝体が入っている機器では読み込まれません。ふつうの太さ（500）と見出しの太さ（600）だけです。
+import '@fontsource/noto-serif-jp/500.css';
+import '@fontsource/noto-serif-jp/600.css';
 import '../styles/global.css';
 import CallBar from '../components/CallBar.astro';
 import Footer from '../components/Footer.astro';

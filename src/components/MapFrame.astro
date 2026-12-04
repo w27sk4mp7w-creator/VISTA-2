@@ -57,7 +57,6 @@ const embedSrc = mapEmbedSrc(raw);
     display: flex;
     width: 100%;
     aspect-ratio: 4 / 3;
-    border-radius: var(--radius);
   }
   .map-frame {
     border: 1px solid var(--color-border);
@@ -69,13 +68,15 @@ const embedSrc = mapEmbedSrc(raw);
     gap: 0.3em;
     min-height: 200px;
     padding: 16px;
-    border: 1px dashed var(--color-border);
-    background: var(--accent-tint);
+    border: 1px solid var(--color-line);
+    background: var(--color-bg-soft);
     color: var(--color-muted);
     text-align: center;
   }
   .map-placeholder__label {
-    font-weight: 700;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--color-text);
   }
   .map-placeholder__note {
     font-size: 1rem;

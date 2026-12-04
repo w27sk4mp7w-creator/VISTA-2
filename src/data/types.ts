@@ -38,8 +38,6 @@ export interface OfficeBase {
   id: string;
   /** 事業所名 */
   name: string;
-  /** 分野（からだ・介護・こころ など） */
-  category: string;
   /** 配色の名前（src/styles/global.css の data-theme と対応） */
   theme: string;
   /** ページの場所（URL）。例：'/seikotsuin/' */

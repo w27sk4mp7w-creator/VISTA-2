@@ -21,7 +21,6 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
   <div class="page-hero__top">
     <div class="container page-hero__inner">
       <div class="page-hero__text">
-        <p class="badge">{office.category}</p>
         <h1 class="page-hero__title"><Phrase text={office.name} /></h1>
         <p class="page-hero__tagline"><Val v={office.tagline} /></p>
         <div class="button-row page-hero__actions">
@@ -72,31 +71,36 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
   }
   .page-hero__top {
     position: relative;
-    padding-block: clamp(32px, 5vw, 64px) clamp(72px, 8vw, 96px);
+    padding-block: clamp(40px, 6vw, 80px) clamp(76px, 8vw, 104px);
     background: var(--accent-tint);
   }
   .page-hero__inner {
     display: grid;
-    gap: 32px;
+    gap: 36px;
     align-items: center;
   }
   .page-hero__title {
-    margin: 0.5em 0 0.4em;
+    margin: 0 0 0.6em;
     color: var(--accent-dark);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.14em;
+  }
+  /* 事業所名の下の細い線 */
+  .page-hero__title::after {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 1px;
+    margin-top: 0.6em;
+    background: var(--color-gold);
   }
   .page-hero__tagline {
-    font-size: 1.2rem;
+    font-size: 1.1875rem;
     max-width: 30em;
     /* 文節の切れ目で改行する（対応していないブラウザでは、ふつうの改行のままです） */
     word-break: auto-phrase;
   }
   .page-hero__actions {
-    margin-top: 28px;
-  }
-  .page-hero__visual :global(.photo),
-  .page-hero__visual :global(.photo-placeholder) {
-    border-radius: var(--radius-lg);
+    margin-top: 32px;
   }
   .page-hero__visual :global(.photo-placeholder) {
     background: #ffffff;
@@ -110,7 +114,6 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
     padding: 8px 24px;
     display: grid;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-lg);
     background: #ffffff;
   }
   .quick-info__item {
@@ -128,30 +131,29 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
     flex: none;
     width: 44px;
     height: 44px;
-    border-radius: 50%;
-    background: var(--accent-tint);
-    color: var(--accent-dark);
+    border: 1px solid var(--color-line);
+    color: var(--accent);
   }
   .quick-info__text {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    line-height: 1.5;
+    line-height: 1.6;
   }
   .quick-info__label {
     font-size: 0.9375rem;
-    font-weight: 700;
     color: var(--color-muted);
+    letter-spacing: 0.1em;
   }
   .quick-info__value {
-    font-weight: 700;
+    font-weight: 600;
   }
   .quick-info__value--phone :global(.phone-link) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     font-size: 1.35rem;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     font-variant-numeric: tabular-nums;
   }
 
@@ -170,7 +172,7 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
   @media (min-width: 1024px) {
     .page-hero__inner {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 64px;
+      gap: 72px;
     }
   }
 </style>

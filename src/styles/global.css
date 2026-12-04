@@ -1,31 +1,40 @@
 /* ==========================================================================
    株式会社たにぐく 公式サイト ─ 共通のスタイル
    --------------------------------------------------------------------------
-   ・あたたかみのある生成り色（クリーム色）の背景と、カエルのマークに合わせた緑を
-     会社の基調色にしています。飾りは控えめにして、実際の写真と文字を中心にしています。
-   ・文字は、丸みのある「Zen Maru Gothic」（SIL Open Font License 1.1）を、
-     このサイトの中から配信しています（外部のサービスからは読み込みません）。
-     読み込みの設定は src/layouts/BaseLayout.astro にあります。
+   ・落ち着いた、格調のある見た目にしています。
+     生成りに近い白の背景に、墨色の文字、会社の基調色の深い緑、細い線の飾り（金茶色）を使います。
+     角は丸めず、影やグラデーションは使いません。
+   ・文字は「游明朝体」です。パソコン（Windows・Mac）に最初から入っている文字を使います。
+     游明朝体が入っていない機器では、次の明朝体で表示します。
+       iPhone・iPad … ヒラギノ明朝
+       Android など … Noto Serif JP（SIL Open Font License 1.1。このサイトの中から配信します）
+     外部のサービスから文字を読み込むことはありません。
+     Noto Serif JP の読み込みの設定は src/layouts/BaseLayout.astro にあります。
+     游明朝体が入っている機器では、Noto Serif JP は読み込まれません。
    ・文字の色は、背景に対して WCAG AA（コントラスト比 4.5 以上）を満たす濃さにしています。
    ・事業所ごとの色は、下の [data-theme="…"] で決めています。
-     整骨院は看板の赤、ハピネス夙川は入口の文字のオレンジに合わせています。
+     整骨院は看板の赤、ハピネス夙川は入口の文字のオレンジを、落ち着いた濃さにした色です。
      新しい事業所を足すときは、ブロックを1つコピーして名前と色を変えてください。
    ========================================================================== */
 
 :root {
   /* 文字と背景 */
-  --color-text: #33302b;
-  --color-muted: #5f574d;
-  --color-bg: #fffdf8;
-  --color-bg-soft: #f7f1e6;
-  --color-border: #d6cab6;
-  --color-line: #e8dfd0;
-  --color-border-strong: #a39684;
+  --color-text: #2b2722;
+  --color-muted: #5b544a;
+  --color-bg: #fcfbf8;
+  --color-bg-soft: #f4f1ea;
+  --color-border: #cbc2b2;
+  --color-line: #e2dccf;
+  --color-border-strong: #9a9080;
 
-  /* 会社の基調色（カエルの緑） */
-  --color-brand: #2b6a47;
-  --color-brand-dark: #1d4f33;
-  --color-brand-tint: #e9f2ea;
+  /* 会社の基調色（深い緑） */
+  --color-brand: #24513c;
+  --color-brand-dark: #183a2a;
+  --color-brand-tint: #eef2ed;
+
+  /* 金茶色（飾りの線と、小さな見出しの文字） */
+  --color-gold: #a88a5a;
+  --color-gold-text: #77592f;
 
   /* 事業所ごとの差し色（初期値は会社の色。ページやカードごとに data-theme で切り替え） */
   --accent: var(--color-brand);
@@ -38,18 +47,17 @@
   --color-tbd-border: #c99a00;
 
   /* フッター */
-  --color-footer-bg: #f1e9dc;
-  --color-footer-text: #33302b;
-  --color-footer-muted: #5a5248;
+  --color-footer-bg: #f4f1ea;
+  --color-footer-text: #2b2722;
+  --color-footer-muted: #57504a;
 
-  --font-sans: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Meiryo", sans-serif;
+  /* 文字（游明朝体 → ヒラギノ明朝 → Noto Serif JP の順に、入っているものを使います） */
+  --font-serif: "Yu Mincho", "YuMincho", "游明朝", "游明朝体", "Hiragino Mincho ProN", "ヒラギノ明朝 ProN",
+    "Noto Serif JP", serif;
 
-  --shadow-sm: 0 1px 2px rgba(70, 55, 30, 0.06);
-  --shadow: 0 2px 10px rgba(70, 55, 30, 0.08);
-
-  --radius: 12px;
-  --radius-lg: 18px;
-  --radius-small: 8px;
+  --radius: 0;
+  --radius-lg: 0;
+  --radius-small: 0;
   --container: 1160px;
   --gutter: clamp(16px, 4vw, 32px);
   --tap: 48px; /* 押しやすい大きさの最小値（44px 以上） */
@@ -58,28 +66,28 @@
 
 /* 事業所ごとの差し色 ---------------------------------------------------- */
 [data-theme="seikotsuin"] {
-  /* そめかわ整骨院：看板の赤 */
-  --accent: #b42820;
-  --accent-dark: #8a1d16;
-  --accent-tint: #fbeeec;
+  /* そめかわ整骨院：看板の赤を落ち着かせた臙脂色 */
+  --accent: #8e2a20;
+  --accent-dark: #6c1f17;
+  --accent-tint: #f8efec;
 }
 [data-theme="shukugawa"] {
-  /* デイサービス ハピネス夙川：入口の文字のオレンジ */
-  --accent: #b0530c;
-  --accent-dark: #843e08;
-  --accent-tint: #fcf0e3;
+  /* デイサービス ハピネス夙川：入口の文字のオレンジを落ち着かせた柿色 */
+  --accent: #8a4613;
+  --accent-dark: #69350d;
+  --accent-tint: #f8f0e6;
 }
 [data-theme="honobono"] {
-  /* デイサービスほのぼの：若草色 */
-  --accent: #4b7020;
-  --accent-dark: #385516;
-  --accent-tint: #eff4e4;
+  /* デイサービスほのぼの：苔色 */
+  --accent: #4b5d24;
+  --accent-dark: #39481a;
+  --accent-tint: #f1f3e9;
 }
 [data-theme="counseling"] {
-  /* そめかわメンタルカウンセリング：藤色 */
-  --accent: #694b91;
-  --accent-dark: #4f386f;
-  --accent-tint: #f3eff8;
+  /* そめかわメンタルカウンセリング：江戸紫 */
+  --accent: #574276;
+  --accent-dark: #42315a;
+  --accent-tint: #f3f0f6;
 }
 
 /* 基本 ------------------------------------------------------------------ */
@@ -97,16 +105,15 @@ html {
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: 1.125rem; /* 18px */
   font-weight: 500;
-  line-height: 1.9;
-  letter-spacing: 0.04em;
+  line-height: 2;
+  letter-spacing: 0.05em;
   color: var(--color-text);
   background: var(--color-bg);
   line-break: strict;
   overflow-wrap: anywhere;
-  -webkit-font-smoothing: antialiased;
 }
 
 img {
@@ -119,19 +126,21 @@ h1,
 h2,
 h3,
 h4 {
-  line-height: 1.5;
-  margin: 0 0 0.6em;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  line-height: 1.6;
+  margin: 0 0 0.7em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  /* かなの幅をつめて、見出しを引きしめる */
+  font-feature-settings: "palt";
   word-break: auto-phrase;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
 }
 h2 {
-  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
 }
 h3 {
   font-size: 1.3rem;
@@ -162,14 +171,17 @@ a {
   color: var(--accent-dark);
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.25em;
 }
 a:hover {
   text-decoration-thickness: 2px;
 }
 
-strong {
-  font-weight: 700;
+/* 太字は、明朝体の見出し用の太さ（600）にそろえる */
+b,
+strong,
+th {
+  font-weight: 600;
 }
 
 /* キーボード操作で今いる場所（フォーカス）をはっきり見せる */
@@ -188,7 +200,7 @@ strong {
 }
 
 .section {
-  padding-block: clamp(56px, 8vw, 104px);
+  padding-block: clamp(64px, 9vw, 120px);
 }
 .section--soft {
   background: var(--color-bg-soft);
@@ -199,7 +211,7 @@ strong {
 
 /* セクションの見出し（SectionHead 部品で使います） */
 .section-head {
-  margin-bottom: clamp(28px, 4vw, 40px);
+  margin-bottom: clamp(32px, 5vw, 56px);
 }
 .section-head > :last-child {
   margin-bottom: 0;
@@ -207,20 +219,20 @@ strong {
 .section-title {
   margin-bottom: 0.4em;
   color: var(--color-text);
+  letter-spacing: 0.14em;
 }
-/* 見出しの下の短い線 */
+/* 見出しの下の細い線 */
 .section-title::after {
   content: "";
   display: block;
-  width: 44px;
-  height: 4px;
-  margin-top: 0.45em;
-  border-radius: 4px;
-  background: var(--accent);
+  width: 40px;
+  height: 1px;
+  margin-top: 0.75em;
+  background: var(--color-gold);
 }
 .section-lead {
   max-width: 42em;
-  margin-top: 0.9em;
+  margin-top: 1.2em;
   color: var(--color-muted);
 }
 .section-lead > p:last-child {
@@ -239,7 +251,7 @@ strong {
 }
 
 .lead {
-  font-size: 1.2rem;
+  font-size: 1.1875rem;
 }
 
 .text-block {
@@ -277,35 +289,36 @@ strong {
   background: #ffffff;
   color: #0b0c0c;
   padding: 12px 16px;
-  font-weight: 700;
-  border-radius: var(--radius-small);
+  font-weight: 600;
 }
 .skip-link:focus {
   top: 8px;
 }
 
-/* ボタン */
+/* ボタン（角を丸めない、細い枠のボタン） */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5em;
+  gap: 0.6em;
   min-height: 52px;
-  padding: 0.55em 1.6em;
-  border: 2px solid var(--accent);
-  border-radius: 999px;
+  padding: 0.55em 1.8em;
+  border: 1px solid var(--accent);
+  border-radius: 0;
   background: var(--accent);
   color: #ffffff;
-  font-weight: 700;
-  font-size: 1.125rem;
+  font-weight: 600;
+  font-size: 1.0625rem;
   line-height: 1.4;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
+  font-feature-settings: "palt";
   text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition:
     background-color 0.2s,
-    border-color 0.2s;
+    border-color 0.2s,
+    color 0.2s;
 }
 .button:hover {
   background: var(--accent-dark);
@@ -322,8 +335,8 @@ strong {
 }
 .button--large {
   min-height: 64px;
-  font-size: 1.25rem;
-  padding-inline: clamp(1.1em, 4vw, 2em);
+  font-size: 1.1875rem;
+  padding-inline: clamp(1.2em, 4vw, 2.2em);
 }
 .button--block {
   display: flex;
@@ -340,26 +353,13 @@ strong {
   align-items: center;
 }
 
-/* 分野のラベル（からだ・介護・こころ） */
-.badge {
-  display: inline-block;
-  padding: 0.1em 0.9em;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.7;
-  letter-spacing: 0.08em;
-}
-
 /* 「要確認」の目印 */
 .tbd {
   background: var(--color-tbd-bg);
   color: var(--color-tbd-text);
   border-bottom: 2px dashed var(--color-tbd-border);
   padding: 0 0.2em;
-  font-weight: 700;
+  font-weight: 600;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -367,8 +367,7 @@ strong {
 /* 枠で囲んだ説明の箱 */
 .box {
   border: 1px solid var(--color-line);
-  border-radius: var(--radius);
-  padding: clamp(20px, 3vw, 32px);
+  padding: clamp(22px, 3.4vw, 40px);
   background: #ffffff;
 }
 .box > :last-child {
@@ -385,22 +384,33 @@ strong {
 /* 白いカード */
 .card {
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
   background: #ffffff;
 }
 
-/* ページの最後の「お問い合わせ」「お電話でのお問い合わせ」の箱（ContactBand・CallSection 部品で使います） */
+/* ページの最後の「お問い合わせ」「お電話でのお問い合わせ」の箱（ContactBand・CallSection 部品で使います）
+   外枠の内側に、もう1本細い線を引いています（額縁のような飾り）。 */
 .cta-box {
   max-width: 46em;
   margin-inline: auto;
-  padding: clamp(28px, 5vw, 52px) clamp(20px, 4vw, 48px);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
+  padding: clamp(36px, 6vw, 64px) clamp(24px, 5vw, 56px);
+  border: 1px solid var(--color-border);
   background: #ffffff;
+  box-shadow:
+    inset 0 0 0 6px #ffffff,
+    inset 0 0 0 7px var(--color-line);
   text-align: center;
 }
 .cta-box__title {
   color: var(--accent-dark);
+  letter-spacing: 0.14em;
+}
+.cta-box__title::after {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 1px;
+  margin: 0.75em auto 0;
+  background: var(--color-gold);
 }
 .cta-box__note {
   margin: 1.2em 0 0;
@@ -427,19 +437,17 @@ strong {
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  overflow: hidden;
   background: #ffffff;
 }
 .table caption {
   text-align: left;
-  font-weight: 700;
+  font-weight: 600;
   padding-bottom: 0.4em;
 }
 .table th,
 .table td {
   border-bottom: 1px solid var(--color-line);
-  padding: 0.85em 1.1em;
+  padding: 0.9em 1.2em;
   text-align: left;
   vertical-align: top;
 }
@@ -449,13 +457,13 @@ strong {
 .table th {
   background: var(--accent-tint);
   color: var(--accent-dark);
-  font-weight: 700;
+  font-weight: 600;
 }
 .table thead th {
-  background: var(--accent);
+  background: var(--accent-dark);
   color: #ffffff;
   border-bottom: 0;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
 
 /* 項目名と内容の表（会社概要・営業日など） */
@@ -468,17 +476,16 @@ strong {
 }
 .info-table .gloss {
   display: block;
-  font-weight: 400;
+  font-weight: 500;
   font-size: 1rem;
   color: var(--color-muted);
-  line-height: 1.6;
+  line-height: 1.7;
   margin-top: 0.2em;
   letter-spacing: 0.02em;
 }
 @media (max-width: 599px) {
   .info-table {
     border: 0;
-    border-radius: 0;
     overflow: visible;
     background: transparent;
   }
@@ -493,7 +500,6 @@ strong {
   .info-table tr {
     margin-bottom: 12px;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-small);
     overflow: hidden;
     background: #ffffff;
   }
@@ -522,12 +528,12 @@ strong {
   align-items: center;
   min-height: 46px;
   padding: 0 1.1em;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border: 1px solid var(--color-line);
   background: #ffffff;
   color: var(--accent-dark);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-decoration: none;
   transition:
     background-color 0.2s,
@@ -539,11 +545,11 @@ strong {
 }
 .page-toc a::before {
   content: "";
-  width: 0.45em;
-  height: 0.45em;
-  margin-right: 0.6em;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
+  width: 0.4em;
+  height: 0.4em;
+  margin-right: 0.7em;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
   transform: rotate(45deg) translateY(-0.15em);
 }
 

@@ -22,25 +22,26 @@ const { title, lead } = Astro.props;
     border-bottom: 1px solid var(--color-line);
   }
   .page-header__inner {
-    padding-block: clamp(40px, 6vw, 72px);
+    padding-block: clamp(48px, 7vw, 88px);
+    text-align: center;
   }
   .page-header__title {
-    color: var(--color-brand-dark);
-    letter-spacing: 0.08em;
+    color: var(--color-text);
+    letter-spacing: 0.2em;
     margin-bottom: 0.3em;
   }
-  /* 見出しの下の短い線 */
+  /* 見出しの下の細い線 */
   .page-header__title::after {
     content: "";
     display: block;
-    width: 44px;
-    height: 4px;
-    margin-top: 0.45em;
-    border-radius: 4px;
-    background: var(--color-brand);
+    width: 40px;
+    height: 1px;
+    margin: 0.7em auto 0;
+    background: var(--color-gold);
   }
   .page-header__lead {
     max-width: 42em;
-    margin: 0.8em 0 0;
+    margin: 1em auto 0;
+    text-wrap: balance;
   }
 </style>

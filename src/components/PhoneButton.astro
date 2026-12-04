@@ -57,7 +57,8 @@ const classes = ['button', 'phone-button', { 'button--large': large, 'button--ou
   }
   .phone-button__number {
     font-size: 1.05em;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
   }
   .phone-button-pending {
     display: inline-flex;
@@ -66,10 +67,9 @@ const classes = ['button', 'phone-button', { 'button--large': large, 'button--ou
     min-height: 56px;
     padding: 0.5em 1.2em;
     border: 2px dashed var(--accent);
-    border-radius: var(--radius);
     background: #ffffff;
     color: var(--color-text);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.5;
   }
   .phone-button-pending > span {

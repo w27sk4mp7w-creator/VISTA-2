@@ -2,6 +2,10 @@
 /**
  * すべてのページに共通の枠組み（<head> の設定・ヘッダー・フッター・電話ボタン）。
  */
+// 文字（Zen Maru Gothic）。このサイトの中から配信します（Google Fonts などの外部のサービスは使いません）。
+// ふつうの太さ（500）と太字（700）だけを読み込んでいます。
+import '@fontsource/zen-maru-gothic/500.css';
+import '@fontsource/zen-maru-gothic/700.css';
 import '../styles/global.css';
 import CallBar from '../components/CallBar.astro';
 import Footer from '../components/Footer.astro';
@@ -47,7 +51,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : ''
     {!site.allowIndexing && <meta name="robots" content="noindex, nofollow" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="format-detection" content="telephone=no" />
-    <meta name="theme-color" content="#0b5c74" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
 

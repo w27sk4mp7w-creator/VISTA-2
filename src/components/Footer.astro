@@ -99,16 +99,17 @@ const year = new Date().getFullYear();
   .site-footer {
     background: var(--color-footer-bg);
     color: var(--color-footer-text);
-    padding-block: clamp(56px, 7vw, 80px) 32px;
+    padding-block: clamp(48px, 6vw, 72px) 32px;
+    border-top: 1px solid var(--color-line);
   }
   .site-footer :global(a) {
-    color: #ffffff;
+    color: var(--color-brand-dark);
   }
   .footer-top {
     display: grid;
     gap: 24px;
     padding-bottom: 32px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    border-bottom: 1px solid var(--color-border);
   }
   .footer-name {
     display: flex;
@@ -121,9 +122,6 @@ const year = new Date().getFullYear();
   }
   .footer-name :global(svg) {
     flex: none;
-    padding: 3px;
-    border-radius: 50%;
-    background: #ffffff;
   }
   .footer-company__info {
     margin-bottom: 4px;
@@ -157,14 +155,14 @@ const year = new Date().getFullYear();
   }
   .footer-office {
     padding-top: 14px;
-    border-top: 3px solid var(--accent-tint);
+    border-top: 3px solid var(--accent);
   }
   .footer-office__category {
     margin: 0;
     font-size: 0.9375rem;
     font-weight: 700;
     letter-spacing: 0.12em;
-    color: var(--color-footer-muted);
+    color: var(--accent-dark);
   }
   .footer-office__name {
     font-weight: 700;
@@ -174,6 +172,7 @@ const year = new Date().getFullYear();
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);
+    color: var(--color-footer-text);
   }
   .footer-office__info {
     margin: 0;
@@ -204,7 +203,7 @@ const year = new Date().getFullYear();
   .copyright {
     margin: 0;
     padding-top: 24px;
-    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    border-top: 1px solid var(--color-border);
     color: var(--color-footer-muted);
   }
   .copyright small {

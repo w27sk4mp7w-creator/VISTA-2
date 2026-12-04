@@ -21,11 +21,11 @@ import { isEmpty } from '../lib/tbd.ts';
   description={`${company.name}の各事業所の電話番号と受付時間の一覧です。`}
   path="/contact/"
 >
-  <PageHeader title="お問い合わせ" en="Contact" lead="お問い合わせは、各事業所へお電話でお願いいたします。" />
+  <PageHeader title="お問い合わせ" lead="お問い合わせは、各事業所へお電話でお願いいたします。" />
 
   <section class="section" aria-labelledby="offices-title">
     <div class="container">
-      <SectionHead id="offices-title" en="Offices" title="事業所ごとのお問い合わせ先" />
+      <SectionHead id="offices-title" title="事業所ごとのお問い合わせ先" />
       <ul class="contact-list">
         {
           offices.map((office) => (
@@ -119,7 +119,6 @@ import { isEmpty } from '../lib/tbd.ts';
     border-top: 4px solid var(--accent);
     border-radius: var(--radius-lg);
     background: #ffffff;
-    box-shadow: var(--shadow-sm);
   }
   .contact-card__name {
     margin: 0.5em 0 0.7em;

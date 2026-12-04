@@ -49,7 +49,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="hours" class="section" aria-labelledby="hours-title">
     <div class="container">
-      <SectionHead id="hours-title" en="Hours" title="施術時間・休診日" />
+      <SectionHead id="hours-title" title="施術時間・休診日" />
 
       <HoursTable rows={office.hours} caption="施術時間と受付する曜日" openLabel="受付" closedLabel="休診" />
 
@@ -63,7 +63,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
   <section id="insurance" class="section section--soft" aria-labelledby="insurance-title">
     <div class="container">
-      <SectionHead id="insurance-title" en="Insurance" title="健康保険の取り扱いについて" />
+      <SectionHead id="insurance-title" title="健康保険の取り扱いについて" />
       <div class="box text-block">
         <Paragraphs text={office.insuranceNote} />
       </div>

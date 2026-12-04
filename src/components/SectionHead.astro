@@ -1,7 +1,6 @@
 ---
 /**
- * セクションの見出し（英語の小さな飾り文字・見出し・説明文）。
- * 英語の文字は飾りなので、画面の読み上げでは読まれません。
+ * セクションの見出し（見出し・説明文）。
  * id は、セクションの aria-labelledby と同じものを渡します。
  */
 import type { Text } from '../data/types.ts';
@@ -12,17 +11,14 @@ interface Props {
   id: string;
   /** 見出し */
   title: string;
-  /** 英語の飾り文字（例：Access） */
-  en?: string;
   /** 見出しの下に出す説明文 */
   lead?: Text;
   /** 中央にそろえる（トップページなど） */
   center?: boolean;
 }
-const { id, title, en, lead, center = false } = Astro.props;
+const { id, title, lead, center = false } = Astro.props;
 ---
 <div class:list={['section-head', { 'section-head--center': center }]}>
-  {en && <p class="eyebrow" aria-hidden="true">{en}</p>}
   <h2 id={id} class="section-title">{title}</h2>
   {
     lead && (

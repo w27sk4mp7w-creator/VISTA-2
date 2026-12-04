@@ -1,0 +1,49 @@
+---
+/**
+ * ページの最後に置く「お電話でのお問い合わせ」の欄。
+ */
+import type { Office } from '../data/types.ts';
+import PhoneButton from './PhoneButton.astro';
+import Val from './Val.astro';
+
+interface Props {
+  office: Office;
+  heading: string;
+  /** ボタンの文字 */
+  label?: string;
+  text?: string;
+  id?: string;
+}
+const { office, heading, label = '電話する', text, id = 'call' } = Astro.props;
+---
+<section id={id} class="section section--tint" aria-labelledby={`${id}-title`}>
+  <div class="container">
+    <div class="call-section">
+      <h2 id={`${id}-title`} class="call-section__title">{heading}</h2>
+      {text && <p>{text}</p>}
+      <PhoneButton phone={office.phone} label={label} name={office.name} large />
+      <p class="call-section__hours">
+        電話の受付時間：<Val v={office.phoneHours} />
+      </p>
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .call-section {
+    max-width: 44em;
+    margin-inline: auto;
+    padding: clamp(20px, 4vw, 40px);
+    border: 3px solid var(--accent);
+    border-radius: var(--radius);
+    background: #ffffff;
+    text-align: center;
+  }
+  .call-section__title {
+    color: var(--accent-dark);
+  }
+  .call-section__hours {
+    margin: 1em 0 0;
+  }
+</style>

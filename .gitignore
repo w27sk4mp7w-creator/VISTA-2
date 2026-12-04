@@ -1,0 +1,20 @@
+# ビルドの出力
+dist/
+.astro/
+
+# 依存パッケージ
+node_modules/
+
+# ログ
+npm-debug.log*
+
+# 環境変数（秘密の情報を入れる場合）
+.env
+.env.*
+
+# OS・エディタ
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

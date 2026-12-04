@@ -1,0 +1,88 @@
+---
+/**
+ * 写真の枠。写真がまだない（src が ''）ときは、グレーの枠と説明を表示します。
+ * 写真は src/assets/photos/ に置き、src/data/site.ts の src にファイル名を書きます。
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Photo } from '../data/types.ts';
+import Icon from './Icon.astro';
+
+interface Props {
+  photo: Photo;
+  /** 縦横の比率（例：'4 / 3'、'16 / 9'） */
+  ratio?: string;
+  /** 画面の幅に対する写真の表示幅の目安 */
+  sizes?: string;
+  /** ページの上部など、すぐに表示したい写真なら true */
+  eager?: boolean;
+}
+const { photo, ratio = '4 / 3', sizes = '(min-width: 768px) 50vw, 100vw', eager = false } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/photos/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  { eager: true },
+);
+const fileName = photo.src.trim();
+let image: ImageMetadata | undefined;
+if (fileName !== '') {
+  const key = Object.keys(files).find((k) => k.split('/').pop() === fileName);
+  if (!key) {
+    throw new Error(
+      `写真ファイル「${fileName}」が src/assets/photos/ に見つかりません。ファイル名（大文字・小文字や拡張子も）を確かめてください。`,
+    );
+  }
+  image = files[key].default;
+}
+---
+{
+  image ? (
+    <Image
+      src={image}
+      alt={photo.alt.trim() || photo.label}
+      widths={[480, 800, 1200].filter((w) => w <= image.width).concat(image.width < 480 ? [image.width] : [])}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+      class="photo"
+      style={`aspect-ratio: ${ratio}`}
+    />
+  ) : (
+    <div class="photo-placeholder" style={`aspect-ratio: ${ratio}`} role="img" aria-label={`写真の準備中：${photo.label}`}>
+      <Icon name="camera" size={36} />
+      <span class="photo-placeholder__label">{photo.label}</span>
+      <span class="photo-placeholder__note">写真を準備中です</span>
+    </div>
+  )
+}
+
+<style>
+  .photo {
+    width: 100%;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: #e8eaed;
+  }
+  .photo-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3em;
+    width: 100%;
+    min-height: 160px;
+    padding: 16px;
+    border: 2px dashed #8a929b;
+    border-radius: var(--radius);
+    background: #e8eaed;
+    color: #3f454c;
+    text-align: center;
+  }
+  .photo-placeholder__label {
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+  .photo-placeholder__note {
+    font-size: 1rem;
+  }
+</style>

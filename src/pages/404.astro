@@ -1,0 +1,39 @@
+---
+/**
+ * ページが見つからないときに表示するページ
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { offices } from '../data/site.ts';
+import { url } from '../lib/links.ts';
+---
+<BaseLayout title="ページが見つかりません" description="お探しのページが見つかりませんでした。" path="/404/">
+  <PageHeader
+    title="ページが見つかりません"
+    lead="お探しのページは、移動したか、なくなった可能性があります。お手数ですが、下のリンクからお進みください。"
+  />
+  <section class="section">
+    <div class="container">
+      <ul class="links">
+        <li><a href={url('/')}>トップページ</a></li>
+        {
+          offices.map((office) => (
+            <li>
+              <a href={url(office.path)}>{office.name}</a>
+            </li>
+          ))
+        }
+        <li><a href={url('/contact/')}>お問い合わせ</a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    font-weight: 700;
+  }
+</style>

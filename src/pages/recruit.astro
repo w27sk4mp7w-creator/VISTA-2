@@ -1,0 +1,148 @@
+---
+/**
+ * 採用情報のページ
+ * 職種のカード・外部の求人票へのリンク・「外国籍の方の応募も歓迎します」の表示は、
+ * src/data/site.ts の「■ 採用情報」で増やしたり、切り替えたりできます。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import InfoRow from '../components/InfoRow.astro';
+import InfoTable from '../components/InfoTable.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Paragraphs from '../components/Paragraphs.astro';
+import PhotoGallery from '../components/PhotoGallery.astro';
+import Val from '../components/Val.astro';
+import { company, recruit } from '../data/site.ts';
+import { url } from '../lib/links.ts';
+import { isSet } from '../lib/tbd.ts';
+---
+<BaseLayout
+  title="採用情報"
+  description={`${company.name}の採用情報です。募集している職種、勤務地、雇用形態、給与、勤務時間、応募方法をご案内します。`}
+  path="/recruit/"
+>
+  <PageHeader title="採用情報" />
+
+  <section class="section" aria-labelledby="message-title">
+    <div class="container">
+      <h2 id="message-title" class="sr-only">はじめに</h2>
+      <div class="text-block">
+        <Paragraphs text={recruit.message} class="lead" />
+      </div>
+      {
+        recruit.showForeignApplicantsWelcome && (
+          <p class="box box--tint text-block welcome">{recruit.foreignApplicantsWelcomeText}</p>
+        )
+      }
+    </div>
+  </section>
+
+  <section id="jobs" class="section section--soft" aria-labelledby="jobs-title">
+    <div class="container">
+      <h2 id="jobs-title" class="section-title">募集している職種</h2>
+      {
+        recruit.jobs.length === 0 ? (
+          <p>現在募集している職種はありません。</p>
+        ) : (
+          <div class="grid grid--2">
+            {recruit.jobs.map((job) => (
+              <article class="job-card">
+                <h3 class="job-card__title">
+                  <Val v={job.title} />
+                </h3>
+                <InfoTable caption="募集の条件">
+                  <InfoRow label="勤務地" value={job.location} />
+                  <InfoRow label="雇用形態" value={job.employmentType} />
+                  <InfoRow label="給与" value={job.salary} />
+                  <InfoRow label="勤務時間" value={job.hours} />
+                  <InfoRow label="仕事の内容" value={job.details} />
+                  <InfoRow label="応募方法" value={job.howToApply} />
+                </InfoTable>
+              </article>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    recruit.externalLinks.length > 0 && (
+      <section id="external" class="section" aria-labelledby="external-title">
+        <div class="container">
+          <h2 id="external-title" class="section-title">
+            求人票（外部のサイト）
+          </h2>
+          <ul class="external-links">
+            {recruit.externalLinks.map((link) => (
+              <li>
+                {isSet(link.url) && /^https?:\/\//.test(link.url.trim()) ? (
+                  <a href={link.url.trim()} target="_blank" rel="noopener">
+                    <Val v={link.label} />
+                    <span class="sr-only">（新しい画面で開きます）</span>
+                    <Icon name="external" size={18} />
+                  </a>
+                ) : (
+                  <span class="external-links__pending">
+                    <Val v={link.label} />：<Val v={link.url} />
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <PhotoGallery title="職場の様子" photos={recruit.photos} />
+
+  <section class="section section--tint" aria-labelledby="apply-title">
+    <div class="container">
+      <div class="box text-block">
+        <h2 id="apply-title" class="apply-title">応募・お問い合わせ</h2>
+        <p>応募の方法は、各職種の「応募方法」をご覧ください。採用についてのご質問は、お問い合わせのページにある連絡先へお願いいたします。</p>
+        <a class="button" href={url('/contact/')}>
+          お問い合わせ先を見る
+          <Icon name="arrow" size={20} />
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .welcome {
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin-top: 16px;
+  }
+  .job-card {
+    height: 100%;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-top: 6px solid var(--color-brand);
+    border-radius: var(--radius);
+    background: #ffffff;
+  }
+  .job-card__title {
+    color: var(--color-brand-dark);
+  }
+  .job-card :global(.info-table) {
+    margin-bottom: 0;
+  }
+  .external-links {
+    list-style: none;
+    padding: 0;
+  }
+  .external-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: var(--tap);
+    font-weight: 700;
+  }
+  .apply-title {
+    font-size: 1.4rem;
+  }
+</style>

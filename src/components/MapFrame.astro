@@ -1,0 +1,99 @@
+---
+/**
+ * 地図の枠。
+ * ・mapEmbedUrl が確定していれば、Googleマップを埋め込みます（Google のサービスが読み込まれます）。
+ * ・未確定なら、グレーの枠と「要確認」の目印を表示します。
+ * ・'' なら地図は埋め込まず、「Googleマップで場所を見る」リンクだけを表示します。
+ */
+import type { Office } from '../data/types.ts';
+import { mapEmbedSrc, mapSearchUrl } from '../lib/links.ts';
+import { isSet, isTbd } from '../lib/tbd.ts';
+import Icon from './Icon.astro';
+import Val from './Val.astro';
+
+interface Props {
+  office: Office;
+}
+const { office } = Astro.props;
+const raw = office.mapEmbedUrl.trim();
+// 埋め込み用のURLの取り出し方とチェックは src/lib/links.ts の mapEmbedSrc にあります
+const embedSrc = mapEmbedSrc(raw);
+---
+{
+  embedSrc ? (
+    <iframe
+      class="map-frame"
+      src={embedSrc}
+      title={`${office.name}の地図`}
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      allowfullscreen
+    />
+  ) : isTbd(raw) ? (
+    <div class="map-placeholder" role="img" aria-label="地図の準備中">
+      <Icon name="map" size={36} />
+      <span class="map-placeholder__label">地図（Googleマップの埋め込み）</span>
+      <span class="map-placeholder__note">
+        <Val v={raw} />
+      </span>
+    </div>
+  ) : null
+}
+{
+  isSet(office.address) && (
+    <p class="map-link">
+      <a href={mapSearchUrl(office.address)} target="_blank" rel="noopener">
+        Googleマップで場所を見る
+        <span class="sr-only">（新しい画面で開きます）</span>
+        <Icon name="external" size={18} />
+      </a>
+    </p>
+  )
+}
+
+<style>
+  .map-frame,
+  .map-placeholder {
+    display: flex;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+  }
+  .map-frame {
+    border: 1px solid var(--color-border);
+  }
+  .map-placeholder {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3em;
+    min-height: 200px;
+    padding: 16px;
+    border: 2px dashed #8a929b;
+    background: #e8eaed;
+    color: #3f454c;
+    text-align: center;
+  }
+  .map-placeholder__label {
+    font-weight: 700;
+  }
+  .map-placeholder__note {
+    font-size: 1rem;
+  }
+  .map-link {
+    margin-top: 0.8em;
+  }
+  .map-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: var(--tap);
+    font-weight: 700;
+  }
+  @media (min-width: 768px) {
+    .map-frame,
+    .map-placeholder {
+      aspect-ratio: 16 / 10;
+    }
+  }
+</style>

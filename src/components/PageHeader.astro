@@ -1,0 +1,33 @@
+---
+/**
+ * 会社概要・採用情報など、事業所以外のページの上部（見出しと説明）。
+ */
+interface Props {
+  title: string;
+  lead?: string;
+}
+const { title, lead } = Astro.props;
+---
+<section class="page-header">
+  <div class="container">
+    <h1 class="page-header__title">{title}</h1>
+    {lead && <p class="lead page-header__lead">{lead}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .page-header {
+    background: var(--color-brand-tint);
+    border-top: 6px solid var(--color-brand);
+    padding-block: clamp(32px, 5vw, 56px);
+  }
+  .page-header__title {
+    color: var(--color-brand-dark);
+    margin-bottom: 0.3em;
+  }
+  .page-header__lead {
+    max-width: 42em;
+    margin-bottom: 0;
+  }
+</style>

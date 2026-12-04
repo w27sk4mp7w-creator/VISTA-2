@@ -1,0 +1,95 @@
+---
+/**
+ * 会社概要のページ
+ * 事実情報は src/data/site.ts の「■ 会社の基本情報」から読み込んでいます。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InfoRow from '../components/InfoRow.astro';
+import InfoTable from '../components/InfoTable.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Paragraphs from '../components/Paragraphs.astro';
+import PhoneLink from '../components/PhoneLink.astro';
+import Val from '../components/Val.astro';
+import { company, offices } from '../data/site.ts';
+import { url } from '../lib/links.ts';
+import { isEmpty } from '../lib/tbd.ts';
+---
+<BaseLayout
+  title="会社概要"
+  description={`${company.name}の会社概要（代表者、所在地、設立、事業内容、連絡先）です。`}
+  path="/company/"
+>
+  <PageHeader title="会社概要" />
+
+  <section class="section" aria-labelledby="company-table-title">
+    <div class="container">
+      <h2 id="company-table-title" class="sr-only">会社の基本情報</h2>
+      <InfoTable caption="会社の基本情報">
+        <InfoRow label="会社名" value={company.name} />
+        <InfoRow label="代表者" value={company.representative} />
+        <InfoRow label="所在地">
+          {
+            !isEmpty(company.postalCode) && (
+              <>
+                〒<Val v={company.postalCode} />
+                <br />
+              </>
+            )
+          }
+          <Val v={company.address} />
+        </InfoRow>
+        <InfoRow label="設立" value={company.founded} />
+        <InfoRow label="資本金" value={company.capital} />
+        <InfoRow label="従業員数" value={company.employees} />
+        <InfoRow label="事業内容">
+          <Paragraphs text={company.business} />
+          <p class="office-list-title">運営する事業所</p>
+          <ul class="office-list">
+            {
+              offices.map((office) => (
+                <li>
+                  <a href={url(office.path)}>{office.name}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </InfoRow>
+        <InfoRow label="連絡先">
+          {
+            isEmpty(company.phone) ? (
+              <p>
+                各事業所へお問い合わせください（<a href={url('/contact/')}>お問い合わせ先の一覧</a>）。
+              </p>
+            ) : (
+              <>
+                <p>
+                  電話：<PhoneLink phone={company.phone} name={company.name} />
+                </p>
+                {!isEmpty(company.phoneHours) && (
+                  <p>
+                    受付時間：<Val v={company.phoneHours} />
+                  </p>
+                )}
+              </>
+            )
+          }
+        </InfoRow>
+      </InfoTable>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .office-list-title {
+    font-weight: 700;
+    margin-bottom: 0.2em;
+  }
+  .office-list {
+    margin-bottom: 0;
+  }
+  .office-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+</style>

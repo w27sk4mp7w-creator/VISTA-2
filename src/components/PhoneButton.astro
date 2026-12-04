@@ -1,0 +1,90 @@
+---
+/**
+ * 電話をかける大きなボタン。
+ * 電話番号が確定していれば tel: リンク、未確定ならボタンの位置に「要確認」の目印を表示します。
+ */
+import { isCallable, telHref } from '../lib/links.ts';
+import { isEmpty } from '../lib/tbd.ts';
+import Icon from './Icon.astro';
+import Val from './Val.astro';
+
+interface Props {
+  phone: string;
+  /** ボタンの文字（例：電話する、見学・体験のお申し込み） */
+  label?: string;
+  /** 読み上げ用に補う名前（例：そめかわ整骨院） */
+  name?: string;
+  large?: boolean;
+  outline?: boolean;
+  block?: boolean;
+}
+const { phone, label = '電話する', name, large = false, outline = false, block = false } = Astro.props;
+const callable = isCallable(phone);
+const classes = ['button', 'phone-button', { 'button--large': large, 'button--outline': outline, 'button--block': block }];
+---
+{
+  callable ? (
+    <a class:list={classes} href={telHref(phone)}>
+      <Icon name="phone" size={large ? 28 : 24} />
+      <span class="phone-button__text">
+        <span class="phone-button__label">{label}</span>
+        <span class="phone-button__number">
+          {name && <span class="sr-only">{name}　</span>}
+          {phone}
+        </span>
+      </span>
+    </a>
+  ) : isEmpty(phone) ? null : (
+    <div class:list={['phone-button-pending', { 'phone-button-pending--block': block }]}>
+      <Icon name="phone" size={24} />
+      <span>
+        <span class="phone-button-pending__label">{label}</span>
+        <span class="phone-button-pending__value">
+          <Val v={phone} />
+        </span>
+      </span>
+    </div>
+  )
+}
+
+<style>
+  .phone-button__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    line-height: 1.35;
+  }
+  .phone-button__number {
+    font-size: 1.05em;
+    letter-spacing: 0.04em;
+  }
+  .phone-button-pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 56px;
+    padding: 0.5em 1.2em;
+    border: 2px dashed var(--accent);
+    border-radius: var(--radius);
+    background: #ffffff;
+    color: var(--color-text);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .phone-button-pending > span {
+    display: flex;
+    flex-direction: column;
+  }
+  .phone-button-pending__value {
+    font-size: 1rem;
+  }
+  .phone-button-pending--block {
+    display: flex;
+    width: 100%;
+  }
+  .phone-button-pending :global(svg) {
+    flex: none;
+    color: var(--accent-dark);
+  }
+</style>

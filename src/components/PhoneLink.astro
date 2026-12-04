@@ -1,0 +1,33 @@
+---
+/**
+ * 文中に置く電話番号。確定していれば押すと電話がかかるリンクに、
+ * 未確定なら「要確認」の目印をそのまま表示します。
+ */
+import { isCallable, telHref } from '../lib/links.ts';
+import Val from './Val.astro';
+
+interface Props {
+  phone: string;
+  /** 読み上げ用に補う名前（例：そめかわ整骨院） */
+  name?: string;
+}
+const { phone, name } = Astro.props;
+const callable = isCallable(phone);
+---
+{
+  callable ? (
+    <a class="phone-link" href={telHref(phone)}>
+      {phone}
+      {name && <span class="sr-only">（{name}に電話する）</span>}
+    </a>
+  ) : (
+    <Val v={phone} />
+  )
+}
+
+<style>
+  .phone-link {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+</style>

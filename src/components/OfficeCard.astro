@@ -1,0 +1,74 @@
+---
+/**
+ * トップページの事業所カード（名前・ひとことの説明・電話・詳しく見るボタン）。
+ */
+import type { Office } from '../data/types.ts';
+import { url } from '../lib/links.ts';
+import Icon from './Icon.astro';
+import PhoneLink from './PhoneLink.astro';
+import Phrase from './Phrase.astro';
+import PhotoFrame from './PhotoFrame.astro';
+import Val from './Val.astro';
+
+interface Props {
+  office: Office;
+}
+const { office } = Astro.props;
+---
+<article class="office-card" data-theme={office.theme}>
+  <PhotoFrame photo={office.mainPhoto} ratio="16 / 9" sizes="(min-width: 768px) 50vw, 100vw" />
+  <div class="office-card__body">
+    <p class="badge">{office.category}</p>
+    <h3 class="office-card__name"><Phrase text={office.name} /></h3>
+    <p class="office-card__tagline"><Val v={office.tagline} /></p>
+    <p class="office-card__phone">
+      <Icon name="phone" size={20} />
+      <span>電話：<PhoneLink phone={office.phone} name={office.name} /></span>
+    </p>
+    <a class="button button--outline office-card__more" href={url(office.path)}>
+      詳しく見る<span class="sr-only">（{office.name}のページへ）</span>
+      <Icon name="arrow" size={20} />
+    </a>
+  </div>
+</article>
+
+<style>
+  .office-card {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid var(--color-border);
+    border-top: 6px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 16px;
+    height: 100%;
+  }
+  .office-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding-top: 16px;
+  }
+  .office-card__body > .badge {
+    align-self: flex-start;
+  }
+  .office-card__name {
+    margin: 0.4em 0 0.3em;
+    color: var(--accent-dark);
+    font-size: 1.4rem;
+  }
+  .office-card__phone {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-weight: 700;
+  }
+  .office-card__phone :global(svg) {
+    flex: none;
+    color: var(--accent-dark);
+  }
+  .office-card__more {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+</style>

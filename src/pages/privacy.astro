@@ -1,0 +1,152 @@
+---
+/**
+ * プライバシーポリシーのページ
+ *
+ * 個人情報保護法に沿った一般的な構成の「案」です。公開前に専門家の確認を受けてください。
+ * 確認が済んだら、src/data/site.ts の privacy.reviewed を true にすると、最後の注記が消えます。
+ * 事業者名・住所・窓口・制定日は src/data/site.ts から読み込んでいます。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InfoRow from '../components/InfoRow.astro';
+import InfoTable from '../components/InfoTable.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Val from '../components/Val.astro';
+import { company, offices, privacy } from '../data/site.ts';
+import { mapEmbedSrc } from '../lib/links.ts';
+import { isEmpty } from '../lib/tbd.ts';
+
+const officeNames = offices.map((o) => o.name).join('、');
+/** Google マップを埋め込んでいる事業所のページ（埋め込むと、6. にその説明が自動で入ります） */
+const mapOffices = offices.filter((o) => {
+  const src = mapEmbedSrc(o.mapEmbedUrl);
+  return src !== undefined && /(^|\.)google\./.test(new URL(src).hostname);
+});
+---
+<BaseLayout
+  title="プライバシーポリシー"
+  description={`${company.name}の個人情報の取り扱いについての方針（プライバシーポリシー）です。`}
+  path="/privacy/"
+>
+  <PageHeader title="プライバシーポリシー" lead="個人情報の取り扱いについての方針です。" />
+
+  <section class="section">
+    <div class="container">
+      <div class="policy text-block">
+        <p>
+          {company.name}（以下「当社」といいます）は、当社が運営する事業所（{officeNames}）において、ご利用者さま・ご家族・お問い合わせをいただいた方・採用に応募された方などの個人情報を、個人情報の保護に関する法律（個人情報保護法）その他の関係する法令にしたがって、適切に取り扱います。
+        </p>
+
+        <h2>1. 取得する個人情報</h2>
+        <p>当社は、サービスの提供、お問い合わせへの対応、採用活動などに必要な範囲で、次のような個人情報を、適正な方法で取得します。</p>
+        <ul>
+          <li>氏名、住所、電話番号、生年月日などの基本的な情報</li>
+          <li>介護保険・健康保険などに関する情報（サービスの提供に必要な場合）</li>
+          <li>心身の状態やご相談の内容など、サービスの提供に必要な情報</li>
+          <li>採用に応募された方の履歴書などに書かれた情報</li>
+        </ul>
+        <p>
+          心身の状態など、取り扱いに特に配慮が必要な個人情報（要配慮個人情報）は、法令で認められる場合を除き、あらかじめご本人の同意を得たうえで取得します。
+        </p>
+
+        <h2>2. 個人情報の利用目的</h2>
+        <p>当社は、取得した個人情報を、次の目的の範囲で利用します。</p>
+        <ul>
+          <li>各事業所でのサービスの提供</li>
+          <li>保険の請求など、サービスの提供にともなう事務</li>
+          <li>ご本人・ご家族へのご連絡、お問い合わせへの対応</li>
+          <li>ケアマネジャー、医療機関、行政機関などとの連絡・調整（ご本人の同意を得た範囲）</li>
+          <li>採用の選考と、応募された方へのご連絡</li>
+          <li>サービスの向上と、事業所の運営に必要な管理</li>
+        </ul>
+        <p>これ以外の目的で利用する場合は、あらかじめご本人の同意を得ます。</p>
+
+        <h2>3. 第三者への提供</h2>
+        <p>当社は、次の場合を除き、ご本人の同意を得ないで、個人情報を第三者に提供しません。</p>
+        <ul>
+          <li>法令にもとづく場合</li>
+          <li>人の生命、身体または財産を守るために必要で、ご本人の同意を得ることが難しい場合</li>
+          <li>公衆衛生の向上や、児童の健全な育成のために特に必要で、ご本人の同意を得ることが難しい場合</li>
+          <li>
+            国の機関や地方公共団体などが法令に定める事務を行うことに協力する必要があり、ご本人の同意を得るとその事務に支障をおよぼすおそれがある場合
+          </li>
+        </ul>
+        <p>業務の一部を外部に委託する場合は、委託先を適切に選び、必要な監督を行います。</p>
+
+        <h2>4. 安全管理のための措置</h2>
+        <p>
+          当社は、個人情報の漏えい、なくなること、壊れることなどを防ぐため、職員への教育、書類やデータの保管とアクセスの管理など、必要かつ適切な安全管理の措置を講じます。
+        </p>
+
+        <h2>5. 開示・訂正・利用停止などのご請求</h2>
+        <p>
+          ご本人から、ご自身の個人情報について、利用目的の通知、開示、内容の訂正・追加・削除、利用の停止・消去、第三者への提供の停止、第三者への提供の記録の開示のご請求があった場合は、ご本人であることを確認したうえで、法令にしたがって対応します。ご請求の方法は、下記の窓口にお問い合わせください。
+        </p>
+
+        <h2>6. このウェブサイトについて</h2>
+        <p>
+          現在、このウェブサイトでは、アクセス解析のための仕組みを使っていません。また、このウェブサイトには、個人情報を入力するフォームはありません。
+        </p>
+        {
+          mapOffices.length > 0 && (
+            <p>
+              {`${mapOffices.map((o) => o.name).join('、')}のページでは、場所をご案内するために、Google LLC の「Google マップ」を埋め込んでいます。`}
+              {'地図が表示されるとき、お使いの端末の情報（IPアドレスなど）が Google に送られ、Google によって Cookie（クッキー：閲覧の情報を端末に保存する仕組み）が使われることがあります。'}
+              {'くわしくは、'}<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google のプライバシーポリシー<span class="sr-only">（新しい画面で開きます）</span></a>{'をご覧ください。'}
+            </p>
+          )
+        }
+
+        <h2>7. お問い合わせ窓口</h2>
+        <p>個人情報の取り扱いについてのお問い合わせ・ご請求は、次の窓口までお願いいたします。</p>
+        <InfoTable caption="個人情報のお問い合わせ窓口">
+          <InfoRow label="事業者の名称" value={company.name} />
+          <InfoRow label="代表者" value={company.representative} />
+          <InfoRow label="住所">
+            {
+              !isEmpty(company.postalCode) && (
+                <>
+                  〒<Val v={company.postalCode} />
+                  <br />
+                </>
+              )
+            }
+            <Val v={company.address} />
+          </InfoRow>
+          <InfoRow label="窓口" value={privacy.contactWindow} />
+        </InfoTable>
+
+        <h2>8. このポリシーの変更</h2>
+        <p>当社は、法令の改正などに合わせて、このポリシーを変更することがあります。変更した場合は、このページでお知らせします。</p>
+
+        <p class="enacted">制定日：<Val v={privacy.enactedOn} /></p>
+
+        {
+          !privacy.reviewed && (
+            <p class="draft-note">※ このプライバシーポリシーは、専門家の確認前の案です。</p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .policy h2 {
+    font-size: 1.35rem;
+    margin-top: 2em;
+    padding-bottom: 0.3em;
+    border-bottom: 2px solid var(--color-border);
+  }
+  .enacted {
+    margin-top: 2em;
+  }
+  .draft-note {
+    margin-top: 1.5em;
+    padding: 12px 16px;
+    border: 2px dashed var(--color-tbd-border);
+    border-radius: var(--radius-small);
+    background: var(--color-tbd-bg);
+    color: var(--color-tbd-text);
+    font-weight: 700;
+  }
+</style>

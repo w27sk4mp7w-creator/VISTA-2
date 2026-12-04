@@ -1,0 +1,176 @@
+/* ============================================================================
+ *  データの「形」の定義（型定義）
+ * ----------------------------------------------------------------------------
+ *  site.ts に書く情報の形を決めているファイルです。
+ *  ふだん内容を差し替えるときは、このファイルを触る必要はありません。
+ *  （新しい項目を増やすときだけ、ここにも項目を足します）
+ * ========================================================================== */
+
+/**
+ * 文章。
+ * 1つの段落なら '…' のように、複数の段落なら ['1つ目の段落', '2つ目の段落'] のように書きます。
+ */
+export type Text = string | readonly string[];
+
+/** 写真。src が '' のあいだは、写真の位置にグレーの枠と説明が表示されます。 */
+export interface Photo {
+  /** グレーの枠に表示する説明（例：外観写真） */
+  label: string;
+  /** 撮影のポイント（TODO.md の「撮影が必要な写真」に出ます） */
+  note: string;
+  /**
+   * 写真のファイル名。src/assets/photos/ に置いたファイルの名前を書きます。
+   * 例：'seikotsuin-exterior.jpg'　まだ写真がないときは ''
+   */
+  src: string;
+  /** 写真の内容を言葉で説明したもの（画面の読み上げ機能で使われます） */
+  alt: string;
+}
+
+/** すべての事業所に共通する項目 */
+export interface OfficeBase {
+  /** 事業所を見分けるための名前（半角英数字。変更しないでください） */
+  id: string;
+  /** 事業所名 */
+  name: string;
+  /** 分野（からだ・介護・こころ など） */
+  category: string;
+  /** 配色の名前（src/styles/global.css の data-theme と対応） */
+  theme: string;
+  /** ページの場所（URL）。例：'/seikotsuin/' */
+  path: string;
+  /** ひとことの説明 */
+  tagline: string;
+  /** 地域名（ページのタイトルに使います。例：○○市○○町） */
+  area: string;
+  /** 電話番号 */
+  phone: string;
+  /** 電話の受付時間 */
+  phoneHours: string;
+  /** 郵便番号（〒は付けずに数字とハイフンで） */
+  postalCode: string;
+  /** 住所（都道府県から） */
+  address: string;
+  /** 交通（最寄り駅・バス停からの道のりなど）。載せない場合は '' */
+  access: string;
+  /** 駐車場。載せない場合は '' */
+  parking: string;
+  /** 地図の埋め込み用URL（README の「地図の埋め込み」を参照）。地図を埋め込まない場合は '' */
+  mapEmbedUrl: string;
+  /** ページ上部とトップページのカードに出る写真 */
+  mainPhoto: Photo;
+  /** ページの「様子」の欄に出る写真 */
+  photos: Photo[];
+}
+
+/** 施術時間の表の1行 */
+export interface HoursRow {
+  /** 時間帯の名前（例：午前） */
+  label: string;
+  /** 時間（例：9:00〜12:00） */
+  time: string;
+  /** 受付する曜日を「月火水木金土日祝」の文字で書いたもの（例：'月火水木金土'、'月〜金'。読み取り方は src/lib/days.ts） */
+  days: string;
+}
+
+export interface Seikotsuin extends OfficeBase {
+  type: 'seikotsuin';
+  /** 施術時間の表 */
+  hours: HoursRow[];
+  /** 休診日 */
+  closedDays: string;
+  /** 施術時間の補足（最終受付など）。ない場合は '' */
+  hoursNote: string;
+  /** 予約の有無 */
+  reservation: string;
+  /** 健康保険の取り扱いの説明 */
+  insuranceNote: Text;
+}
+
+export interface DayService extends OfficeBase {
+  type: 'dayservice';
+  /** 事業所の特徴（いくつでも） */
+  features: { title: string; text: Text }[];
+  /** 1日の流れ（時刻と内容。いくつでも） */
+  schedule: { time: string; program: string }[];
+  /** 1日の流れの補足。ない場合は '' */
+  scheduleNote: string;
+  /** 営業日 */
+  openDays: string;
+  /** サービス提供時間 */
+  serviceHours: string;
+  /** 定員 */
+  capacity: string;
+  /** 送迎の範囲 */
+  transportArea: string;
+  /** ご利用いただける方 */
+  eligibility: string;
+  /** 介護保険の事業所番号 */
+  officeNumber: string;
+  /** 料金表 */
+  feeTable: Text;
+  /** 見学・体験についての補足。ない場合は '' */
+  visitNote: string;
+}
+
+export interface Counseling extends OfficeBase {
+  type: 'counseling';
+  /** カウンセリングについての前置き（医療行為ではないことなど） */
+  premise: Text;
+  /** カウンセリングの内容 */
+  content: Text;
+  /** 相談員の資格 */
+  qualifications: Text;
+  /** 料金 */
+  fee: string;
+  /** 相談の時間 */
+  hours: string;
+  /** 休業日 */
+  closedDays: string;
+  /** 予約方法 */
+  reservationMethod: Text;
+  /** 予約用の連絡先（電話以外にある場合）。ない場合は '' */
+  reservationContact: string;
+  /** 緊急時の案内 */
+  emergencyNotice: Text;
+}
+
+export type Office = Seikotsuin | DayService | Counseling;
+
+/** お知らせ */
+export interface NewsItem {
+  /** 日付（'2027-01-05' のように 年-月-日 で。読み取り方は src/lib/dates.ts） */
+  date: string;
+  /** 見出し */
+  title: string;
+  /** 本文（なくてもかまいません） */
+  body?: Text;
+  /** 関連するページ（サイト内なら '/recruit/' のように、外のサイトなら 'https://…'。なくてもかまいません） */
+  link?: string;
+}
+
+/** 採用情報の職種カード */
+export interface Job {
+  /** 職種 */
+  title: string;
+  /** 勤務地 */
+  location: string;
+  /** 雇用形態 */
+  employmentType: string;
+  /** 給与 */
+  salary: string;
+  /** 勤務時間 */
+  hours: string;
+  /** 応募方法 */
+  howToApply: string;
+  /** 仕事の内容・必要な資格など（なくてもかまいません） */
+  details?: Text;
+}
+
+/** 外部の求人票へのリンク */
+export interface ExternalLink {
+  /** リンクの名前（例：ハローワークの求人票） */
+  label: string;
+  /** リンク先のURL */
+  url: string;
+}

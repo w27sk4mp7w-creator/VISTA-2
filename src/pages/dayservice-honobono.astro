@@ -1,0 +1,10 @@
+---
+/**
+ * デイサービスほのぼののページ
+ * 中身は src/components/DayServicePage.astro（共通テンプレート）で作っています。
+ * 事実情報は src/data/site.ts の「■ デイサービスほのぼの」から読み込んでいます。
+ */
+import DayServicePage from '../components/DayServicePage.astro';
+import { honobono } from '../data/site.ts';
+---
+<DayServicePage office={honobono} />

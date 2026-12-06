@@ -1,6 +1,6 @@
 ---
 /**
- * セクションの見出し（見出し・説明文）。
+ * セクションの見出し（見出し・説明文）。左にそろえ、見出しの下に線を引きます（線の飾りは src/styles/global.css の .section-title）。
  * id は、セクションの aria-labelledby と同じものを渡します。
  */
 import type { Text } from '../data/types.ts';
@@ -13,12 +13,10 @@ interface Props {
   title: string;
   /** 見出しの下に出す説明文 */
   lead?: Text;
-  /** 中央にそろえる（トップページなど） */
-  center?: boolean;
 }
-const { id, title, lead, center = false } = Astro.props;
+const { id, title, lead } = Astro.props;
 ---
-<div class:list={['section-head', { 'section-head--center': center }]}>
+<div class="section-head">
   <h2 id={id} class="section-title">{title}</h2>
   {
     lead && (

@@ -3,11 +3,14 @@
  * 事業所名などを、文字の種類が変わる自然な位置で改行させて表示する部品。
  * （例：「そめかわメンタル…」が「そめかわメンタルカウ / ンセリング」のように途中で切れるのを防ぎます）
  */
-import { phraseSegments } from '../lib/wbr.ts';
+import { phraseSegments, sentenceSegments } from '../lib/wbr.ts';
 
 interface Props {
   text: string;
+  /** 名前ではなく文章のとき true（「、」「。」を前の言葉につなげ、「デイサービスです。」のような区切りで改行します） */
+  sentence?: boolean;
 }
-const segments = phraseSegments(Astro.props.text);
+const { text, sentence = false } = Astro.props;
+const segments = sentence ? sentenceSegments(text) : phraseSegments(text);
 ---
 <span class="phrase">{segments.map((s, i) => (i === 0 ? s : <><wbr />{s}</>))}</span>

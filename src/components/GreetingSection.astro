@@ -52,9 +52,6 @@ const representative = isEmpty(company.representativeTitle)
   .greeting {
     display: grid;
     gap: 28px;
-    padding: clamp(24px, 4vw, 48px);
-    border: 1px solid var(--color-line);
-    background: #ffffff;
   }
   .greeting__photo {
     width: min(100%, 280px);
@@ -67,12 +64,12 @@ const representative = isEmpty(company.representativeTitle)
     text-align: right;
     font-weight: 600;
     line-height: 1.9;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.1em;
   }
   @media (min-width: 768px) {
     .greeting {
-      grid-template-columns: 280px minmax(0, 1fr);
-      gap: 48px;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 56px;
       align-items: start;
     }
   }

@@ -116,6 +116,10 @@ const days = WEEK_DAYS.filter((day) => day !== '祝' || parsed.some((row) => row
     letter-spacing: 0;
     white-space: nowrap;
   }
+  /* 時間がまだ「要確認」のときは、目印の文字を折り返して枠からはみ出さないようにする */
+  .hours-table__time :global(.tbd) {
+    white-space: normal;
+  }
   .hours-table__open {
     color: var(--accent-dark);
     font-weight: 600;

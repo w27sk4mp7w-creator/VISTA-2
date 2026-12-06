@@ -2,9 +2,11 @@
 /**
  * 事業所のページの上部（事業所名・ひとことの説明・ボタン・写真・電話／休み／住所のまとめ）。
  * 写真は src/data/site.ts の各事業所の mainPhoto です（まだないときは「写真を準備中です」の枠）。
+ * 住所を出さない訪問の事業所（address が ''）では、住所のかわりに「訪問する地域」を出します。
  */
 import type { Office } from '../data/types.ts';
 import { isEmpty } from '../lib/tbd.ts';
+import Address from './Address.astro';
 import Icon from './Icon.astro';
 import PhoneLink from './PhoneLink.astro';
 import PhotoFrame from './PhotoFrame.astro';
@@ -16,6 +18,13 @@ interface Props {
 }
 const { office } = Astro.props;
 const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
+/** 3つ目に出す項目（住所、または訪問する地域） */
+const place =
+  !isEmpty(office.address)
+    ? { label: '住所', isAddress: true, postalCode: office.postalCode, value: office.address }
+    : office.type === 'houmon'
+      ? { label: '訪問する地域', isAddress: false, postalCode: '', value: office.visitArea }
+      : null;
 ---
 <section class="page-hero">
   <div class="page-hero__top">
@@ -34,7 +43,10 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
     </div>
   </div>
   <div class="container">
-    <ul class="quick-info" aria-label={`${office.name}の電話・${closedLabel}・住所`}>
+    <ul
+      class:list={['quick-info', { 'quick-info--2': !place }]}
+      aria-label={`${office.name}の電話・${closedLabel}${place ? `・${place.label}` : ''}`}
+    >
       <li class="quick-info__item">
         <span class="quick-info__icon"><Icon name="phone" size={22} /></span>
         <span class="quick-info__text">
@@ -51,16 +63,25 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
           <span class="quick-info__value"><Val v={office.closedDays} /></span>
         </span>
       </li>
-      <li class="quick-info__item">
-        <span class="quick-info__icon"><Icon name="map" size={22} /></span>
-        <span class="quick-info__text">
-          <span class="quick-info__label">住所</span>
-          <span class="quick-info__value">
-            {!isEmpty(office.postalCode) && <>〒<Val v={office.postalCode} />　</>}
-            <Val v={office.address} />
-          </span>
-        </span>
-      </li>
+      {
+        place && (
+          <li class="quick-info__item">
+            <span class="quick-info__icon">
+              <Icon name="map" size={22} />
+            </span>
+            <span class="quick-info__text">
+              <span class="quick-info__label">{place.label}</span>
+              <span class="quick-info__value">
+                {place.isAddress ? (
+                  <Address postalCode={place.postalCode} address={place.value} />
+                ) : (
+                  <Val v={place.value} />
+                )}
+              </span>
+            </span>
+          </li>
+        )
+      }
     </ul>
   </div>
 </section>
@@ -162,6 +183,9 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
       grid-template-columns: auto auto minmax(0, 1.6fr);
       gap: 0 28px;
       padding: 10px 32px;
+    }
+    .quick-info--2 {
+      grid-template-columns: auto minmax(0, 1fr);
     }
     .quick-info__item + .quick-info__item {
       border-top: 0;

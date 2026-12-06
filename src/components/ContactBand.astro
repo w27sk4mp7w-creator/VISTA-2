@@ -5,6 +5,7 @@
  */
 import { url } from '../lib/links.ts';
 import Icon from './Icon.astro';
+import Phrase from './Phrase.astro';
 
 interface Props {
   title?: string;
@@ -23,10 +24,20 @@ const {
     <div class="cta-box">
       <h2 id="contact-band-title" class="cta-box__title">{title}</h2>
       <p>{text}</p>
-      <a class="button button--large" href={url('/contact/')}>
-        {label}
+      <a class="button button--large contact-band__button" href={url('/contact/')}>
+        <Phrase text={label} />
         <Icon name="arrow" size={20} />
       </a>
     </div>
   </div>
 </section>
+
+<style>
+  /* 幅のせまいスマホでは、ボタンの文字を少し小さくして1行に収める（入りきらないときは「お問い合わせ先の／一覧へ」で改行） */
+  @media (max-width: 419px) {
+    .contact-band__button {
+      font-size: 1.0625rem;
+      letter-spacing: 0.08em;
+    }
+  }
+</style>

@@ -5,6 +5,7 @@
  * 電話番号・受付時間は src/data/site.ts から読み込んでいます。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Address from '../components/Address.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PhoneButton from '../components/PhoneButton.astro';
 import PhoneLink from '../components/PhoneLink.astro';
@@ -39,18 +40,23 @@ import { isEmpty } from '../lib/tbd.ts';
                     <Val v={office.phoneHours} />
                   </dd>
                 </div>
-                <div>
-                  <dt>住所</dt>
-                  <dd>
-                    {!isEmpty(office.postalCode) && (
-                      <>
-                        〒<Val v={office.postalCode} />
-                        <br />
-                      </>
-                    )}
-                    <Val v={office.address} />
-                  </dd>
-                </div>
+                {!isEmpty(office.address) ? (
+                  <div>
+                    <dt>住所</dt>
+                    <dd>
+                      <Address postalCode={office.postalCode} address={office.address} stacked />
+                    </dd>
+                  </div>
+                ) : (
+                  office.type === 'houmon' && (
+                    <div>
+                      <dt>訪問</dt>
+                      <dd>
+                        <Val v={office.visitArea} />
+                      </dd>
+                    </div>
+                  )
+                )}
               </dl>
               <a class="contact-card__link" href={url(office.path)}>
                 {office.name}のページを見る
@@ -110,6 +116,7 @@ import { isEmpty } from '../lib/tbd.ts';
     gap: 24px;
   }
   .contact-card {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -150,6 +157,14 @@ import { isEmpty } from '../lib/tbd.ts';
   }
   .box-title {
     font-size: 1.3rem;
+  }
+  /* カードの幅がせまいとき（スマホや、2列に並べたタブレット）は、項目名（受付時間・住所など）を上、
+     内容を下に置いて、住所が途中で切れないようにする */
+  @container (max-width: 399px) {
+    .contact-card__info div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
   }
   @media (min-width: 768px) {
     .contact-list {

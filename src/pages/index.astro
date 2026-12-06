@@ -2,19 +2,21 @@
 /**
  * トップページ（会社全体）
  * 文章や事実情報・写真は、すべて src/data/site.ts から読み込んでいます。
- * いちばん上には、経営理念（site.ts の philosophy）を縦書きで出し、
- * その横に、site.ts の topPhotos で選んだ事業所の写真（mainPhoto）を出します。
+ * いちばん上には、社名と、site.ts の topPhotos で選んだ事業所の写真（mainPhoto）を出します。
+ * そのあとに、代表あいさつ → 経営理念（小さめ）→ 事業所のご案内 → お知らせ の順に並べています。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactBand from '../components/ContactBand.astro';
+import GreetingSection from '../components/GreetingSection.astro';
 import Icon from '../components/Icon.astro';
 import OfficeCard from '../components/OfficeCard.astro';
 import Paragraphs from '../components/Paragraphs.astro';
+import PhilosophySection from '../components/PhilosophySection.astro';
 import PhotoFrame from '../components/PhotoFrame.astro';
 import Phrase from '../components/Phrase.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Val from '../components/Val.astro';
-import { company, news, offices, philosophy, site, synergy, topPhotos } from '../data/site.ts';
+import { company, news, offices, site, topPhotos } from '../data/site.ts';
 import type { Office } from '../data/types.ts';
 import { formatJapaneseDate, normalizeDate } from '../lib/dates.ts';
 import { url } from '../lib/links.ts';
@@ -22,16 +24,24 @@ import { companyArea } from '../lib/seo.ts';
 import { isEmpty, isSet } from '../lib/tbd.ts';
 
 const area = companyArea();
-const title = `${company.name}${area ? `（${area}）` : ''}｜整骨院・デイサービス・カウンセリング`;
-
-/** 経営理念の一文を「、」のところで分ける（縦書きの1行ずつになります） */
-const catchChunks = philosophy.catchphrase.split(/(?<=、)/);
+const title = `${company.name}${area ? `（${area}）` : ''}｜整骨院・デイサービス・訪問鍼灸マッサージ・カウンセリング`;
 
 /** いちばん上に出す写真（写真が入っている事業所だけ。2枚まで） */
 const heroOffices = topPhotos
   .map((id) => offices.find((office) => office.id === id))
   .filter((office): office is Office => office !== undefined && isSet(office.mainPhoto.src))
   .slice(0, 2);
+
+/**
+ * 社名の下の説明文。「整骨院、」「デイサービス2か所、」…のように、事業の名前の途中では改行しないよう、
+ * 事業の名前（site.ts の company.business を「、」で区切ったもの）ごとに改行してよい位置を入れます。
+ */
+const businessItems = isSet(company.business)
+  ? company.business
+      .split('、')
+      .map((item) => item.trim())
+      .filter((item) => item !== '')
+  : [];
 
 /** お知らせ：新しい順に5件まで（日付の書き方は src/lib/dates.ts でそろえます） */
 const latestNews = news
@@ -40,24 +50,34 @@ const latestNews = news
   .slice(0, 5);
 ---
 <BaseLayout title={title} fullTitle description={site.description} path="/">
-  {/* 経営理念（ファーストビュー。縦書き）と、事業所の写真 */}
+  {/* 社名と、事業所の写真（ファーストビュー） */}
   <section class:list={['hero', { 'hero--photos': heroOffices.length > 0 }]} aria-labelledby="hero-title">
     <div class="container hero__inner">
-      <div class="hero__philosophy">
-        <div class="hero__vertical">
-          <h1 id="hero-title" class="hero__company">{company.name}</h1>
-          {!isEmpty(philosophy.label) && <p class="hero__label">{philosophy.label}</p>}
-          <p class="hero__catch">
-            {catchChunks.map((chunk) => <span class="hero__line">{chunk}</span>)}
-          </p>
-        </div>
-        {!isEmpty(philosophy.lead) && <p class="hero__lead">{philosophy.lead}</p>}
-        {!isEmpty(philosophy.glossary) && <p class="hero__glossary">※{philosophy.glossary}</p>}
+      <div class="hero__text">
+        {area && <p class="hero__area">{area}</p>}
+        <h1 id="hero-title" class="hero__company"><Phrase text={company.name} /></h1>
         {
-          !isEmpty(philosophy.status) && (
-            <p class="hero__status">
-              <Val v={philosophy.status} />
+          businessItems.length > 0 ? (
+            <p class="hero__lead phrase">
+              {businessItems.map((item, i) => (
+                <>
+                  {i > 0 && <wbr />}
+                  {item}
+                  {i < businessItems.length - 1 ? '、' : 'の'}
+                </>
+              ))}
+              <wbr />
+              {offices.length}つの事業所を
+              <wbr />
+              運営しております。
             </p>
+          ) : (
+            !isEmpty(company.business) && (
+              <p class="hero__lead">
+                <Val v={company.business} />
+                の{offices.length}つの事業所を運営しております。
+              </p>
+            )
           )
         }
       </div>
@@ -88,29 +108,22 @@ const latestNews = news
     </div>
   </section>
 
+  {/* 代表あいさつ・経営理念（小さめ） */}
+  <GreetingSection />
+  <PhilosophySection soft />
+
   {/* 事業所のご案内 */}
   <section id="offices" class="section" aria-labelledby="offices-title">
     <div class="container">
       <SectionHead id="offices-title" title="事業所のご案内" center />
-      <div class="grid grid--2 offices-grid">
+      <div class="offices-grid">
         {offices.map((office) => <OfficeCard office={office} />)}
       </div>
     </div>
   </section>
 
-  {/* 事業所どうしの連携 */}
-  <section id="synergy" class="section section--soft" aria-labelledby="synergy-title">
-    <div class="container">
-      <SectionHead id="synergy-title" title="事業所の連携" lead={synergy.lead} center />
-      <div class="box synergy-details">
-        <h3 class="synergy-details__title">具体的な連携の内容</h3>
-        <Paragraphs text={synergy.details} />
-      </div>
-    </div>
-  </section>
-
   {/* お知らせ */}
-  <section id="news" class="section" aria-labelledby="news-title">
+  <section id="news" class="section section--soft" aria-labelledby="news-title">
     <div class="container news-layout">
       <SectionHead id="news-title" title="お知らせ" />
       <div class="news-body">
@@ -146,7 +159,7 @@ const latestNews = news
   </section>
 
   {/* 採用情報・会社概要への案内 */}
-  <section class="section section--soft" aria-labelledby="more-title">
+  <section class="section" aria-labelledby="more-title">
     <div class="container">
       <h2 id="more-title" class="sr-only">そのほかのご案内</h2>
       <div class="grid grid--2">
@@ -160,7 +173,7 @@ const latestNews = news
         </article>
         <article class="more-card card">
           <h3 class="more-card__title">会社概要</h3>
-          <p>{company.name}の経営理念と代表あいさつ、所在地や事業内容をご案内しています。</p>
+          <p>{company.name}の代表あいさつと経営理念、所在地や事業内容をご案内しています。</p>
           <a class="button button--outline" href={url('/company/')}>
             会社概要を見る
             <Icon name="arrow" size={20} />
@@ -174,83 +187,54 @@ const latestNews = news
 </BaseLayout>
 
 <style>
-  /* 経営理念（ファーストビュー） */
+  /* 社名（ファーストビュー） */
   .hero {
     background: var(--color-bg-soft);
     border-bottom: 1px solid var(--color-line);
   }
   .hero__inner {
     display: grid;
-    gap: clamp(48px, 7vw, 72px);
-    padding-block: clamp(48px, 8vw, 88px);
+    gap: clamp(36px, 6vw, 64px);
+    padding-block: clamp(44px, 7vw, 88px);
   }
-  .hero__philosophy {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  .hero__text {
+    text-align: center;
   }
-  /* 縦書きの部分（右から、見出し「経営理念」→ 理念 → 社名の順に並びます） */
-  .hero__vertical {
-    display: flex;
-    flex-direction: column; /* 縦書きのときは、右から左へ並びます */
-    gap: clamp(20px, 3vw, 36px);
-    writing-mode: vertical-rl;
-  }
-  .hero__label {
-    order: 1;
-    margin: 0;
-    padding-top: 0.2em;
+  .hero__area {
+    margin: 0 0 0.6em;
     color: var(--color-gold-text);
     font-size: 1rem;
     font-weight: 600;
-    line-height: 1.8;
-    letter-spacing: 0.5em;
+    line-height: 1.6;
+    letter-spacing: 0.4em;
   }
-  /* 「経営理念」の上の細い線 */
-  .hero__label::before {
-    content: "";
-    display: inline-block;
-    inline-size: 32px;
-    block-size: 1px;
-    margin-block-end: 0;
-    margin-inline-end: 0.9em;
-    vertical-align: middle;
-    background: var(--color-gold);
-  }
-  .hero__catch {
-    order: 2;
+  .hero__company {
     margin: 0;
     color: var(--color-text);
-    font-size: clamp(1.625rem, 1.2rem + 1.15vw, 2.125rem);
-    font-weight: 600;
-    line-height: 1.9;
-    letter-spacing: 0.16em;
+    font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+    line-height: 1.5;
+    letter-spacing: 0.2em;
   }
-  .hero__line {
+  /* 幅のせまいスマホでは、社名が1行に収まるよう字間をつめる */
+  @media (max-width: 359px) {
+    .hero__company {
+      letter-spacing: 0.1em;
+    }
+  }
+  /* 社名の下の細い線 */
+  .hero__company::after {
+    content: "";
     display: block;
+    width: 40px;
+    height: 1px;
+    margin: 0.6em auto 0;
+    background: var(--color-gold);
   }
-  /* 社名（理念の左に、下にそろえて置きます） */
-  .hero__company {
-    order: 3;
-    align-self: flex-end;
-    margin: 0;
-    padding-bottom: 0.2em;
-    color: var(--color-brand-dark);
-    font-size: 1.125rem;
-    line-height: 1.8;
-    letter-spacing: 0.3em;
-  }
-  .hero__lead,
-  .hero__glossary,
-  .hero__status {
-    max-width: 32em;
-    margin: 32px 0 0;
-    text-align: center;
-  }
-  .hero__glossary,
-  .hero__status {
-    font-size: 1rem;
-    color: var(--color-muted);
+  .hero__lead {
+    max-width: 26em;
+    margin: 1.4em auto 0;
+    line-height: 2;
+    text-wrap: balance;
   }
 
   /* 事業所の写真（2枚のときは、2枚目を右にずらして置き、白い台紙をつける） */
@@ -318,30 +302,40 @@ const latestNews = news
       gap: 56px;
       align-items: center;
     }
-    /* パソコン表示では、写真を左、縦書きの理念を右に置きます */
+    /* パソコン表示では、写真を左、社名を右に置きます */
     .hero--photos .hero__photos {
       grid-column: 1;
       grid-row: 1;
       margin-inline: 0;
     }
-    .hero--photos .hero__philosophy {
+    .hero--photos .hero__text {
       grid-column: 2;
       grid-row: 1;
     }
   }
 
-  /* 事業所 */
+  /* 事業所（2列・3列に並べ、最後の段が少ないときは真ん中にそろえます。
+     3列にするのは、カードの中の説明文が文の途中で切れない広さ（1200px 以上）のときです） */
   .offices-grid {
-    gap: clamp(24px, 3vw, 36px);
+    --gap: clamp(24px, 3vw, 36px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
   }
-
-  /* 事業所どうしの連携 */
-  .synergy-details {
-    max-width: 52em;
-    margin-inline: auto;
+  .offices-grid > :global(*) {
+    flex: 0 1 100%;
+    min-width: 0;
   }
-  .synergy-details__title {
-    font-size: 1.15rem;
+  @media (min-width: 640px) {
+    .offices-grid > :global(*) {
+      flex-basis: calc((100% - var(--gap)) / 2);
+    }
+  }
+  @media (min-width: 1200px) {
+    .offices-grid > :global(*) {
+      flex-basis: calc((100% - var(--gap) * 2) / 3);
+    }
   }
 
   /* お知らせ */
@@ -374,7 +368,7 @@ const latestNews = news
     margin: 0;
     padding: 24px;
     border-radius: var(--radius);
-    background: var(--color-bg-soft);
+    background: #ffffff;
     color: var(--color-muted);
   }
   @media (min-width: 768px) {

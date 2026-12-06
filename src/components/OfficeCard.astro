@@ -43,6 +43,14 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
         )
       }
       {
+        office.type === 'houmon' && (
+          <div>
+            <dt><Icon name="map" size={18} /><span>訪問</span></dt>
+            <dd><Val v={office.visitArea} /></dd>
+          </div>
+        )
+      }
+      {
         !isEmpty(office.closedDays) && (
           <div>
             <dt><Icon name="clock" size={18} /><span>{closedLabel}</span></dt>
@@ -74,7 +82,7 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
     display: flex;
     flex-direction: column;
     flex: 1;
-    padding: clamp(24px, 3.4vw, 36px);
+    padding: clamp(24px, 2.6vw, 36px);
   }
   .office-card__name {
     margin: 0 0 0.6em;
@@ -92,8 +100,9 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
     background: var(--accent);
   }
   .office-card__tagline {
-    /* 文節の切れ目で改行する（対応していないブラウザでは、ふつうの改行のままです） */
+    /* 文節の切れ目で改行し、行の長さをそろえる（対応していないブラウザでは、ふつうの改行のままです） */
     word-break: auto-phrase;
+    text-wrap: balance;
   }
   .office-card__info {
     margin: 0 0 28px;

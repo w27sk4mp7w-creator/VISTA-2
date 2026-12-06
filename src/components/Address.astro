@@ -1,0 +1,31 @@
+---
+/**
+ * 郵便番号と住所を表示する部品。
+ * 「〒662-0868」「兵庫県西宮市中屋町6番18号」「建物名」のようなまとまりの途中では、なるべく改行しません
+ * （1行に入りきらないほど画面がせまいときだけ、まとまりの中でも改行します）。
+ * まとまりは、住所の中の空白（半角・全角）で区切ります。例：'兵庫県西宮市柏堂町1-8 夙川台サンハイツD-1F'
+ */
+import { hasTbd, isEmpty } from '../lib/tbd.ts';
+import Val from './Val.astro';
+
+interface Props {
+  address: string;
+  /** 郵便番号（数字とハイフンだけ。「〒」はこの部品がつけます） */
+  postalCode?: string;
+  /** 郵便番号のあとで改行する（ふつうは、空白をはさんで同じ行に続けます） */
+  stacked?: boolean;
+}
+const { address, postalCode = '', stacked = false } = Astro.props;
+const text = address.trim();
+/** まとまりと、そのあいだの空白（空白はそのまま残します） */
+const parts = hasTbd(text) ? [text] : text.split(/([ 　]+)/).filter((p) => p !== '');
+---
+{
+  !isEmpty(postalCode) && (
+    <>
+      <span class="chunk">〒<Val v={postalCode} /></span>
+      {stacked ? <br /> : ' '}
+    </>
+  )
+}
+{parts.map((p) => (/^[ 　]+$/.test(p) ? p : <span class="chunk"><Val v={p} /></span>))}

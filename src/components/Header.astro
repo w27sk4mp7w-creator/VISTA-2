@@ -1,6 +1,6 @@
 ---
 /**
- * 全ページ共通のヘッダー（社名ロゴ・電話番号・4事業所への案内・会社概要・採用・お問い合わせ）。
+ * 全ページ共通のヘッダー（ロゴと社名・電話番号・各事業所への案内・会社概要・採用・お問い合わせ）。
  * 事業所の並びは src/data/site.ts の offices の順番です。
  * パソコン表示の右上の電話番号は、事業所のページではその事業所の番号、ほかのページでは会社の代表番号です。
  */
@@ -26,7 +26,7 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
 <header class="site-header">
   <div class="container header-top">
     <a class="logo" href={url('/')} aria-current={current('/')}>
-      <LogoMark size={44} />
+      <LogoMark height={54} />
       <span class="logo__text">
         {prefix && <span class="logo__prefix">{prefix}</span>}
         <span class="logo__name">{shortName}</span>
@@ -133,14 +133,17 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     min-height: 76px;
   }
 
-  /* 社名ロゴ（カエルのマークと社名） */
+  /* ロゴ（カエルのマークと TANIGUKU）と社名 */
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     min-height: var(--tap);
     color: var(--color-text);
     text-decoration: none;
+  }
+  .logo :global(.logo-mark) {
+    width: 66px;
   }
   .logo__text {
     display: flex;
@@ -152,6 +155,7 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     line-height: 1.3;
     letter-spacing: 0.3em;
     color: var(--color-muted);
+    white-space: nowrap;
   }
   .logo__name {
     font-size: 1.625rem;
@@ -159,6 +163,7 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     line-height: 1.25;
     letter-spacing: 0.24em;
     color: var(--color-text);
+    white-space: nowrap;
   }
 
   /* 電話番号・会社概要・採用情報・お問い合わせ（パソコン表示） */
@@ -252,6 +257,9 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     letter-spacing: 0.1em;
     cursor: pointer;
   }
+  .menu-button__label {
+    white-space: nowrap;
+  }
   .menu-button__icon {
     position: relative;
     display: block;
@@ -338,10 +346,42 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     border-left-color: var(--color-gold);
   }
 
+  /* 幅のせまいスマホでは、ロゴ・社名・メニューボタンを少し小さくして1行に収める */
+  @media (max-width: 419px) {
+    .header-top,
+    .logo {
+      gap: 8px;
+    }
+    .logo :global(.logo-mark) {
+      width: 54px;
+    }
+    .logo__name {
+      font-size: 1.4375rem;
+      letter-spacing: 0.16em;
+    }
+    :global(.js) .menu-button {
+      gap: 8px;
+      padding-inline: 12px;
+      letter-spacing: 0.04em;
+    }
+  }
+  @media (max-width: 359px) {
+    .logo :global(.logo-mark) {
+      width: 46px;
+    }
+    .logo__name {
+      font-size: 1.3125rem;
+      letter-spacing: 0.12em;
+    }
+  }
+
   /* パソコン表示 */
   @media (min-width: 1024px) {
     .header-top {
-      min-height: 92px;
+      min-height: 96px;
+    }
+    .logo :global(.logo-mark) {
+      width: 80px;
     }
     .header-actions {
       display: flex;

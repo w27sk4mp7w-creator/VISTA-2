@@ -1,19 +1,22 @@
 ---
 /**
- * 会社概要のページ（経営理念・代表あいさつ・会社の基本情報）
+ * 会社概要のページ（代表あいさつ・経営理念・会社の基本情報）
  * 事実情報は src/data/site.ts の「■ 会社の基本情報」「■ 代表あいさつ」「■ 経営理念」から読み込んでいます。
+ * 代表あいさつと経営理念の欄は、トップページと同じ部品（GreetingSection・PhilosophySection）です。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Address from '../components/Address.astro';
+import GreetingSection from '../components/GreetingSection.astro';
 import InfoRow from '../components/InfoRow.astro';
 import InfoTable from '../components/InfoTable.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Paragraphs from '../components/Paragraphs.astro';
+import PhilosophySection from '../components/PhilosophySection.astro';
 import PhoneLink from '../components/PhoneLink.astro';
 import ContactBand from '../components/ContactBand.astro';
-import PhotoFrame from '../components/PhotoFrame.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Val from '../components/Val.astro';
-import { company, greeting, offices, philosophy } from '../data/site.ts';
+import { company, offices } from '../data/site.ts';
 import { url } from '../lib/links.ts';
 import { isEmpty } from '../lib/tbd.ts';
 
@@ -21,61 +24,16 @@ import { isEmpty } from '../lib/tbd.ts';
 const representative = isEmpty(company.representativeTitle)
   ? company.representative
   : `${company.representativeTitle.trim()}　${company.representative}`;
-
-/** 経営理念の一文を「、」のところで改行しやすくする */
-const philosophyChunks = philosophy.catchphrase.split(/(?<=、)/);
 ---
 <BaseLayout
   title="会社概要"
-  description={`${company.name}の経営理念、代表あいさつ、会社概要（代表者、所在地、事業内容、連絡先）です。`}
+  description={`${company.name}の代表あいさつ、経営理念、会社概要（代表者、所在地、事業内容、連絡先）です。`}
   path="/company/"
 >
   <PageHeader title="会社概要" />
 
-  <section id="philosophy" class="section" aria-labelledby="philosophy-title">
-    <div class="container">
-      <SectionHead id="philosophy-title" title={isEmpty(philosophy.label) ? '経営理念' : philosophy.label} center />
-      <div class="philosophy">
-        <p class="philosophy__text">
-          {philosophyChunks.map((chunk) => <span class="philosophy__line">{chunk}</span>)}
-        </p>
-        {!isEmpty(philosophy.lead) && <p class="philosophy__lead">{philosophy.lead}</p>}
-        {
-          !isEmpty(philosophy.status) && (
-            <p class="philosophy__lead">
-              <Val v={philosophy.status} />
-            </p>
-          )
-        }
-      </div>
-    </div>
-  </section>
-
-  <section id="greeting" class="section section--soft" aria-labelledby="greeting-title">
-    <div class="container">
-      <SectionHead id="greeting-title" title="代表あいさつ" />
-      <div class="greeting">
-        <div class="greeting__photo">
-          <PhotoFrame photo={greeting.photo} ratio="3 / 4" sizes="(min-width: 768px) 260px, 70vw" />
-        </div>
-        <div class="greeting__body text-block">
-          {
-            !isEmpty(greeting.status) && (
-              <p class="greeting__status">
-                <Val v={greeting.status} />
-              </p>
-            )
-          }
-          <Paragraphs text={greeting.body} />
-          <p class="greeting__sign">
-            {company.name}
-            <br />
-            {representative}
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <GreetingSection />
+  <PhilosophySection soft />
 
   <section class="section" aria-labelledby="company-table-title">
     <div class="container">
@@ -84,15 +42,7 @@ const philosophyChunks = philosophy.catchphrase.split(/(?<=、)/);
         <InfoRow label="会社名" value={company.name} />
         <InfoRow label="代表者" value={representative} />
         <InfoRow label="所在地">
-          {
-            !isEmpty(company.postalCode) && (
-              <>
-                〒<Val v={company.postalCode} />
-                <br />
-              </>
-            )
-          }
-          <Val v={company.address} />
+          <Address postalCode={company.postalCode} address={company.address} stacked />
         </InfoRow>
         <InfoRow label="法人番号" value={company.corporateNumber} />
         <InfoRow label="創業" value={company.businessStarted} />
@@ -151,61 +101,5 @@ const philosophyChunks = philosophy.catchphrase.split(/(?<=、)/);
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-  }
-  /* 経営理念（額縁のような細い二重線の中に置きます） */
-  .philosophy {
-    max-width: 46em;
-    margin-inline: auto;
-    padding: clamp(40px, 7vw, 72px) clamp(20px, 5vw, 56px);
-    border: 1px solid var(--color-border);
-    background: #ffffff;
-    box-shadow:
-      inset 0 0 0 6px #ffffff,
-      inset 0 0 0 7px var(--color-line);
-    text-align: center;
-  }
-  .philosophy__text {
-    margin: 0;
-    color: var(--color-text);
-    font-size: clamp(1.375rem, 1.1rem + 1.1vw, 2rem);
-    font-weight: 600;
-    line-height: 1.9;
-    letter-spacing: 0.14em;
-  }
-  .philosophy__line {
-    display: inline-block;
-  }
-  .philosophy__lead {
-    margin: 1.6em auto 0;
-    max-width: 34em;
-    color: var(--color-muted);
-  }
-
-  .greeting {
-    display: grid;
-    gap: 28px;
-    padding: clamp(24px, 4vw, 48px);
-    border: 1px solid var(--color-line);
-    background: #ffffff;
-  }
-  .greeting__photo {
-    width: min(100%, 260px);
-  }
-  .greeting__status {
-    margin-bottom: 1em;
-  }
-  .greeting__sign {
-    margin: 2em 0 0;
-    text-align: right;
-    font-weight: 600;
-    line-height: 1.9;
-    letter-spacing: 0.16em;
-  }
-  @media (min-width: 768px) {
-    .greeting {
-      grid-template-columns: 260px minmax(0, 1fr);
-      gap: 48px;
-      align-items: start;
-    }
   }
 </style>

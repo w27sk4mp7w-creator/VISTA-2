@@ -93,26 +93,31 @@ const place =
   .page-hero__top {
     position: relative;
     padding-block: clamp(40px, 6vw, 80px) clamp(76px, 8vw, 104px);
-    background: var(--accent-tint);
+    background: var(--color-bg-soft);
+    border-bottom: 1px solid var(--color-line);
   }
   .page-hero__inner {
     display: grid;
     gap: 36px;
     align-items: center;
   }
+  /* 事業所名（下に細い線を引き、その左端だけを紺色の太い線にします） */
   .page-hero__title {
-    margin: 0 0 0.6em;
+    position: relative;
+    margin: 0 0 0.8em;
+    padding-bottom: 0.5em;
+    border-bottom: 1px solid var(--color-border);
     color: var(--accent-dark);
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
   }
-  /* 事業所名の下の細い線 */
   .page-hero__title::after {
     content: "";
-    display: block;
-    width: 40px;
-    height: 1px;
-    margin-top: 0.6em;
-    background: var(--color-gold);
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 64px;
+    height: 2px;
+    background: var(--accent);
   }
   .page-hero__tagline {
     font-size: 1.1875rem;
@@ -152,7 +157,7 @@ const place =
     flex: none;
     width: 44px;
     height: 44px;
-    border: 1px solid var(--color-line);
+    background: var(--accent-tint);
     color: var(--accent);
   }
   .quick-info__text {
@@ -164,7 +169,7 @@ const place =
   .quick-info__label {
     font-size: 0.9375rem;
     color: var(--color-muted);
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em;
   }
   .quick-info__value {
     font-weight: 600;
@@ -178,6 +183,19 @@ const place =
     font-variant-numeric: tabular-nums;
   }
 
+  /* スマホでは、アイコンを少し小さくして、住所などを書く幅を広くとる */
+  @media (max-width: 599px) {
+    .quick-info {
+      padding-inline: 16px;
+    }
+    .quick-info__item {
+      gap: 12px;
+    }
+    .quick-info__icon {
+      width: 36px;
+      height: 36px;
+    }
+  }
   @media (min-width: 900px) {
     .quick-info {
       grid-template-columns: auto auto minmax(0, 1.6fr);

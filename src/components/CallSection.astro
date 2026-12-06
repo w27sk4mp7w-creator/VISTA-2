@@ -16,7 +16,7 @@ interface Props {
 }
 const { office, heading, label = '電話する', text, id = 'call' } = Astro.props;
 ---
-<section id={id} class="section section--tint call" aria-labelledby={`${id}-title`}>
+<section id={id} class="section cta-band call" aria-labelledby={`${id}-title`}>
   <div class="container">
     <div class="cta-box">
       <h2 id={`${id}-title`} class="cta-box__title">{heading}</h2>

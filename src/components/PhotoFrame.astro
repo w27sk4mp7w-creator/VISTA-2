@@ -16,9 +16,21 @@ interface Props {
   sizes?: string;
   /** ページの上部など、すぐに表示したい写真なら true */
   eager?: boolean;
+  /** eager のとき、ほかの画像より先に読み込む（いちばん大きく見える写真だけ true。初期値は true） */
+  priority?: boolean;
+  /** 縦横の比率を決めず、外側の枠いっぱいに広げる（トップページのスライドショーで使います） */
+  fill?: boolean;
   class?: string;
 }
-const { photo, ratio = '4 / 3', sizes = '(min-width: 768px) 50vw, 100vw', eager = false, class: className } = Astro.props;
+const {
+  photo,
+  ratio = '4 / 3',
+  sizes = '(min-width: 768px) 50vw, 100vw',
+  eager = false,
+  priority = true,
+  fill = false,
+  class: className,
+} = Astro.props;
 
 const files = import.meta.glob<{ default: ImageMetadata }>(
   '../assets/photos/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
@@ -38,6 +50,7 @@ if (fileName !== '') {
 // 元の写真より大きいサイズは作らない
 const widths = image ? [...new Set([480, 800, 1200].filter((w) => w < image.width).concat(image.width))] : [];
 const position = photo.position?.trim() || '50% 50%';
+const style = fill ? `object-position: ${position};` : `aspect-ratio: ${ratio}; object-position: ${position};`;
 ---
 {
   image ? (
@@ -47,9 +60,9 @@ const position = photo.position?.trim() || '50% 50%';
       widths={widths}
       sizes={sizes}
       loading={eager ? 'eager' : 'lazy'}
-      fetchpriority={eager ? 'high' : undefined}
-      class:list={['photo', className]}
-      style={`aspect-ratio: ${ratio}; object-position: ${position};`}
+      fetchpriority={eager && priority ? 'high' : undefined}
+      class:list={['photo', { 'photo--fill': fill }, className]}
+      style={style}
     />
   ) : (
     <div
@@ -58,6 +71,16 @@ const position = photo.position?.trim() || '50% 50%';
       role="img"
       aria-label={`写真の準備中：${photo.label}`}
     >
+      <svg class="photo-placeholder__icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linejoin="round"
+          d="M3.5 7.5h4l1.6-2.5h5.8l1.6 2.5h4v11h-17z"
+        />
+        <circle cx="12" cy="12.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.4" />
+      </svg>
       <span class="photo-placeholder__label">{photo.label}</span>
       <span class="photo-placeholder__note">写真を準備中です</span>
     </div>
@@ -70,6 +93,11 @@ const position = photo.position?.trim() || '50% 50%';
     width: 100%;
     object-fit: cover;
     background: var(--color-bg-soft);
+  }
+  :global(.photo--fill) {
+    position: absolute;
+    inset: 0;
+    height: 100%;
   }
   /* 写真がまだないときの枠（実際の写真を撮るまでの目印です） */
   .photo-placeholder {
@@ -86,24 +114,19 @@ const position = photo.position?.trim() || '50% 50%';
     color: var(--color-muted);
     text-align: center;
   }
+  .photo-placeholder__icon {
+    flex: none;
+    color: var(--color-border-strong);
+  }
   .photo-placeholder__label {
     font-weight: 600;
     font-size: 1.05rem;
     line-height: 1.6;
-    letter-spacing: 0.1em;
-    color: var(--color-text);
-  }
-  /* 名前の下の細い線 */
-  .photo-placeholder__label::after {
-    content: "";
-    display: block;
-    width: 28px;
-    height: 1px;
-    margin: 0.5em auto 0.3em;
-    background: var(--color-gold);
+    letter-spacing: 0.06em;
+    color: var(--color-brand-dark);
   }
   .photo-placeholder__note {
     font-size: 1rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
   }
 </style>

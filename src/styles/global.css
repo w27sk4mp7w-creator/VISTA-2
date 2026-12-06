@@ -1,9 +1,10 @@
 /* ==========================================================================
    株式会社たにぐく 公式サイト ─ 共通のスタイル
    --------------------------------------------------------------------------
-   ・落ち着いた、格調のある見た目にしています。
-     生成りに近い白の背景に、墨色の文字、会社の基調色の深い緑、細い線の飾り（金茶色）を使います。
-     角は丸めず、影やグラデーションは使いません。
+   ・白と紺を基調にした、落ち着いた見た目にしています。
+     白い背景に、紺色（会社の基調色）の見出し・ボタン・帯を合わせます。
+     金色は、ロゴの「TANIGUKU」の文字だけに使っています（public/logo.svg）。
+     角は丸めず、影は使いません。見出しは左にそろえます。
    ・文字は「游明朝体」です。パソコン（Windows・Mac）に最初から入っている文字を使います。
      游明朝体が入っていない機器では、次の明朝体で表示します。
        iPhone・iPad … ヒラギノ明朝
@@ -12,31 +13,32 @@
      Noto Serif JP の読み込みの設定は src/layouts/BaseLayout.astro にあります。
      游明朝体が入っている機器では、Noto Serif JP は読み込まれません。
    ・文字の色は、背景に対して WCAG AA（コントラスト比 4.5 以上）を満たす濃さにしています。
-   ・事業所ごとの色は、下の [data-theme="…"] で決めています。
-     整骨院は看板の赤、ハピネス夙川は入口の文字のオレンジ、訪問鍼灸マッサージは名刺の青緑を、落ち着いた濃さにした色です。
-     新しい事業所を足すときは、ブロックを1つコピーして名前と色を変えてください。
+   ・事業所のページやカードも、会社と同じ紺色です。
+     事業所ごとに色を変えたいときは、下の「事業所ごとの色」の例のように、
+     [data-theme="…"]（例：seikotsuin）のブロックを足して --accent などを書きます。
    ========================================================================== */
 
 :root {
   /* 文字と背景 */
-  --color-text: #2b2722;
-  --color-muted: #5b544a;
-  --color-bg: #fcfbf8;
-  --color-bg-soft: #f4f1ea;
-  --color-border: #cbc2b2;
-  --color-line: #e2dccf;
-  --color-border-strong: #9a9080;
+  --color-text: #1c2430;
+  --color-muted: #4e5a6b;
+  --color-bg: #ffffff;
+  --color-bg-soft: #f4f7fb;
+  --color-border: #c6d0dd;
+  --color-line: #dfe5ee;
+  --color-border-strong: #8995a8;
 
-  /* 会社の基調色（深い緑） */
-  --color-brand: #24513c;
-  --color-brand-dark: #183a2a;
-  --color-brand-tint: #eef2ed;
+  /* 会社の基調色（紺） */
+  --color-brand: #1b3a6b;
+  --color-brand-dark: #142c54;
+  --color-brand-deep: #0f2140;
+  --color-brand-tint: #edf2f9;
 
-  /* 金茶色（飾りの線と、小さな見出しの文字） */
-  --color-gold: #a88a5a;
-  --color-gold-text: #77592f;
+  /* 紺の帯の上の文字 */
+  --color-on-dark: #ffffff;
+  --color-on-dark-muted: #d3dceb;
 
-  /* 事業所ごとの差し色（初期値は会社の色。ページやカードごとに data-theme で切り替え） */
+  /* 事業所ごとの差し色（いまは、すべての事業所で会社の紺色です） */
   --accent: var(--color-brand);
   --accent-dark: var(--color-brand-dark);
   --accent-tint: var(--color-brand-tint);
@@ -45,11 +47,6 @@
   --color-tbd-bg: #fff1b8;
   --color-tbd-text: #5b4300;
   --color-tbd-border: #c99a00;
-
-  /* フッター */
-  --color-footer-bg: #f4f1ea;
-  --color-footer-text: #2b2722;
-  --color-footer-muted: #57504a;
 
   /* 文字（游明朝体 → ヒラギノ明朝 → Noto Serif JP の順に、入っているものを使います） */
   --font-serif: "Yu Mincho", "YuMincho", "游明朝", "游明朝体", "Hiragino Mincho ProN", "ヒラギノ明朝 ProN",
@@ -64,37 +61,14 @@
   --call-bar-height: 72px;
 }
 
-/* 事業所ごとの差し色 ---------------------------------------------------- */
-[data-theme="seikotsuin"] {
-  /* そめかわ整骨院：看板の赤を落ち着かせた臙脂色 */
-  --accent: #8e2a20;
-  --accent-dark: #6c1f17;
-  --accent-tint: #f8efec;
-}
-[data-theme="shukugawa"] {
-  /* デイサービス ハピネス夙川：入口の文字のオレンジを落ち着かせた柿色 */
-  --accent: #8a4613;
-  --accent-dark: #69350d;
-  --accent-tint: #f8f0e6;
-}
-[data-theme="honobono"] {
-  /* デイサービスほのぼの：苔色 */
-  --accent: #4b5d24;
-  --accent-dark: #39481a;
-  --accent-tint: #f1f3e9;
-}
-[data-theme="houmon"] {
-  /* そめかわ訪問鍼灸マッサージ：名刺の青緑を落ち着かせた納戸色 */
-  --accent: #22596b;
-  --accent-dark: #183f4c;
-  --accent-tint: #edf3f5;
-}
-[data-theme="counseling"] {
-  /* そめかわメンタルカウンセリング：江戸紫 */
-  --accent: #574276;
-  --accent-dark: #42315a;
-  --accent-tint: #f3f0f6;
-}
+/* 事業所ごとの色（例）-----------------------------------------------------
+   事業所ごとに色を変えるときは、このコメントの外に、次のようなブロックを書きます。
+   [data-theme="seikotsuin"] {
+     --accent: #1b3a6b;       ボタン・線の色
+     --accent-dark: #142c54;  見出し・リンクの色（白い背景との差がコントラスト比 4.5 以上の色）
+     --accent-tint: #edf2f9;  うすい背景の色
+   }
+   ------------------------------------------------------------------------- */
 
 /* 基本 ------------------------------------------------------------------ */
 *,
@@ -115,7 +89,7 @@ body {
   font-size: 1.125rem; /* 18px */
   font-weight: 500;
   line-height: 2;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--color-text);
   background: var(--color-bg);
   line-break: strict;
@@ -135,7 +109,7 @@ h4 {
   line-height: 1.6;
   margin: 0 0 0.7em;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   /* かなの幅をつめて、見出しを引きしめる */
   font-feature-settings: "palt";
   word-break: auto-phrase;
@@ -211,49 +185,39 @@ th {
 .section--soft {
   background: var(--color-bg-soft);
 }
-.section--tint {
-  background: var(--accent-tint);
-}
 
-/* セクションの見出し（SectionHead 部品で使います） */
+/* セクションの見出し（SectionHead 部品で使います）
+   見出しの下に細い線を引き、その左端だけを紺色の太い線にしています。 */
 .section-head {
-  margin-bottom: clamp(32px, 5vw, 56px);
+  margin-bottom: clamp(32px, 5vw, 52px);
 }
 .section-head > :last-child {
   margin-bottom: 0;
 }
 .section-title {
-  margin-bottom: 0.4em;
-  color: var(--color-text);
-  letter-spacing: 0.14em;
+  position: relative;
+  margin-bottom: 0;
+  padding-bottom: 0.55em;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-brand-dark);
+  letter-spacing: 0.08em;
 }
-/* 見出しの下の細い線 */
 .section-title::after {
   content: "";
-  display: block;
-  width: 40px;
-  height: 1px;
-  margin-top: 0.75em;
-  background: var(--color-gold);
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 64px;
+  height: 2px;
+  background: var(--color-brand);
 }
 .section-lead {
   max-width: 42em;
-  margin-top: 1.2em;
+  margin-top: 1.4em;
   color: var(--color-muted);
 }
 .section-lead > p:last-child {
   margin-bottom: 0;
-}
-.section-head--center {
-  text-align: center;
-}
-.section-head--center .section-title::after {
-  margin-inline: auto;
-}
-.section-head--center .section-lead,
-.section-head--center .section-lead p {
-  margin-inline: auto;
-  text-wrap: balance;
 }
 
 .lead {
@@ -316,7 +280,7 @@ th {
   font-weight: 600;
   font-size: 1.0625rem;
   line-height: 1.4;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   font-feature-settings: "palt";
   text-align: center;
   text-decoration: none;
@@ -393,34 +357,41 @@ th {
   background: #ffffff;
 }
 
-/* ページの最後の「お問い合わせ」「お電話でのお問い合わせ」の箱（ContactBand・CallSection 部品で使います）
-   外枠の内側に、もう1本細い線を引いています（額縁のような飾り）。 */
+/* ページの最後の「お問い合わせ」「お電話でのお問い合わせ」の紺色の帯（ContactBand・CallSection 部品で使います）
+   帯の中のボタンは、白地に紺色の文字にします。 */
+.cta-band {
+  background: var(--color-brand);
+  color: var(--color-on-dark);
+}
+.cta-band a:not(.button) {
+  color: var(--color-on-dark);
+}
 .cta-box {
   max-width: 46em;
   margin-inline: auto;
-  padding: clamp(36px, 6vw, 64px) clamp(20px, 5vw, 56px);
-  border: 1px solid var(--color-border);
-  background: #ffffff;
-  box-shadow:
-    inset 0 0 0 6px #ffffff,
-    inset 0 0 0 7px var(--color-line);
   text-align: center;
 }
-.cta-box__title {
-  color: var(--accent-dark);
-  letter-spacing: 0.14em;
+.cta-box > :last-child {
+  margin-bottom: 0;
 }
-.cta-box__title::after {
-  content: "";
-  display: block;
-  width: 40px;
-  height: 1px;
-  margin: 0.75em auto 0;
-  background: var(--color-gold);
+.cta-box__title {
+  margin-bottom: 0.9em;
+  color: var(--color-on-dark);
+  letter-spacing: 0.08em;
 }
 .cta-box__note {
   margin: 1.2em 0 0;
-  color: var(--color-muted);
+  color: var(--color-on-dark-muted);
+}
+.cta-band .button {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--color-brand-dark);
+}
+.cta-band .button:hover {
+  border-color: var(--color-brand-tint);
+  background: var(--color-brand-tint);
+  color: var(--color-brand-dark);
 }
 
 /* カードを並べる */
@@ -469,7 +440,7 @@ th {
   background: var(--accent-dark);
   color: #ffffff;
   border-bottom: 0;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
 }
 
 /* 項目名と内容の表（会社概要・営業日など） */
@@ -539,7 +510,7 @@ th {
   color: var(--accent-dark);
   font-size: 1rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-decoration: none;
   transition:
     background-color 0.2s,

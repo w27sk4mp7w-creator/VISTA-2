@@ -5,7 +5,7 @@
  */
 import type { Office } from '../data/types.ts';
 import { url } from '../lib/links.ts';
-import { isEmpty } from '../lib/tbd.ts';
+import { hasTbd, isEmpty } from '../lib/tbd.ts';
 import Icon from './Icon.astro';
 import PhoneLink from './PhoneLink.astro';
 import PhotoFrame from './PhotoFrame.astro';
@@ -28,7 +28,9 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
   </div>
   <div class="office-card__body">
     <h3 class="office-card__name"><Phrase text={office.name} /></h3>
-    <p class="office-card__tagline"><Val v={office.tagline} /></p>
+    <p class="office-card__tagline">
+      {hasTbd(office.tagline) ? <Val v={office.tagline} /> : <Phrase text={office.tagline} sentence />}
+    </p>
     <dl class="office-card__info">
       <div>
         <dt><Icon name="phone" size={18} /><span>電話</span></dt>
@@ -85,23 +87,13 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
     padding: clamp(24px, 2.6vw, 36px);
   }
   .office-card__name {
-    margin: 0 0 0.6em;
+    margin: 0 0 0.5em;
     color: var(--accent-dark);
     font-size: 1.4rem;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
   }
-  /* 事業所名の下の細い線（事業所の色） */
-  .office-card__name::after {
-    content: "";
-    display: block;
-    width: 32px;
-    height: 1px;
-    margin-top: 0.6em;
-    background: var(--accent);
-  }
+  /* 説明文は、文字の種類が変わる位置（例：地域密着型 / デイサービスです。）で改行し、行の長さをそろえます */
   .office-card__tagline {
-    /* 文節の切れ目で改行し、行の長さをそろえる（対応していないブラウザでは、ふつうの改行のままです） */
-    word-break: auto-phrase;
     text-wrap: balance;
   }
   .office-card__info {
@@ -122,7 +114,7 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
     gap: 0.5em;
     font-size: 1rem;
     color: var(--color-muted);
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
   }
   .office-card__info dt :global(svg) {
     flex: none;

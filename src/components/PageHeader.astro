@@ -1,6 +1,6 @@
 ---
 /**
- * 会社概要・採用情報など、事業所以外のページの上部（見出しと説明）。
+ * 会社概要・採用情報など、事業所以外のページの上部（紺色の帯に、見出しと説明）。
  */
 interface Props {
   title: string;
@@ -17,31 +17,25 @@ const { title, lead } = Astro.props;
 </section>
 
 <style>
+  /* 紺色の帯に、白い文字でページの名前を出します */
   .page-header {
-    background: var(--color-bg-soft);
-    border-bottom: 1px solid var(--color-line);
+    background: var(--color-brand);
+    color: var(--color-on-dark);
   }
   .page-header__inner {
-    padding-block: clamp(48px, 7vw, 88px);
-    text-align: center;
+    padding-block: clamp(40px, 6vw, 72px);
   }
   .page-header__title {
-    color: var(--color-text);
-    letter-spacing: 0.2em;
-    margin-bottom: 0.3em;
-  }
-  /* 見出しの下の細い線 */
-  .page-header__title::after {
-    content: "";
-    display: block;
-    width: 40px;
-    height: 1px;
-    margin: 0.7em auto 0;
-    background: var(--color-gold);
+    margin-bottom: 0;
+    color: var(--color-on-dark);
+    letter-spacing: 0.1em;
   }
   .page-header__lead {
     max-width: 42em;
-    margin: 1em auto 0;
-    text-wrap: balance;
+    margin: 0.8em 0 0;
+    color: var(--color-on-dark-muted);
+  }
+  .page-header :global(a:not(.button)) {
+    color: var(--color-on-dark);
   }
 </style>

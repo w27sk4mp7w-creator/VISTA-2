@@ -21,67 +21,68 @@ const { soft = false } = Astro.props;
   <div class="container">
     <div class="philosophy">
       <h2 id="philosophy-title" class="philosophy__label">{isEmpty(philosophy.label) ? '経営理念' : philosophy.label}</h2>
-      <p class="philosophy__text">{philosophy.catchphrase}</p>
-      {!isEmpty(philosophy.lead) && <p class="philosophy__note">{philosophy.lead}</p>}
-      {
-        !isEmpty(philosophy.status) && (
-          <p class="philosophy__note">
-            <Val v={philosophy.status} />
-          </p>
-        )
-      }
+      <div class="philosophy__body">
+        <p class="philosophy__text">{philosophy.catchphrase}</p>
+        {!isEmpty(philosophy.lead) && <p class="philosophy__note">{philosophy.lead}</p>}
+        {
+          !isEmpty(philosophy.status) && (
+            <p class="philosophy__note">
+              <Val v={philosophy.status} />
+            </p>
+          )
+        }
+      </div>
     </div>
   </div>
 </section>
 
 <style>
   .philosophy-section {
-    padding-block: clamp(48px, 6vw, 72px);
+    padding-block: clamp(48px, 6vw, 80px);
   }
+  /* 「経営理念」の見出しと理念の一文（パソコン表示では横に並べます） */
   .philosophy {
-    max-width: 46em;
-    margin-inline: auto;
-    text-align: center;
+    display: grid;
+    gap: 14px 56px;
+    align-items: start;
   }
-  /* 「経営理念」の見出し（両側に細い線） */
   .philosophy__label {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1em;
-    margin: 0 0 1em;
-    color: var(--color-gold-text);
-    font-size: 1rem;
+    width: fit-content;
+    margin: 0;
+    padding-top: 0.5em;
+    border-top: 2px solid var(--color-brand);
+    color: var(--color-brand-dark);
+    font-size: 1.125rem;
     line-height: 1.6;
-    letter-spacing: 0.4em;
+    letter-spacing: 0.1em;
   }
-  .philosophy__label::before,
-  .philosophy__label::after {
-    content: "";
-    flex: none;
-    width: 28px;
-    height: 1px;
-    background: var(--color-gold);
-  }
-  /* 字間の分だけ右にずれるのを戻す */
-  .philosophy__label::after {
-    margin-left: -0.4em;
+  .philosophy__body {
+    min-width: 0;
   }
   .philosophy__text {
     margin: 0;
-    color: var(--color-text);
-    font-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.375rem);
+    color: var(--color-brand-dark);
+    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
     font-weight: 600;
-    line-height: 2;
-    letter-spacing: 0.12em;
+    line-height: 1.9;
+    letter-spacing: 0.08em;
+    font-feature-settings: "palt";
     /* 文節の切れ目で改行し、行の長さをそろえる（対応していないブラウザでは、ふつうの改行のままです） */
     word-break: auto-phrase;
     text-wrap: balance;
   }
   .philosophy__note {
-    margin: 1.2em auto 0;
-    max-width: 34em;
+    margin: 1em 0 0;
+    max-width: 40em;
     color: var(--color-muted);
     font-size: 1rem;
+  }
+  @media (min-width: 768px) {
+    .philosophy {
+      grid-template-columns: 9em minmax(0, 1fr);
+    }
+    .philosophy__text {
+      padding-top: 0.15em;
+    }
   }
 </style>

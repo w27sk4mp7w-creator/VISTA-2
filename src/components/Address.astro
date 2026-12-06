@@ -4,7 +4,9 @@
  * 「〒662-0868」「兵庫県西宮市中屋町6番18号」「建物名」のようなまとまりの途中では、なるべく改行しません
  * （1行に入りきらないほど画面がせまいときだけ、まとまりの中でも改行します）。
  * まとまりは、住所の中の空白（半角・全角）で区切ります。例：'兵庫県西宮市柏堂町1-8 夙川台サンハイツD-1F'
+ * また、都道府県・市区町村のあとも区切ります（例：兵庫県 / 西宮市 / 中屋町6番18号。番地の途中では改行しません）。
  */
+import { addressSegments } from '../lib/wbr.ts';
 import { hasTbd, isEmpty } from '../lib/tbd.ts';
 import Val from './Val.astro';
 
@@ -28,4 +30,16 @@ const parts = hasTbd(text) ? [text] : text.split(/([ 　]+)/).filter((p) => p !=
     </>
   )
 }
-{parts.map((p) => (/^[ 　]+$/.test(p) ? p : <span class="chunk"><Val v={p} /></span>))}
+{
+  parts.map((p) =>
+    /^[ 　]+$/.test(p) ? (
+      p
+    ) : hasTbd(p) ? (
+      <span class="chunk">
+        <Val v={p} />
+      </span>
+    ) : (
+      addressSegments(p).map((segment) => <span class="chunk">{segment}</span>)
+    ),
+  )
+}

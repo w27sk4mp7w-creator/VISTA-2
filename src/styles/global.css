@@ -13,7 +13,7 @@
      游明朝体が入っている機器では、Noto Serif JP は読み込まれません。
    ・文字の色は、背景に対して WCAG AA（コントラスト比 4.5 以上）を満たす濃さにしています。
    ・事業所ごとの色は、下の [data-theme="…"] で決めています。
-     整骨院は看板の赤、ハピネス夙川は入口の文字のオレンジを、落ち着いた濃さにした色です。
+     整骨院は看板の赤、ハピネス夙川は入口の文字のオレンジ、訪問鍼灸マッサージは名刺の青緑を、落ち着いた濃さにした色です。
      新しい事業所を足すときは、ブロックを1つコピーして名前と色を変えてください。
    ========================================================================== */
 
@@ -82,6 +82,12 @@
   --accent: #4b5d24;
   --accent-dark: #39481a;
   --accent-tint: #f1f3e9;
+}
+[data-theme="houmon"] {
+  /* そめかわ訪問鍼灸マッサージ：名刺の青緑を落ち着かせた納戸色 */
+  --accent: #22596b;
+  --accent-dark: #183f4c;
+  --accent-tint: #edf3f5;
 }
 [data-theme="counseling"] {
   /* そめかわメンタルカウンセリング：江戸紫 */
@@ -336,7 +342,7 @@ th {
 .button--large {
   min-height: 64px;
   font-size: 1.1875rem;
-  padding-inline: clamp(1.2em, 4vw, 2.2em);
+  padding-inline: clamp(1em, 4vw, 2.2em);
 }
 .button--block {
   display: flex;
@@ -392,7 +398,7 @@ th {
 .cta-box {
   max-width: 46em;
   margin-inline: auto;
-  padding: clamp(36px, 6vw, 64px) clamp(24px, 5vw, 56px);
+  padding: clamp(36px, 6vw, 64px) clamp(20px, 5vw, 56px);
   border: 1px solid var(--color-border);
   background: #ffffff;
   box-shadow:
@@ -593,4 +599,11 @@ main:focus {
 .phrase {
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+
+/* 住所の「〒662-0868」「番地」「建物名」のような、ひとまとまりの語句（Address 部品で使います）。
+   1行に入るときは途中で改行せず、入りきらないときだけ中で改行します。 */
+.chunk {
+  display: inline-block;
+  max-width: 100%;
 }

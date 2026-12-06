@@ -1,0 +1,110 @@
+---
+/**
+ * そめかわ訪問鍼灸マッサージのページ
+ *
+ * ご自宅などへうかがって施術を行う、訪問（出張）の事業所です。訪問の事業所なので、住所・地図は出していません。
+ *
+ * ※ あはき法（あん摩マツサージ指圧師、はり師、きゆう師等に関する法律）第7条の広告の制限をふまえ、
+ *   整骨院のページと同じく安全側に考えて、広告してよいとされている事項だけを載せています。
+ *   施術者の技能・施術の方法・経歴、「○○が治る」などの効果・効能、症状名を並べた表現、
+ *   体験談、他との比較は書かないでください。「訪問診療」「往診」のように「診」の字も使いません。
+ * ※ 医療保険の療養費の支給申請ができることを書く場合は、
+ *   「申請には医師の同意が必要です」と必ず一緒に書いてください。
+ * 事実情報は src/data/site.ts の「■ そめかわ訪問鍼灸マッサージ」から読み込んでいます。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import CallSection from '../components/CallSection.astro';
+import HoursTable from '../components/HoursTable.astro';
+import InfoRow from '../components/InfoRow.astro';
+import InfoTable from '../components/InfoTable.astro';
+import PageHero from '../components/PageHero.astro';
+import PageToc from '../components/PageToc.astro';
+import Paragraphs from '../components/Paragraphs.astro';
+import PhoneButton from '../components/PhoneButton.astro';
+import PhoneLink from '../components/PhoneLink.astro';
+import PhotoGallery from '../components/PhotoGallery.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { houmon as office } from '../data/site.ts';
+import { localBusinessJsonLd } from '../lib/jsonld.ts';
+import { officeDescription, officeTitle } from '../lib/seo.ts';
+import { isEmpty } from '../lib/tbd.ts';
+---
+<BaseLayout
+  title={officeTitle(office)}
+  description={officeDescription(office, '訪問による施術、施術日・施術時間、医療保険の取り扱い、お問い合わせ先')}
+  path={office.path}
+  theme={office.theme}
+  call={{ phone: office.phone, name: office.name }}
+  jsonLd={localBusinessJsonLd(office)}
+>
+  <Breadcrumb current={office.name} />
+
+  <PageHero office={office}>
+    <PhoneButton slot="actions" phone={office.phone} name={office.name} large />
+  </PageHero>
+
+  <PageToc
+    items={[
+      { id: 'about', label: '訪問による施術について' },
+      { id: 'hours', label: '施術日・施術時間' },
+      { id: 'insurance', label: isEmpty(office.fee) ? '医療保険の取り扱い' : '医療保険の取り扱い・料金' },
+      ...(office.photos.length > 0 ? [{ id: 'photos', label: '訪問の様子' }] : []),
+    ]}
+  />
+
+  <section id="about" class="section" aria-labelledby="about-title">
+    <div class="container">
+      <SectionHead id="about-title" title="訪問による施術について" />
+      <InfoTable caption={`${office.name}の業務の種類・施術者・訪問する地域・予約`}>
+        <InfoRow label="業務の種類" value={office.services} />
+        <InfoRow label="施術者" value={office.practitioners} />
+        <InfoRow label="訪問する地域" value={office.visitArea} />
+        <InfoRow label="予約" value={office.reservation} />
+        <InfoRow label="電話">
+          <PhoneLink phone={office.phone} name={office.name} />
+        </InfoRow>
+      </InfoTable>
+    </div>
+  </section>
+
+  <section id="hours" class="section section--soft" aria-labelledby="hours-title">
+    <div class="container">
+      <SectionHead id="hours-title" title="施術日・施術時間" />
+      <HoursTable rows={office.hours} caption="施術時間と施術する曜日" openLabel="施術" closedLabel="休み" />
+      <InfoTable caption="休みと補足">
+        <InfoRow label="休み" value={office.closedDays} />
+        <InfoRow label="補足" value={office.hoursNote} />
+      </InfoTable>
+    </div>
+  </section>
+
+  <section id="insurance" class="section" aria-labelledby="insurance-title">
+    <div class="container">
+      <SectionHead
+        id="insurance-title"
+        title={isEmpty(office.fee) ? '医療保険の取り扱いについて' : '医療保険の取り扱い・料金について'}
+      />
+      <div class="box text-block">
+        <Paragraphs text={office.insuranceNote} />
+      </div>
+      {
+        !isEmpty(office.fee) && (
+          <InfoTable caption="料金">
+            <InfoRow label="料金" value={office.fee} />
+          </InfoTable>
+        )
+      }
+    </div>
+  </section>
+
+  <PhotoGallery title="訪問の様子" photos={office.photos} />
+
+  <CallSection office={office} heading="お電話でのお問い合わせ" text="お問い合わせ・ご予約は、お電話でお願いいたします。" />
+</BaseLayout>
+
+<style>
+  .box + :global(.info-table) {
+    margin-top: 24px;
+  }
+</style>

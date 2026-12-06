@@ -5,13 +5,13 @@
  */
 import type { Office } from '../data/types.ts';
 import { mapEmbedSrc } from '../lib/links.ts';
-import { isEmpty, isTbd } from '../lib/tbd.ts';
+import { isTbd } from '../lib/tbd.ts';
+import Address from './Address.astro';
 import InfoRow from './InfoRow.astro';
 import InfoTable from './InfoTable.astro';
 import MapFrame from './MapFrame.astro';
 import PhoneLink from './PhoneLink.astro';
 import SectionHead from './SectionHead.astro';
-import Val from './Val.astro';
 
 interface Props {
   office: Office;
@@ -29,15 +29,7 @@ const hasMap = Boolean(mapEmbedSrc(raw)) || isTbd(raw);
       <div class="access__info">
         <InfoTable caption={`${office.name}の所在地と交通`}>
           <InfoRow label="住所">
-            {
-              !isEmpty(office.postalCode) && (
-                <>
-                  〒<Val v={office.postalCode} />
-                  <br />
-                </>
-              )
-            }
-            <Val v={office.address} />
+            <Address postalCode={office.postalCode} address={office.address} stacked />
           </InfoRow>
           <InfoRow label="交通" value={office.access} />
           <InfoRow label="駐車場" value={office.parking} />

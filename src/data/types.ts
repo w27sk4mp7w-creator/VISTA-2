@@ -134,7 +134,27 @@ export interface Counseling extends OfficeBase {
   emergencyNotice: Text;
 }
 
-export type Office = Seikotsuin | DayService | Counseling;
+/**
+ * 訪問（出張）による施術の事業所（そめかわ訪問鍼灸マッサージ）。
+ * 訪問の事業所なので、住所（postalCode・address）は '' にして、ページには出しません。
+ */
+export interface Houmon extends OfficeBase {
+  type: 'houmon';
+  /** 業務の種類（はり・きゅう・マッサージ など） */
+  services: string;
+  /** 施術者（資格と氏名。例：はり師・きゅう師・あん摩マッサージ指圧師　氏名） */
+  practitioners: Text;
+  /** 訪問する地域 */
+  visitArea: string;
+  /** 予約について */
+  reservation: string;
+  /** 医療保険（療養費）の取り扱いの説明 */
+  insuranceNote: Text;
+  /** 料金。'' にすると表示されません */
+  fee: Text;
+}
+
+export type Office = Seikotsuin | Houmon | DayService | Counseling;
 
 /** お知らせ */
 export interface NewsItem {

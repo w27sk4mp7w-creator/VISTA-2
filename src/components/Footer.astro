@@ -1,6 +1,7 @@
 ---
 /**
- * 全ページ共通のフッター（会社の所在地・代表電話、4事業所の名前・電話・住所、会社概要などへのリンク、コピーライト）。
+ * 全ページ共通のフッター（ロゴ・会社の所在地・代表電話、各事業所の名前・電話・住所、会社概要などへのリンク、コピーライト）。
+ * 訪問の事業所のように住所を出さない事業所は、住所の行を出しません（src/data/site.ts で address を '' にします）。
  * プライバシーポリシーへのリンクは、src/pages/privacy.md があるときだけ出ます。
  * 内容はすべて src/data/site.ts から読み込みます。
  */
@@ -8,10 +9,10 @@ import { company, offices } from '../data/site.ts';
 import { url } from '../lib/links.ts';
 import { hasPrivacyPage } from '../lib/pages.ts';
 import { isEmpty } from '../lib/tbd.ts';
+import Address from './Address.astro';
 import LogoMark from './LogoMark.astro';
 import PhoneLink from './PhoneLink.astro';
 import Phrase from './Phrase.astro';
-import Val from './Val.astro';
 
 const year = new Date().getFullYear();
 ---
@@ -20,18 +21,11 @@ const year = new Date().getFullYear();
     <div class="footer-top">
       <div class="footer-company">
         <p class="footer-name">
-          <LogoMark size={36} />
+          <LogoMark height={48} />
           <span>{company.name}</span>
         </p>
         <p class="footer-company__info">
-          {
-            !isEmpty(company.postalCode) && (
-              <>
-                〒<Val v={company.postalCode} />{' '}
-              </>
-            )
-          }
-          <Val v={company.address} />
+          <Address postalCode={company.postalCode} address={company.address} />
         </p>
         {
           !isEmpty(company.phone) && (
@@ -73,17 +67,14 @@ const year = new Date().getFullYear();
                   <PhoneLink phone={office.phone} name={office.name} />
                 </dd>
               </div>
-              <div>
-                <dt>住所</dt>
-                <dd>
-                  {!isEmpty(office.postalCode) && (
-                    <span class="footer-office__postal">
-                      〒<Val v={office.postalCode} />
-                    </span>
-                  )}
-                  <Val v={office.address} />
-                </dd>
-              </div>
+              {!isEmpty(office.address) && (
+                <div>
+                  <dt>住所</dt>
+                  <dd>
+                    <Address postalCode={office.postalCode} address={office.address} stacked />
+                  </dd>
+                </div>
+              )}
             </dl>
           </li>
         ))
@@ -119,8 +110,9 @@ const year = new Date().getFullYear();
     font-weight: 600;
     letter-spacing: 0.18em;
   }
-  .footer-name :global(svg) {
+  .footer-name :global(.logo-mark) {
     flex: none;
+    width: 62px;
   }
   .footer-company__info {
     margin-bottom: 4px;
@@ -192,9 +184,6 @@ const year = new Date().getFullYear();
     font-size: 1.125rem;
     letter-spacing: 0.06em;
   }
-  .footer-office__postal {
-    display: block;
-  }
   .copyright {
     margin: 0;
     padding-top: 24px;
@@ -217,7 +206,7 @@ const year = new Date().getFullYear();
   }
   @media (min-width: 1024px) {
     .footer-offices {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

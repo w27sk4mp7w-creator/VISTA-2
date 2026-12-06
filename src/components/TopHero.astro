@@ -4,11 +4,12 @@
  *
  * ・写真は src/data/site.ts の topPhotos に並べた事業所の写真（mainPhoto）です。並べた順に、ふわっと切り替わります。
  *   写真がまだ入っていない事業所は飛ばします。写真が1枚もないときは、紺色の背景に社名だけを出します。
- * ・写真は約6秒ごとに切り替わります。「停止」ボタンで止められます（ウェブアクセシビリティの決まりで、
- *   自動で動くものには止める方法が必要です）。
+ * ・写真は画面の端から端までいっぱいに広げ、色を重ねずに、少し明るくして表示します。
+ * ・写真は約3秒ごとに切り替わります（ボタンなどは付けず、背景として見せます）。
  *   機器の設定で「視差効果を減らす」「アニメーションを減らす」にしている方には、自動では切り替えません。
  * ・JavaScript が動かないときは、1枚目の写真だけを出します。
- * ・写真の上の文字が読みやすいように、写真の下側と左側に紺色を重ねています。
+ * ・社名と説明文は、写真に重ねず、紺色の板の上に白い文字で出します（明るい写真の上でも読めるように）。
+ *   パソコンでは写真の左下に板を置き、スマホ・タブレットでは写真のすぐ下に出します。
  */
 import { company, offices, topPhotos } from '../data/site.ts';
 import type { Office } from '../data/types.ts';
@@ -36,82 +37,49 @@ const businessItems = isSet(company.business)
       .filter((item) => item !== '')
   : [];
 ---
-<section class:list={['top-hero', { 'top-hero--photos': slides.length > 0 }]} aria-labelledby="hero-title">
-  <div class="top-hero__frame">
-    <div class="top-hero__stage" data-slideshow>
-      {
-        slides.length > 0 && (
-          <div class="top-hero__slides">
-            {slides.map((office, i) => (
-              <div class:list={['top-hero__slide', { 'is-active': i === 0 }]} data-slide data-name={office.name}>
-                <PhotoFrame
-                  photo={office.mainPhoto}
-                  fill
-                  eager
-                  priority={i === 0}
-                  sizes="(min-width: 1224px) 1160px, 100vw"
-                />
-              </div>
-            ))}
+<section
+  class:list={['top-hero', { 'top-hero--photos': slides.length > 0 }]}
+  aria-labelledby="hero-title"
+  data-slideshow
+>
+  {
+    slides.length > 0 && (
+      <div class="top-hero__slides">
+        {slides.map((office, i) => (
+          <div class:list={['top-hero__slide', { 'is-active': i === 0 }]} data-slide>
+            <PhotoFrame photo={office.mainPhoto} fill eager priority={i === 0} sizes="100vw" />
           </div>
-        )
-      }
-
-      <div class="top-hero__content">
-        {area && <p class="top-hero__area">{area}</p>}
-        <h1 id="hero-title" class="top-hero__company"><Phrase text={company.name} /></h1>
-        {
-          businessItems.length > 0 ? (
-            <p class="top-hero__lead phrase">
-              {businessItems.map((item, i) => (
-                <>
-                  {i > 0 && <wbr />}
-                  {item}
-                  {i < businessItems.length - 1 ? '、' : 'の'}
-                </>
-              ))}
-              <wbr />
-              {offices.length}つの事業所を
-              <wbr />
-              運営しております。
-            </p>
-          ) : (
-            !isEmpty(company.business) && (
-              <p class="top-hero__lead">
-                <Val v={company.business} />
-                の{offices.length}つの事業所を運営しております。
-              </p>
-            )
-          )
-        }
+        ))}
       </div>
+    )
+  }
 
+  <div class="container top-hero__content">
+    <div class="top-hero__plate">
+      {area && <p class="top-hero__area">{area}</p>}
+      <h1 id="hero-title" class="top-hero__company"><Phrase text={company.name} /></h1>
       {
-        slides.length > 0 && (
-          <div class="top-hero__bar">
-            <p class="top-hero__caption">
-              <span class="sr-only">写真：</span>
-              <span data-slide-caption>{slides[0].name}</span>
+        businessItems.length > 0 ? (
+          <p class="top-hero__lead phrase">
+            {businessItems.map((item, i) => (
+              <>
+                {i > 0 && <wbr />}
+                {item}
+                {i < businessItems.length - 1 ? '、' : 'の'}
+              </>
+            ))}
+            <wbr />
+            {offices.length}つの事業所を
+            <wbr />
+            運営しております。
+          </p>
+        ) : (
+          !isEmpty(company.business) && (
+            <p class="top-hero__lead">
+              <Val v={company.business} />
+              の{offices.length}つの事業所を運営しております。
             </p>
-            {slides.length > 1 && (
-              <div class="top-hero__controls">
-                <span class="top-hero__dots" aria-hidden="true">
-                  {slides.map((_, i) => (
-                    <span class:list={['top-hero__dot', { 'is-active': i === 0 }]} data-slide-dot />
-                  ))}
-                </span>
-                <button
-                  type="button"
-                  class="top-hero__toggle"
-                  aria-label="写真の切り替えを停止する"
-                  data-slide-toggle
-                >
-                  <span class="top-hero__toggle-icon" aria-hidden="true" />
-                  <span class="top-hero__toggle-label">停止</span>
-                </button>
-              </div>
-            )}
-          </div>
+          )
         )
       }
     </div>
@@ -119,95 +87,59 @@ const businessItems = isSet(company.business)
 </section>
 
 <script>
-  // トップページの写真の切り替え（ふわっと重ねて切り替えます）
+  // トップページの写真の切り替え（約3秒ごとに、1秒かけてふわっと重ねて切り替えます）
+  const INTERVAL = 3000; // 写真を切り替える間隔（ミリ秒）
   const root = document.querySelector<HTMLElement>('[data-slideshow]');
   const slides = root ? Array.from(root.querySelectorAll<HTMLElement>('[data-slide]')) : [];
-  const toggle = root?.querySelector<HTMLButtonElement>('[data-slide-toggle]');
-  if (root && toggle && slides.length > 1) {
-    const INTERVAL = 6000; // 1枚を見せる時間（ミリ秒）
-    const caption = root.querySelector<HTMLElement>('[data-slide-caption]');
-    const dots = Array.from(root.querySelectorAll<HTMLElement>('[data-slide-dot]'));
-    const label = toggle.querySelector<HTMLElement>('.top-hero__toggle-label');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (slides.length > 1 && !reduceMotion.matches) {
     let index = 0;
     let timer: number | undefined;
-    let playing = !reduceMotion.matches;
 
     /** 写真の読み込みが終わっているか（終わっていない写真には、まだ切り替えません） */
     const isReady = (i: number) => {
       const img = slides[i].querySelector('img');
       return !img || img.complete;
     };
-    const show = (next: number) => {
+    const next = () => {
+      const following = (index + 1) % slides.length;
+      if (!isReady(following)) return;
       slides[index].classList.remove('is-active');
-      slides[next].classList.add('is-active');
-      dots[index]?.classList.remove('is-active');
-      dots[next]?.classList.add('is-active');
-      if (caption) caption.textContent = slides[next].dataset.name ?? '';
-      index = next;
-    };
-    const stop = () => {
-      window.clearInterval(timer);
-      timer = undefined;
+      slides[following].classList.add('is-active');
+      index = following;
     };
     const start = () => {
-      stop();
-      timer = window.setInterval(() => {
-        const next = (index + 1) % slides.length;
-        if (isReady(next)) show(next);
-      }, INTERVAL);
+      window.clearInterval(timer);
+      timer = window.setInterval(next, INTERVAL);
     };
-    const setPlaying = (value: boolean) => {
-      playing = value;
-      toggle.setAttribute('aria-label', value ? '写真の切り替えを停止する' : '写真の切り替えを再生する');
-      toggle.classList.toggle('is-paused', !value);
-      if (label) label.textContent = value ? '停止' : '再生';
-      if (value) {
-        start();
-      } else {
-        stop();
-      }
-    };
-
-    toggle.addEventListener('click', () => {
-      setPlaying(!playing);
-      // 再生を押したときは、すぐに次の写真へ進めます
-      if (playing) {
-        const next = (index + 1) % slides.length;
-        if (isReady(next)) show(next);
-      }
-    });
     // ほかのタブを見ているあいだは止めておきます
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        stop();
-      } else if (playing) {
+        window.clearInterval(timer);
+      } else {
         start();
       }
     });
-    setPlaying(playing);
+    start();
   }
 </script>
 
 <style>
-  /* ----- 全体（スマホ：写真の下に社名が重なり、その下に説明文） ----- */
+  /* ----- 全体 ----- */
   .top-hero {
-    background: #ffffff;
-  }
-  .top-hero__stage {
     position: relative;
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
     overflow: hidden;
     background: var(--color-brand-deep);
-    color: var(--color-on-dark);
+    color: #ffffff;
   }
 
-  /* 写真（重ねて置き、表示している1枚だけを見せます） */
+  /* 写真（重ねて置き、表示している1枚だけを見せます）。スマホでは横4：縦3の枠 */
   .top-hero__slides {
     position: relative;
     aspect-ratio: 4 / 3;
-    background: var(--color-brand-deep);
   }
   .top-hero__slide {
     position: absolute;
@@ -217,48 +149,32 @@ const businessItems = isSet(company.business)
     visibility: hidden;
     /* 次の写真が重なり終わってから消す */
     transition:
-      opacity 0s linear 1.6s,
-      visibility 0s linear 1.6s;
+      opacity 0s linear 1s,
+      visibility 0s linear 1s;
   }
   .top-hero__slide.is-active {
     z-index: 1;
     opacity: 1;
     visibility: visible;
-    transition: opacity 1.6s ease;
+    transition: opacity 1s ease;
   }
-  /* 文字を読みやすくするための紺色の重ね（写真の下側） */
-  .top-hero__slides::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    background: linear-gradient(
-      to bottom,
-      rgb(15 33 64 / 0) 0%,
-      rgb(15 33 64 / 0) 38%,
-      rgb(15 33 64 / 0.72) 72%,
-      rgb(15 33 64 / 0.94) 92%,
-      var(--color-brand-deep) 100%
-    );
+  /* 写真は色を重ねず、少し明るく、色を少しあざやかにして見せる */
+  .top-hero__slide :global(.photo) {
+    filter: brightness(1.08) saturate(1.1);
   }
 
-  /* 社名と説明文 */
+  /* 社名と説明文（紺色の上に白い文字。スマホ・タブレットでは写真のすぐ下） */
   .top-hero__content {
     position: relative;
-    z-index: 3;
-    padding: 0 var(--gutter) 28px;
-    text-shadow: 0 1px 3px rgb(8 18 36 / 0.45);
-  }
-  .top-hero--photos .top-hero__content {
-    margin-top: -3.6rem;
+    z-index: 2;
+    padding-block: 24px 32px;
   }
   .top-hero:not(.top-hero--photos) .top-hero__content {
-    padding-top: clamp(48px, 8vw, 96px);
-    padding-bottom: clamp(48px, 8vw, 96px);
+    padding-block: clamp(48px, 8vw, 96px);
   }
   .top-hero__area {
     margin: 0 0 0.2em;
-    color: var(--color-on-dark-muted);
+    color: #ffffff;
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.6;
@@ -266,7 +182,7 @@ const businessItems = isSet(company.business)
   }
   .top-hero__company {
     margin: 0;
-    color: var(--color-on-dark);
+    color: #ffffff;
     font-size: clamp(2rem, 1.45rem + 2.4vw, 3.25rem);
     line-height: 1.45;
     letter-spacing: 0.12em;
@@ -280,133 +196,44 @@ const businessItems = isSet(company.business)
   .top-hero__lead {
     max-width: 30em;
     margin: 0.9em 0 0;
-    color: var(--color-on-dark);
+    color: #ffffff;
+    font-weight: 600;
     line-height: 1.95;
   }
 
-  /* 写真の名前と、停止ボタン */
-  .top-hero__bar {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
-    margin: 0 var(--gutter);
-    padding: 6px 0 10px;
-    border-top: 1px solid rgb(255 255 255 / 0.28);
-  }
-  .top-hero__caption {
-    margin: 0;
-    min-width: 0;
-    color: var(--color-on-dark-muted);
-    font-size: 0.9375rem;
-    line-height: 1.6;
-    letter-spacing: 0.06em;
-  }
-  .top-hero__controls {
-    display: none;
-  }
-  :global(.js) .top-hero__controls {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    flex: none;
-  }
-  .top-hero__dots {
-    display: flex;
-    gap: 6px;
-  }
-  .top-hero__dot {
-    width: 22px;
-    height: 2px;
-    background: rgb(255 255 255 / 0.4);
-    transition: background-color 0.6s;
-  }
-  .top-hero__dot.is-active {
-    background: #ffffff;
-  }
-  .top-hero__toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-width: 5.5em;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid rgb(255 255 255 / 0.6);
-    border-radius: 0;
-    background: rgb(15 33 64 / 0.55);
-    color: #ffffff;
-    font: inherit;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.06em;
-    cursor: pointer;
-  }
-  .top-hero__toggle:hover {
-    background: rgb(15 33 64 / 0.85);
-    border-color: #ffffff;
-  }
-  /* 停止の印（縦の2本線）／再生の印（三角） */
-  .top-hero__toggle-icon {
-    flex: none;
-    width: 10px;
-    height: 12px;
-    border-left: 3px solid currentColor;
-    border-right: 3px solid currentColor;
-  }
-  .top-hero__toggle.is-paused .top-hero__toggle-icon {
-    width: 0;
-    height: 0;
-    border-top: 6px solid transparent;
-    border-bottom: 6px solid transparent;
-    border-left: 10px solid currentColor;
-    border-right: 0;
+  /* ----- タブレット：写真の枠を横長に（横16：縦9） ----- */
+  @media (min-width: 640px) {
+    .top-hero__slides {
+      aspect-ratio: 16 / 9;
+    }
+    .top-hero__content {
+      padding-block: 32px 40px;
+    }
   }
 
-  /* ----- タブレット・パソコン（写真を枠いっぱいに敷き、左下に社名） ----- */
-  @media (min-width: 640px) {
-    .top-hero__stage {
-      justify-content: flex-end;
-      min-height: clamp(480px, 46vw, 560px);
+  /* ----- パソコン：写真を枠いっぱいに敷き、左下に紺色の板を置いて文字を載せる ----- */
+  @media (min-width: 1024px) {
+    .top-hero--photos {
+      min-height: clamp(480px, 50vw, 680px);
     }
     .top-hero__slides {
       position: absolute;
       inset: 0;
       aspect-ratio: auto;
     }
-    /* 写真の下側と左側に紺色を重ねる（下からの濃さは、文字の高さに合わせて px で決めています） */
-    .top-hero__slides::after {
-      background:
-        linear-gradient(
-          to top,
-          rgb(15 33 64 / 0.92) 0,
-          rgb(15 33 64 / 0.82) 220px,
-          rgb(15 33 64 / 0.55) 320px,
-          rgb(15 33 64 / 0) 460px
-        ),
-        linear-gradient(to right, rgb(15 33 64 / 0.55) 0%, rgb(15 33 64 / 0.25) 45%, rgb(15 33 64 / 0) 70%);
-    }
     .top-hero--photos .top-hero__content {
-      margin-top: 0;
+      padding-block: 40px 0;
     }
-    .top-hero__content {
-      padding: 48px clamp(28px, 5vw, 64px) 28px;
+    /* 板は、画面の左端から文字の右側まで。画面の左端と写真の下端にぴったり付けます */
+    .top-hero--photos .top-hero__plate {
+      width: fit-content;
+      margin-left: calc(50% - 50vw);
+      padding: clamp(28px, 2.8vw, 44px) clamp(40px, 4vw, 56px) clamp(32px, 3.2vw, 48px) calc(50vw - 50%);
+      background: var(--color-brand-deep);
     }
-    .top-hero__bar {
-      margin-inline: clamp(28px, 5vw, 64px);
-      padding-bottom: 14px;
-    }
-  }
-  /* パソコン表示では、ページの横幅にそろえた枠に入れます */
-  @media (min-width: 1024px) {
-    .top-hero__frame {
-      width: 100%;
-      max-width: calc(var(--container) + var(--gutter) * 2);
-      margin-inline: auto;
-      padding: 28px var(--gutter) 0;
+    /* 画面の幅が小さめのパソコンでは、板が写真をかくしすぎないよう、社名を少し小さくする */
+    .top-hero--photos .top-hero__company {
+      font-size: clamp(2.5rem, 2.5rem + (100vw - 1024px) * 0.07, 3.25rem);
     }
   }
 </style>

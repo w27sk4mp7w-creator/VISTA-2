@@ -56,7 +56,10 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
         !isEmpty(office.closedDays) && (
           <div>
             <dt><Icon name="clock" size={18} /><span>{closedLabel}</span></dt>
-            <dd><Val v={office.closedDays} /></dd>
+            <dd>
+              {/* 「水曜日・土曜日・日曜日」が「日 / 曜日」のように途中で切れないよう、言葉の区切りで改行させます */}
+              {hasTbd(office.closedDays) ? <Val v={office.closedDays} /> : <Phrase text={office.closedDays} sentence />}
+            </dd>
           </div>
         )
       }

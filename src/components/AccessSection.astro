@@ -1,6 +1,6 @@
 ---
 /**
- * 事業所のページの「アクセス」欄（住所・交通・駐車場・電話・地図）。
+ * 事業所のページの「アクセス」欄（住所・交通・駐車場・電話・FAX・地図）。FAX は site.ts の fax が '' のときは出しません。
  * 地図を埋め込まない場合（site.ts の mapEmbedUrl が ''）は、表の下に「Googleマップで場所を見る」ボタンだけを出します。
  */
 import type { Office } from '../data/types.ts';
@@ -36,6 +36,7 @@ const hasMap = Boolean(mapEmbedSrc(raw)) || isTbd(raw);
           <InfoRow label="電話">
             <PhoneLink phone={office.phone} name={office.name} />
           </InfoRow>
+          <InfoRow label="FAX" value={office.fax} />
         </InfoTable>
       </div>
       <div class="access__map">

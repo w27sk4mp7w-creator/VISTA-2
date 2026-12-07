@@ -152,7 +152,7 @@ export interface Houmon extends OfficeBase {
   visitArea: string;
   /** 予約について */
   reservation: string;
-  /** 医療保険（療養費）の取り扱いの説明 */
+  /** 医療保険（療養費）の取り扱いの説明。'' にすると表示されません */
   insuranceNote: Text;
   /** 料金。'' にすると表示されません */
   fee: Text;

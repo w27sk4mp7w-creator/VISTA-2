@@ -29,10 +29,23 @@ import { houmon as office } from '../data/site.ts';
 import { localBusinessJsonLd } from '../lib/jsonld.ts';
 import { officeDescription, officeTitle } from '../lib/seo.ts';
 import { isEmpty } from '../lib/tbd.ts';
+
+/**
+ * 医療保険の取り扱い（insuranceNote）と料金（fee）の欄。
+ * どちらも '' のときは欄ごと出さず、片方だけのときは、その見出しだけにします。
+ */
+const hasInsurance = !isEmpty(office.insuranceNote);
+const hasFee = !isEmpty(office.fee);
+const insuranceLabel =
+  hasInsurance && hasFee ? '医療保険の取り扱い・料金' : hasInsurance ? '医療保険の取り扱い' : '料金';
+const insuranceId = hasInsurance ? 'insurance' : 'fee';
 ---
 <BaseLayout
   title={officeTitle(office)}
-  description={officeDescription(office, '訪問による施術、施術日・施術時間、医療保険の取り扱い、お問い合わせ先')}
+  description={officeDescription(
+    office,
+    `訪問による施術、施術日・施術時間、${hasInsurance ? '医療保険の取り扱い、' : ''}お問い合わせ先`,
+  )}
   path={office.path}
   theme={office.theme}
   call={{ phone: office.phone, name: office.name }}
@@ -48,7 +61,7 @@ import { isEmpty } from '../lib/tbd.ts';
     items={[
       { id: 'about', label: '訪問による施術について' },
       { id: 'hours', label: '施術日・施術時間' },
-      { id: 'insurance', label: isEmpty(office.fee) ? '医療保険の取り扱い' : '医療保険の取り扱い・料金' },
+      ...(hasInsurance || hasFee ? [{ id: insuranceId, label: insuranceLabel }] : []),
       ...(office.photos.length > 0 ? [{ id: 'photos', label: '訪問の様子' }] : []),
     ]}
   />
@@ -79,24 +92,25 @@ import { isEmpty } from '../lib/tbd.ts';
     </div>
   </section>
 
-  <section id="insurance" class="section" aria-labelledby="insurance-title">
-    <div class="container">
-      <SectionHead
-        id="insurance-title"
-        title={isEmpty(office.fee) ? '医療保険の取り扱いについて' : '医療保険の取り扱い・料金について'}
-      />
-      <div class="box text-block">
-        <Paragraphs text={office.insuranceNote} />
-      </div>
-      {
-        !isEmpty(office.fee) && (
-          <InfoTable caption="料金">
-            <InfoRow label="料金" value={office.fee} />
-          </InfoTable>
-        )
-      }
-    </div>
-  </section>
+  {
+    (hasInsurance || hasFee) && (
+      <section id={insuranceId} class="section" aria-labelledby={`${insuranceId}-title`}>
+        <div class="container">
+          <SectionHead id={`${insuranceId}-title`} title={`${insuranceLabel}について`} />
+          {hasInsurance && (
+            <div class="box text-block">
+              <Paragraphs text={office.insuranceNote} />
+            </div>
+          )}
+          {hasFee && (
+            <InfoTable caption="料金">
+              <InfoRow label="料金" value={office.fee} />
+            </InfoTable>
+          )}
+        </div>
+      </section>
+    )
+  }
 
   <PhotoGallery title="訪問の様子" photos={office.photos} />
 

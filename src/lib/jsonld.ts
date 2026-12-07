@@ -37,6 +37,7 @@ export function localBusinessJsonLd(office: Office): Record<string, unknown> | n
     telephone: office.phone.trim(),
     address,
   };
+  if (isSet(office.fax)) data.faxNumber = office.fax.trim();
   if (isSet(company.name)) {
     data.parentOrganization = { '@type': 'Organization', name: company.name };
   }

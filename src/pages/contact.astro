@@ -40,6 +40,14 @@ import { isEmpty } from '../lib/tbd.ts';
                     <Val v={office.phoneHours} />
                   </dd>
                 </div>
+                {!isEmpty(office.fax) && (
+                  <div>
+                    <dt>FAX</dt>
+                    <dd>
+                      <Val v={office.fax} />
+                    </dd>
+                  </div>
+                )}
                 {!isEmpty(office.address) ? (
                   <div>
                     <dt>住所</dt>

@@ -50,6 +50,8 @@ export interface OfficeBase {
   phone: string;
   /** 電話の受付時間 */
   phoneHours: string;
+  /** FAX の番号。ない場合は ''（表示されません） */
+  fax: string;
   /** 郵便番号（〒は付けずに数字とハイフンで） */
   postalCode: string;
   /** 住所（都道府県から） */
@@ -94,6 +96,8 @@ export interface DayService extends OfficeBase {
   type: 'dayservice';
   /** 事業所の特徴（いくつでも） */
   features: { title: string; text: Text }[];
+  /** 主な設備（名前と説明。いくつでも）。ない場合は []（欄ごと表示されません） */
+  equipment: { name: string; text: Text }[];
   /** 1日の流れ（時刻と内容。いくつでも） */
   schedule: { time: string; program: string }[];
   /** 1日の流れの補足。ない場合は '' */

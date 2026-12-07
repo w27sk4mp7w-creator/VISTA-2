@@ -66,6 +66,7 @@ const steps = [
   <PageToc
     items={[
       { id: 'features', label: '事業所の特徴' },
+      ...(office.equipment.length > 0 ? [{ id: 'equipment', label: '主な設備' }] : []),
       { id: 'schedule', label: '1日の流れ' },
       { id: 'info', label: '営業日・ご利用の案内' },
       { id: 'fee', label: '料金' },
@@ -93,6 +94,25 @@ const steps = [
           ))
         }
       </div>
+      {
+        office.equipment.length > 0 && (
+          <>
+            <h3 id="equipment" class="sub-title equipment-title">
+              主な設備
+            </h3>
+            <ul class:list={['grid', office.equipment.length % 3 === 0 ? 'grid--3' : 'grid--2', 'equipment']}>
+              {office.equipment.map((item) => (
+                <li class="equipment__item">
+                  <p class="equipment__name">
+                    <Val v={item.name} />
+                  </p>
+                  <Paragraphs text={item.text} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
     </div>
   </section>
 
@@ -278,6 +298,33 @@ const steps = [
   }
   .sub-title:first-of-type {
     margin-top: 0;
+  }
+
+  /* 主な設備（事業所の特徴の下。site.ts の equipment が [] のときは出ません） */
+  .sub-title.equipment-title {
+    margin-top: clamp(40px, 5vw, 56px);
+    margin-bottom: 20px;
+  }
+  .equipment {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .equipment__item {
+    height: 100%;
+    padding: 20px clamp(20px, 2.6vw, 28px);
+    border: 1px solid var(--color-line);
+    border-top: 2px solid var(--accent);
+    background: #ffffff;
+  }
+  .equipment__name {
+    margin: 0 0 0.4em;
+    color: var(--accent-dark);
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .equipment__item > :global(p:last-child) {
+    margin-bottom: 0;
   }
 
   /* ご利用までの流れ（縦に並ぶ手順） */

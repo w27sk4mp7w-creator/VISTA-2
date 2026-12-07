@@ -1,0 +1,12 @@
+# さくらのレンタルサーバ用の設定です（README の「8-4. さくらのレンタルサーバで公開する」を参照）。
+# ほかのサービス（GitHub Pages・Cloudflare Pages・Netlify など）では使われません。
+
+# http:// で開かれたときは、同じページの https:// に移動します
+# （さくらのサポート情報「httpからhttpsへ転送したい」の書き方です）
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# ページが見つからないときは、このサイトの「ページが見つかりません」のページを出します
+# （サイトを、サーバーのいちばん上〈https://○○○/〉に置いているときの書き方です）
+ErrorDocument 404 /404.html

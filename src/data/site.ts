@@ -48,12 +48,11 @@ export const site = {
   /**
    * 公開するURL（https:// から）。決まると、サイトマップ・OGP（SNSで共有したときの表示）・
    * ページの正式なURLの情報が出力されます。
-   * 例：'https://www.○○○○.jp'
-   * GitHub Pages で独自ドメインを使わない場合：'https://ユーザー名.github.io/リポジトリ名'
-   * いまは GitHub Pages（このリポジトリの公開用のURL）にしています。
-   * 独自ドメインを取ったら、ここをそのURLに書きかえてください（README の「8. 公開」を参照）。
+   * 例：'https://www.○○○○.jp'（最後の / は付けません）
+   * いまは、さくらのレンタルサーバの初期ドメイン（taniguku.sakura.ne.jp）で公開しています（README の 8-4.）。
+   * 独自ドメイン（例：taniguku.jp）を取ったら、ここをそのURLに書きかえてください（README の 8-6.）。
    */
-  url: 'https://w27sk4mp7w-creator.github.io/VISTA-2',
+  url: 'https://taniguku.sakura.ne.jp',
 
   /**
    * 検索エンジン（Google など）にページを載せてよいか。

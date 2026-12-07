@@ -1,7 +1,15 @@
-# GitHub Pages に公開するための設定です（README の「8-4. GitHub Pages で公開する」を参照）。
-# main ブランチに保存（プッシュ）すると、サイトを作り直して自動で公開します。
-# 最初の1回だけ、リポジトリの「Settings」→「Pages」→「Source」を「GitHub Actions」にしてください。
-name: GitHub Pages に公開
+# ホームページを公開するための設定です（README の「8-4. さくらのレンタルサーバで公開する」を参照）。
+# main ブランチに保存（プッシュ・プルリクエストのマージ）すると、サイトを作り直して、
+# さくらのレンタルサーバへ自動でアップロードします。
+#
+# 最初の1回だけ、次の準備が必要です（くわしくは README の 8-4.）。
+#   1. さくら：サーバーパスワードを決め、「国外IPアドレスフィルター」を無効にする
+#   2. GitHub：「Settings」→「Environments」に「sakura」を作り、main だけで使えるようにして、
+#      サーバーパスワードを SAKURA_FTP_PASSWORD という名前で登録する
+#
+# さくらへのアップロードがうまくいったら、前の住所（GitHub Pages）には、
+# 新しい住所へ移動するだけのページを置きます。
+name: ホームページを公開
 
 on:
   push:
@@ -10,16 +18,19 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: false
 
 jobs:
-  build:
+  sakura:
+    name: さくらのレンタルサーバに公開
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment:
+      name: sakura
+      url: https://taniguku.sakura.ne.jp/
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -28,13 +39,29 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: lftp（FTP の道具）を入れる
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: さくらにアップロード
+        env:
+          # 契約時のメールの「FTPソフト接続情報」の値です
+          FTP_HOST: taniguku.sakura.ne.jp
+          FTP_USER: taniguku
+          FTP_DIR: www
+          LFTP_PASSWORD: ${{ secrets.SAKURA_FTP_PASSWORD }}
+        run: bash scripts/deploy-sakura.sh
+      - name: 前の住所（GitHub Pages）に置く、移動のページを作る
+        run: node scripts/pages-redirect.mjs dist pages-redirect
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: pages-redirect
 
-  deploy:
-    needs: build
+  pages:
+    name: 前の住所から新しい住所へ移動させる
+    needs: sakura
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

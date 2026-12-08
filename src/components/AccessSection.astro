@@ -27,7 +27,7 @@ const hasMap = Boolean(mapEmbedSrc(raw)) || isTbd(raw);
     <SectionHead id={`${id}-title`} title="アクセス" />
     <div class:list={['access', { 'access--with-map': hasMap }]}>
       <div class="access__info">
-        <InfoTable caption={`${office.name}の所在地と交通`}>
+        <InfoTable caption={`${office.name}の所在地と連絡先`}>
           <InfoRow label="住所">
             <Address postalCode={office.postalCode} address={office.address} stacked />
           </InfoRow>

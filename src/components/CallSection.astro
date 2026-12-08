@@ -1,8 +1,10 @@
 ---
 /**
  * ページの最後に置く「お電話でのお問い合わせ」の欄（事業所のページで使います）。
+ * 電話の受付時間（site.ts の phoneHours）が '' の事業所では、受付時間の行を出しません。
  */
 import type { Office } from '../data/types.ts';
+import { isEmpty } from '../lib/tbd.ts';
 import PhoneButton from './PhoneButton.astro';
 import Val from './Val.astro';
 
@@ -22,9 +24,13 @@ const { office, heading, label = '電話する', text, id = 'call' } = Astro.pro
       <h2 id={`${id}-title`} class="cta-box__title">{heading}</h2>
       {text && <p>{text}</p>}
       <PhoneButton phone={office.phone} label={label} name={office.name} large />
-      <p class="cta-box__note">
-        電話の受付時間：<Val v={office.phoneHours} />
-      </p>
+      {
+        !isEmpty(office.phoneHours) && (
+          <p class="cta-box__note">
+            電話の受付時間：<Val v={office.phoneHours} />
+          </p>
+        )
+      }
       <slot />
     </div>
   </div>

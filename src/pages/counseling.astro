@@ -5,7 +5,8 @@
  * ※ 医療行為ではないことを前提にしています。
  *   「治療」「診断」「○○が治る」といった言葉は使わないでください。
  * ※ 心身の状態は要配慮個人情報にあたるため、相談内容を書き込むフォームは置きません。
- *   お問い合わせは、電話または予約用の連絡先だけにしています。
+ *   お問い合わせは、電話（と、site.ts の reservationContact に書いた予約用の連絡先）だけにしています。
+ * ※ 「緊急のときは」の欄の相談先は、site.ts の emergency に書いています（公式のページで確かめた番号です）。
  * 事実情報は src/data/site.ts の「■ そめかわメンタルカウンセリング」から読み込んでいます。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -21,11 +22,17 @@ import PageToc from '../components/PageToc.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import PhoneButton from '../components/PhoneButton.astro';
 import PhoneLink from '../components/PhoneLink.astro';
+import Phrase from '../components/Phrase.astro';
 import PhotoGallery from '../components/PhotoGallery.astro';
 import SectionHead from '../components/SectionHead.astro';
 import { counseling as office } from '../data/site.ts';
 import { localBusinessJsonLd } from '../lib/jsonld.ts';
+import { readyPhotos } from '../lib/photos.ts';
 import { officeDescription, officeTitle } from '../lib/seo.ts';
+import { isEmpty } from '../lib/tbd.ts';
+
+/** 予約用の連絡先（電話以外）があるか */
+const hasReservationContact = !isEmpty(office.reservationContact);
 ---
 <BaseLayout
   title={officeTitle(office)}
@@ -48,7 +55,33 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
           <Icon name="alert" size={28} />
           緊急のときは
         </h2>
-        <Paragraphs text={office.emergencyNotice} />
+        <Paragraphs text={office.emergency.lead} />
+        {
+          office.emergency.contacts.length > 0 && (
+            <ul class="emergency__list">
+              {office.emergency.contacts.map((contact) => (
+                <li class="emergency__item">
+                  <p class="emergency__when">{contact.when}</p>
+                  <p class="emergency__name">
+                    <Phrase text={contact.name} />
+                  </p>
+                  <p class="emergency__phone">
+                    <span>電話</span>
+                    <PhoneLink phone={contact.phone} name={contact.name} />
+                  </p>
+                  <p class="emergency__hours-title">受付時間</p>
+                  <ul class="emergency__hours">
+                    {contact.hours.map((h) => (
+                      <li>
+                        <Phrase text={h.days} sentence /> <span class="emergency__time">{h.time}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          )
+        }
       </div>
     </div>
   </section>
@@ -59,7 +92,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
       { id: 'qualifications', label: '相談員の資格' },
       { id: 'fee', label: '料金・営業時間' },
       { id: 'reservation', label: 'ご予約の方法' },
-      { id: 'photos', label: '相談室の様子' },
+      ...(readyPhotos(office.photos).length > 0 ? [{ id: 'photos', label: '相談室の様子' }] : []),
       { id: 'access', label: 'アクセス' },
     ]}
   />
@@ -117,7 +150,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
       <div class="box text-block privacy-note">
         <h3 class="box-title">ご相談の内容について</h3>
         <p>
-          心身の状態などのご相談の内容は、とても大切な個人情報です。そのため、このサイトには、ご相談の内容を書き込む欄（フォーム）を設けていません。お問い合わせ・ご予約は、お電話または予約用の連絡先でお願いいたします。
+          心身の状態などのご相談の内容は、とても大切な個人情報です。そのため、このサイトには、ご相談の内容を書き込む欄（フォーム）を設けていません。お問い合わせ・ご予約は、{hasReservationContact ? 'お電話または予約用の連絡先で' : 'お電話で'}お願いいたします。
         </p>
       </div>
     </div>
@@ -155,6 +188,72 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
   }
   .emergency > :global(p:last-child) {
     margin-bottom: 0;
+  }
+  /* 公的な相談先の一覧 */
+  .emergency__list {
+    list-style: none;
+    margin: 1.2em 0 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .emergency__item {
+    padding: 14px 18px;
+    border: 1px solid #e6c4c4;
+    background: #ffffff;
+  }
+  .emergency__item p {
+    margin: 0;
+  }
+  .emergency__item .emergency__when {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 0 0.7em;
+    background: #8f1d1d;
+    color: #ffffff;
+    font-size: 0.9375rem;
+    letter-spacing: 0.06em;
+  }
+  .emergency__name {
+    font-weight: 600;
+  }
+  .emergency__phone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.6em;
+  }
+  .emergency__phone :global(.phone-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 1.3rem;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+  .emergency__item .emergency__hours-title {
+    margin-top: 4px;
+    font-size: 0.9375rem;
+    color: var(--color-muted);
+  }
+  .emergency__hours {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  /* 時間（17:00〜翌朝9:00 など）は、途中で改行しないようにします */
+  .emergency__time {
+    white-space: nowrap;
+  }
+  .emergency :global(p) {
+    word-break: auto-phrase;
+  }
+  @media (min-width: 768px) {
+    .emergency__list {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
   }
   .box-title {
     font-size: 1.15rem;

@@ -27,6 +27,8 @@ import PhotoGallery from '../components/PhotoGallery.astro';
 import SectionHead from '../components/SectionHead.astro';
 import { houmon as office } from '../data/site.ts';
 import { localBusinessJsonLd } from '../lib/jsonld.ts';
+import { url } from '../lib/links.ts';
+import { readyPhotos } from '../lib/photos.ts';
 import { officeDescription, officeTitle } from '../lib/seo.ts';
 import { isEmpty } from '../lib/tbd.ts';
 
@@ -39,6 +41,8 @@ const hasFee = !isEmpty(office.fee);
 const insuranceLabel =
   hasInsurance && hasFee ? '医療保険の取り扱い・料金' : hasInsurance ? '医療保険の取り扱い' : '料金';
 const insuranceId = hasInsurance ? 'insurance' : 'fee';
+/** 施術日・施術時間を表で出すか（hours が [] のときは、表のかわりに hoursText の文を出します） */
+const hasHoursTable = office.hours.length > 0;
 ---
 <BaseLayout
   title={officeTitle(office)}
@@ -62,14 +66,14 @@ const insuranceId = hasInsurance ? 'insurance' : 'fee';
       { id: 'about', label: '訪問による施術について' },
       { id: 'hours', label: '施術日・施術時間' },
       ...(hasInsurance || hasFee ? [{ id: insuranceId, label: insuranceLabel }] : []),
-      ...(office.photos.length > 0 ? [{ id: 'photos', label: '訪問の様子' }] : []),
+      ...(readyPhotos(office.photos).length > 0 ? [{ id: 'photos', label: '訪問の様子' }] : []),
     ]}
   />
 
   <section id="about" class="section" aria-labelledby="about-title">
     <div class="container">
       <SectionHead id="about-title" title="訪問による施術について" />
-      <InfoTable caption={`${office.name}の業務の種類・施術者・訪問する地域・予約`}>
+      <InfoTable caption={`${office.name}の訪問による施術について`}>
         <InfoRow label="業務の種類" value={office.services} />
         <InfoRow label="施術者" value={office.practitioners} />
         <InfoRow label="訪問する地域" value={office.visitArea} />
@@ -84,11 +88,27 @@ const insuranceId = hasInsurance ? 'insurance' : 'fee';
   <section id="hours" class="section section--soft" aria-labelledby="hours-title">
     <div class="container">
       <SectionHead id="hours-title" title="施術日・施術時間" />
-      <HoursTable rows={office.hours} caption="施術時間と施術する曜日" openLabel="施術" closedLabel="休み" />
-      <InfoTable caption="休みと補足">
-        <InfoRow label="休み" value={office.closedDays} />
-        <InfoRow label="補足" value={office.hoursNote} />
-      </InfoTable>
+      {
+        hasHoursTable ? (
+          <>
+            <HoursTable rows={office.hours} caption="施術時間と施術する曜日" openLabel="施術" closedLabel="休み" />
+            <InfoTable caption="休みと補足">
+              <InfoRow label="休み" value={office.closedDays} />
+              <InfoRow label="補足" value={office.hoursNote} />
+            </InfoTable>
+          </>
+        ) : (
+          <div class="box text-block hours-text">
+            <Paragraphs text={office.hoursText} />
+            {office.hoursLink && (
+              <p class="hours-text__link">
+                <a href={url(office.hoursLink.href)}>{office.hoursLink.label}</a>
+              </p>
+            )}
+            <Paragraphs text={office.hoursNote} />
+          </div>
+        )
+      }
     </div>
   </section>
 
@@ -120,5 +140,14 @@ const insuranceId = hasInsurance ? 'insurance' : 'fee';
 <style>
   .box + :global(.info-table) {
     margin-top: 24px;
+  }
+  .hours-text > :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .hours-text__link a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
   }
 </style>

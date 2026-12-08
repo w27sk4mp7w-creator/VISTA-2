@@ -12,9 +12,12 @@
  */
 export type Text = string | readonly string[];
 
-/** 写真。src が '' のあいだは、写真の位置に「写真を準備中です」の枠と説明が表示されます。 */
+/**
+ * 写真。src が '' の写真（まだ撮っていない写真）は、ページには出ません。
+ * （撮影が必要な写真として、TODO.md に一覧が出ます）
+ */
 export interface Photo {
-  /** 準備中の枠に表示する説明（例：外観写真） */
+  /** 写真の名前（例：外観写真）。「様子」の欄では、写真の下に出ます */
   label: string;
   /** 撮影のポイント（TODO.md の「撮影が必要な写真」に出ます） */
   note: string;
@@ -134,8 +137,23 @@ export interface Counseling extends OfficeBase {
   reservationMethod: Text;
   /** 予約用の連絡先（電話以外にある場合）。ない場合は '' */
   reservationContact: string;
-  /** 緊急時の案内 */
-  emergencyNotice: Text;
+  /** 緊急時の案内（最初に出す文と、公的な相談先） */
+  emergency: {
+    lead: Text;
+    contacts: EmergencyContact[];
+  };
+}
+
+/** 緊急時の相談先（カウンセリングのページの「緊急のときは」の欄） */
+export interface EmergencyContact {
+  /** どんなときの窓口か（例：夜間・休日） */
+  when: string;
+  /** 窓口の名前 */
+  name: string;
+  /** 電話番号 */
+  phone: string;
+  /** 受付時間（曜日と時間を1行ずつ） */
+  hours: { days: string; time: string }[];
 }
 
 /**
@@ -148,6 +166,10 @@ export interface Houmon extends OfficeBase {
   services: string;
   /** 施術者（資格と氏名。例：はり師・きゅう師・あん摩マッサージ指圧師　氏名） */
   practitioners: Text;
+  /** 施術日・施術時間の表（hours）のかわりに出す文。hours が [] のときだけ出ます */
+  hoursText: Text;
+  /** hoursText の下に出すリンク。出さないときは null */
+  hoursLink: { label: string; href: string } | null;
   /** 訪問する地域 */
   visitArea: string;
   /** 予約について */

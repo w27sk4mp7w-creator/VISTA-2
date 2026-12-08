@@ -31,14 +31,17 @@ interface Props {
   call?: { phone: string; name: string };
   /** 構造化データ（確定した情報だけ。なければ null） */
   jsonLd?: Record<string, unknown> | null;
+  /** このページだけ、検索結果に出さない（「ページが見つかりません」のページで使います） */
+  noindex?: boolean;
 }
 
-const { title, fullTitle = false, description, path, theme, call, jsonLd } = Astro.props;
+const { title, fullTitle = false, description, path, theme, call, jsonLd, noindex = false } = Astro.props;
 
 // タイトル・説明文には「要確認」の目印を出さない
 const pageTitle = stripTbd(fullTitle ? title : `${title}｜${site.name}`);
 const pageDescription = stripTbd(description);
-const canonical = absoluteUrl(path);
+// 検索結果に出さないページには、正式なURL（canonical）も付けません
+const canonical = noindex ? undefined : absoluteUrl(path);
 const ogImage = absoluteUrl('/og-image.png');
 const callTarget = call ?? { phone: company.phone, name: company.name };
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : '';
@@ -50,7 +53,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : ''
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
-    {!site.allowIndexing && <meta name="robots" content="noindex, nofollow" />}
+    {(!site.allowIndexing || noindex) && <meta name="robots" content="noindex, nofollow" />}
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="format-detection" content="telephone=no" />
     <meta name="theme-color" content="#ffffff" />

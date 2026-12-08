@@ -77,7 +77,39 @@ export function sentenceSegments(text: string): string[] {
     }
   }
   if (carry) out.push(carry);
-  return out;
+  return keepShortParens(out);
+}
+
+/** かっこ書きを1つにまとめる長さの上限（文字数） */
+const MAX_PAREN = 12;
+
+/**
+ * 短いかっこ書き（例：（遠隔地を除く）、（個浴））は、途中で改行しないように1つにまとめます。
+ *   例：西宮市 / （遠隔地を / 除く） → 西宮市 / （遠隔地を除く）
+ * 長いかっこ書きは、そのまま（途中でも改行できるように）しておきます。
+ */
+function keepShortParens(segments: string[]): string[] {
+  const result: string[] = [];
+  let group: string[] | null = null;
+  for (const seg of segments) {
+    if (group) {
+      group.push(seg);
+      if (/[）)]/.test(seg)) {
+        const joined = group.join('');
+        if ([...joined].length <= MAX_PAREN) result.push(joined);
+        else result.push(...group);
+        group = null;
+      }
+      continue;
+    }
+    if (/^[（(]/.test(seg) && !/[）)]/.test(seg)) {
+      group = [seg];
+      continue;
+    }
+    result.push(seg);
+  }
+  if (group) result.push(...group);
+  return result;
 }
 
 /**

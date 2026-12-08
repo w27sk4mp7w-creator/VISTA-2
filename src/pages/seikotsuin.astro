@@ -22,7 +22,12 @@ import PhotoGallery from '../components/PhotoGallery.astro';
 import SectionHead from '../components/SectionHead.astro';
 import { seikotsuin as office } from '../data/site.ts';
 import { localBusinessJsonLd } from '../lib/jsonld.ts';
+import { readyPhotos } from '../lib/photos.ts';
 import { officeDescription, officeTitle } from '../lib/seo.ts';
+import { isEmpty } from '../lib/tbd.ts';
+
+/** 健康保険の取り扱いの説明（insuranceNote）があるか。'' のときは欄ごと出しません */
+const hasInsurance = !isEmpty(office.insuranceNote);
 ---
 <BaseLayout
   title={officeTitle(office)}
@@ -41,8 +46,8 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
   <PageToc
     items={[
       { id: 'hours', label: '施術時間・休診日' },
-      { id: 'insurance', label: '健康保険の取り扱い' },
-      { id: 'photos', label: '院内の様子' },
+      ...(hasInsurance ? [{ id: 'insurance', label: '健康保険の取り扱い' }] : []),
+      ...(readyPhotos(office.photos).length > 0 ? [{ id: 'photos', label: '院内の様子' }] : []),
       { id: 'access', label: 'アクセス' },
     ]}
   />
@@ -53,7 +58,7 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
 
       <HoursTable rows={office.hours} caption="施術時間と受付する曜日" openLabel="受付" closedLabel="休診" />
 
-      <InfoTable caption="休診日と予約">
+      <InfoTable caption="休診日と補足">
         <InfoRow label="休診日" value={office.closedDays} />
         <InfoRow label="予約" value={office.reservation} />
         <InfoRow label="補足" value={office.hoursNote} />
@@ -61,14 +66,18 @@ import { officeDescription, officeTitle } from '../lib/seo.ts';
     </div>
   </section>
 
-  <section id="insurance" class="section section--soft" aria-labelledby="insurance-title">
-    <div class="container">
-      <SectionHead id="insurance-title" title="健康保険の取り扱いについて" />
-      <div class="box text-block">
-        <Paragraphs text={office.insuranceNote} />
-      </div>
-    </div>
-  </section>
+  {
+    hasInsurance && (
+      <section id="insurance" class="section section--soft" aria-labelledby="insurance-title">
+        <div class="container">
+          <SectionHead id="insurance-title" title="健康保険の取り扱いについて" />
+          <div class="box text-block">
+            <Paragraphs text={office.insuranceNote} />
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   <PhotoGallery title="院内の様子" photos={office.photos} />
 

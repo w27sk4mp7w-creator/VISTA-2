@@ -1,10 +1,12 @@
 ---
 /**
  * 事業所のページの上部（事業所名・ひとことの説明・ボタン・写真・電話／休み／住所のまとめ）。
- * 写真は src/data/site.ts の各事業所の mainPhoto です（まだないときは「写真を準備中です」の枠）。
+ * 写真は src/data/site.ts の各事業所の mainPhoto です。
+ * 写真がまだない（src が ''）事業所では、写真の場所をつくらず、文字だけを横に広く並べます。
  * 住所を出さない訪問の事業所（address が ''）では、住所のかわりに「訪問する地域」を出します。
  */
 import type { Office } from '../data/types.ts';
+import { hasPhoto } from '../lib/photos.ts';
 import { isEmpty } from '../lib/tbd.ts';
 import Address from './Address.astro';
 import Icon from './Icon.astro';
@@ -18,6 +20,7 @@ interface Props {
 }
 const { office } = Astro.props;
 const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
+const withPhoto = hasPhoto(office.mainPhoto);
 /** 3つ目に出す項目（住所、または訪問する地域） */
 const place =
   !isEmpty(office.address)
@@ -28,7 +31,7 @@ const place =
 ---
 <section class="page-hero">
   <div class="page-hero__top">
-    <div class="container page-hero__inner">
+    <div class:list={['container', 'page-hero__inner', { 'page-hero__inner--text-only': !withPhoto }]}>
       <div class="page-hero__text">
         <h1 class="page-hero__title"><Phrase text={office.name} /></h1>
         <p class="page-hero__tagline"><Val v={office.tagline} /></p>
@@ -37,9 +40,13 @@ const place =
         </div>
         <slot />
       </div>
-      <div class="page-hero__visual">
-        <PhotoFrame photo={office.mainPhoto} eager sizes="(min-width: 1200px) 560px, (min-width: 1024px) 46vw, 100vw" />
-      </div>
+      {
+        withPhoto && (
+          <div class="page-hero__visual">
+            <PhotoFrame photo={office.mainPhoto} eager sizes="(min-width: 1200px) 560px, (min-width: 1024px) 46vw, 100vw" />
+          </div>
+        )
+      }
     </div>
   </div>
   <div class="container">
@@ -128,9 +135,6 @@ const place =
   .page-hero__actions {
     margin-top: 32px;
   }
-  .page-hero__visual :global(.photo-placeholder) {
-    background: #ffffff;
-  }
 
   /* 電話・休み・住所のまとめ */
   .quick-info {
@@ -215,6 +219,13 @@ const place =
     .page-hero__inner {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 72px;
+    }
+    /* 写真がないときは、文字だけを横に広く並べます */
+    .page-hero__inner--text-only {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .page-hero__inner--text-only .page-hero__text {
+      max-width: 760px;
     }
   }
 </style>

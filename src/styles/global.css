@@ -185,6 +185,12 @@ th {
 .section--soft {
   background: var(--color-bg-soft);
 }
+/* 同じ背景の欄が続くとき（写真のない「様子」の欄など、中身のない欄を出さなかったとき）は、
+   あいだが空きすぎないように、後ろの欄の上の余白をなくします */
+.section:not(.section--soft):not(.cta-band) + .section:not(.section--soft):not(.cta-band),
+.section--soft + .section--soft {
+  padding-top: 0;
+}
 
 /* セクションの見出し（SectionHead 部品で使います）
    見出しの下に細い線を引き、その左端だけを紺色の太い線にしています。 */

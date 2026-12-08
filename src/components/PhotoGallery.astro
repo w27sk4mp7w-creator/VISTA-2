@@ -2,9 +2,10 @@
 /**
  * 写真を並べる欄（事業所の様子など）。
  * ここには、事業所で実際に撮った写真だけを入れます（フリー素材の写真は使いません）。
- * 写真がまだないところには、「写真を準備中です」の枠が表示されます。
+ * 写真のファイルが入っていない（src が ''）ものは出しません。1枚もないときは、欄ごと出しません。
  */
 import type { Photo } from '../data/types.ts';
+import { readyPhotos } from '../lib/photos.ts';
 import PhotoFrame from './PhotoFrame.astro';
 import SectionHead from './SectionHead.astro';
 
@@ -14,17 +15,18 @@ interface Props {
   id?: string;
 }
 const { title, photos, id = 'photos' } = Astro.props;
+const shown = readyPhotos(photos);
 ---
 {
-  photos.length > 0 && (
+  shown.length > 0 && (
     <section id={id} class="section section--soft" aria-labelledby={`${id}-title`}>
       <div class="container">
         <SectionHead id={`${id}-title`} title={title} />
         <div class="grid grid--2">
-          {photos.map((photo) => (
+          {shown.map((photo) => (
             <figure class="gallery-item">
               <PhotoFrame photo={photo} />
-              {photo.src.trim() !== '' && <figcaption>{photo.label}</figcaption>}
+              <figcaption>{photo.label}</figcaption>
             </figure>
           ))}
         </div>

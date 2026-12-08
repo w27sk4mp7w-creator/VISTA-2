@@ -1,6 +1,6 @@
 ---
 /**
- * お問い合わせのページ（事業所ごとの電話番号と受付時間の一覧）
+ * お問い合わせのページ（事業所ごとの電話番号・受付時間・住所などの一覧。受付時間は、site.ts の phoneHours が入っている事業所だけに出ます）
  * フォームは置いていません。フォームを後で足す方法は README.md をご覧ください。
  * 電話番号・受付時間は src/data/site.ts から読み込んでいます。
  */
@@ -19,7 +19,7 @@ import { isEmpty } from '../lib/tbd.ts';
 ---
 <BaseLayout
   title="お問い合わせ"
-  description={`${company.name}の各事業所の電話番号と受付時間の一覧です。`}
+  description={`${company.name}の各事業所のお問い合わせ先（電話番号など）の一覧です。`}
   path="/contact/"
 >
   <PageHeader title="お問い合わせ" lead="お問い合わせは、各事業所へお電話でお願いいたします。" />
@@ -34,12 +34,14 @@ import { isEmpty } from '../lib/tbd.ts';
               <h3 class="contact-card__name"><Phrase text={office.name} /></h3>
               <PhoneButton phone={office.phone} name={office.name} block />
               <dl class="contact-card__info">
-                <div>
-                  <dt>受付時間</dt>
-                  <dd>
-                    <Val v={office.phoneHours} />
-                  </dd>
-                </div>
+                {!isEmpty(office.phoneHours) && (
+                  <div>
+                    <dt>受付時間</dt>
+                    <dd>
+                      <Val v={office.phoneHours} />
+                    </dd>
+                  </div>
+                )}
                 {!isEmpty(office.fax) && (
                   <div>
                     <dt>FAX</dt>

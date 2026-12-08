@@ -7,6 +7,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import type { DayService } from '../data/types.ts';
 import { localBusinessJsonLd } from '../lib/jsonld.ts';
+import { readyPhotos } from '../lib/photos.ts';
 import { officeDescription, officeTitle } from '../lib/seo.ts';
 import { isEmpty } from '../lib/tbd.ts';
 import AccessSection from './AccessSection.astro';
@@ -71,7 +72,7 @@ const steps = [
       { id: 'info', label: '営業日・ご利用の案内' },
       { id: 'fee', label: '料金' },
       { id: 'flow', label: 'ご利用までの流れ' },
-      { id: 'photos', label: '施設の様子' },
+      ...(readyPhotos(office.photos).length > 0 ? [{ id: 'photos', label: '施設の様子' }] : []),
       { id: 'access', label: 'アクセス' },
     ]}
   />
@@ -184,10 +185,14 @@ const steps = [
         <p class="lead">介護保険の自己負担割合により異なります。詳しくはお問い合わせください。</p>
         <p class="note">自己負担割合：介護保険のサービスを利用したときに、ご本人が負担する割合のことです。</p>
       </div>
-      <div class="box text-block">
-        <h3 class="fee-table-title">料金表</h3>
-        <Paragraphs text={office.feeTable} />
-      </div>
+      {
+        !isEmpty(office.feeTable) && (
+          <div class="box text-block">
+            <h3 class="fee-table-title">料金表</h3>
+            <Paragraphs text={office.feeTable} />
+          </div>
+        )
+      }
     </div>
   </section>
 

@@ -3,6 +3,8 @@
  * 採用情報のページ
  * 職種のカード・外部の求人票へのリンク・「外国籍の方の応募も歓迎します」の表示は、
  * src/data/site.ts の「■ 採用情報」で増やしたり、切り替えたりできます。
+ * 募集している職種がない（jobs が []）ときは、「現在、募集中の職種はありません。」と表示します。
+ * 外部の求人票へのリンク（externalLinks）が [] のとき、写真（photos）が入っていないときは、その欄を出しません。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactBand from '../components/ContactBand.astro';
@@ -16,10 +18,16 @@ import SectionHead from '../components/SectionHead.astro';
 import Val from '../components/Val.astro';
 import { company, recruit } from '../data/site.ts';
 import { isSet } from '../lib/tbd.ts';
+
+const hasJobs = recruit.jobs.length > 0;
 ---
 <BaseLayout
   title="採用情報"
-  description={`${company.name}の採用情報です。募集している職種、勤務地、雇用形態、給与、勤務時間、応募方法をご案内します。`}
+  description={
+    hasJobs
+      ? `${company.name}の採用情報です。募集している職種、勤務地、雇用形態、給与、勤務時間、応募方法をご案内します。`
+      : `${company.name}の採用情報です。募集の状況と、採用についてのお問い合わせ先をご案内します。`
+  }
   path="/recruit/"
 >
   <PageHeader title="採用情報" />
@@ -27,7 +35,7 @@ import { isSet } from '../lib/tbd.ts';
   <section class="section" aria-labelledby="message-title">
     <div class="container">
       <h2 id="message-title" class="sr-only">はじめに</h2>
-      <div class="text-block">
+      <div class="text-block recruit-message">
         <Paragraphs text={recruit.message} class="lead" />
       </div>
       {
@@ -42,8 +50,8 @@ import { isSet } from '../lib/tbd.ts';
     <div class="container">
       <SectionHead id="jobs-title" title="募集している職種" />
       {
-        recruit.jobs.length === 0 ? (
-          <p>現在募集している職種はありません。</p>
+        !hasJobs ? (
+          <p class="jobs-empty">現在、募集中の職種はありません。</p>
         ) : (
           <div class="grid grid--2">
             {recruit.jobs.map((job) => (
@@ -97,13 +105,25 @@ import { isSet } from '../lib/tbd.ts';
   <PhotoGallery title="職場の様子" photos={recruit.photos} />
 
   <ContactBand
-    title="応募・お問い合わせ"
-    text="応募の方法は、各職種の「応募方法」をご覧ください。採用についてのご質問は、お問い合わせのページにある連絡先へお願いいたします。"
+    title={hasJobs ? '応募・お問い合わせ' : '採用についてのお問い合わせ'}
+    text={
+      hasJobs
+        ? '応募の方法は、各職種の「応募方法」をご覧ください。採用についてのご質問は、お問い合わせのページにある連絡先へお願いいたします。'
+        : '採用についてのご質問は、お問い合わせのページにある連絡先へお願いいたします。'
+    }
     label="お問い合わせ先を見る"
   />
 </BaseLayout>
 
 <style>
+  /* はじめの文章は、言葉の切れ目で改行します（対応していないブラウザでは、ふつうの改行のままです） */
+  .recruit-message :global(p) {
+    word-break: auto-phrase;
+  }
+  .jobs-empty {
+    margin: 0;
+    font-size: 1.15rem;
+  }
   .welcome {
     font-weight: 600;
     font-size: 1.2rem;

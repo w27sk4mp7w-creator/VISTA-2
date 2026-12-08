@@ -1,10 +1,12 @@
 ---
 /**
  * トップページの事業所カード（写真・名前・ひとことの説明・電話・所在地・休み・詳しく見るボタン）。
- * 写真は src/data/site.ts の各事業所の mainPhoto です（まだないときは「写真を準備中です」の枠）。
+ * 写真は src/data/site.ts の各事業所の mainPhoto です。
+ * 写真がまだない（src が ''）事業所では、写真の場所に、紺色の板と事業の種類（例：訪問鍼灸マッサージ）を出します。
  */
 import type { Office } from '../data/types.ts';
 import { url } from '../lib/links.ts';
+import { hasPhoto } from '../lib/photos.ts';
 import { hasTbd, isEmpty } from '../lib/tbd.ts';
 import Icon from './Icon.astro';
 import PhoneLink from './PhoneLink.astro';
@@ -17,14 +19,30 @@ interface Props {
 }
 const { office } = Astro.props;
 const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
+const withPhoto = hasPhoto(office.mainPhoto);
+/** 写真がないときに、紺色の板に出す事業の種類 */
+const KIND: Record<Office['type'], string> = {
+  seikotsuin: '整骨院',
+  houmon: '訪問鍼灸マッサージ',
+  dayservice: 'デイサービス',
+  counseling: 'メンタルカウンセリング',
+};
 ---
 <article class="office-card" data-theme={office.theme}>
   <div class="office-card__media">
-    <PhotoFrame
-      photo={office.mainPhoto}
-      ratio="16 / 10"
-      sizes="(min-width: 1200px) 560px, (min-width: 768px) 50vw, 100vw"
-    />
+    {
+      withPhoto ? (
+        <PhotoFrame
+          photo={office.mainPhoto}
+          ratio="16 / 10"
+          sizes="(min-width: 1200px) 560px, (min-width: 768px) 50vw, 100vw"
+        />
+      ) : (
+        <div class="office-card__panel" aria-hidden="true">
+          <span class="office-card__kind">{KIND[office.type]}</span>
+        </div>
+      )
+    }
   </div>
   <div class="office-card__body">
     <h3 class="office-card__name"><Phrase text={office.name} /></h3>
@@ -48,7 +66,7 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
         office.type === 'houmon' && (
           <div>
             <dt><Icon name="map" size={18} /><span>訪問</span></dt>
-            <dd><Val v={office.visitArea} /></dd>
+            <dd>{hasTbd(office.visitArea) ? <Val v={office.visitArea} /> : <Phrase text={office.visitArea} sentence />}</dd>
           </div>
         )
       }
@@ -82,6 +100,34 @@ const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
   }
   .office-card:hover {
     border-color: var(--accent);
+  }
+  /* 写真がないときの紺色の板（事業の種類を、細い金色の線ではさんで出します） */
+  .office-card__panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 10;
+    padding: 16px;
+    background: var(--color-brand-dark);
+    color: var(--color-on-dark);
+  }
+  .office-card__kind {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    font-size: 1.3rem;
+    letter-spacing: 0.2em;
+    text-align: center;
+    /* 字間の分だけ右にずれて見えないように */
+    padding-left: 0.2em;
+  }
+  .office-card__kind::before,
+  .office-card__kind::after {
+    content: "";
+    width: 40px;
+    height: 1px;
+    background: #c9ad6a;
   }
   .office-card__body {
     display: flex;

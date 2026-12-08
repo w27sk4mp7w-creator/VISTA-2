@@ -154,7 +154,8 @@ function render(markers, photos) {
   out.push('## 2. 撮影が必要な写真');
   out.push('');
   out.push('人物の素材写真、AIで作った顔写真、「スタッフ」に見せかけた画像は使いません。実際の事業所で撮影した写真だけを使います。  ');
-  out.push('撮影した写真は `src/assets/photos/` に入れ、`src/data/site.ts` のその写真の `src`（ファイル名）と `alt`（写真の内容の説明）を書き換えてください。');
+  out.push('撮影した写真は `src/assets/photos/` に入れ、`src/data/site.ts` のその写真の `src`（ファイル名）と `alt`（写真の内容の説明）を書き換えてください。  ');
+  out.push('まだ撮影していない写真は、ページには出していません（「準備中」の枠も出しません）。ファイル名を書くと、その写真が出るようになります。');
   out.push('');
   if (photos.needed.length === 0) {
     out.push('撮影が必要な写真はありません。');

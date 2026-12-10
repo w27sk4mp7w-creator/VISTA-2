@@ -135,8 +135,6 @@ html {
   text-size-adjust: 100%;
   /* 太い字は機器の文字で出し、斜めの字（日本語にはありません）は作らせない */
   font-synthesis: weight;
-  /* スクロールバーの分の幅をいつも空けておき、ページを移ったときに横にずれないようにする */
-  scrollbar-gutter: stable;
 }
 
 body {
@@ -886,9 +884,6 @@ a.tel {
   .page-toc,
   .breadcrumb {
     display: none !important;
-  }
-  html {
-    scrollbar-gutter: auto;
   }
   body,
   body.has-call-bar {

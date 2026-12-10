@@ -1,13 +1,19 @@
 ---
 /**
- * 会社概要・採用情報など、事業所以外のページの上部（紺色の帯に、見出しと説明）。
+ * 会社概要・採用情報など、事業所以外のページの上部（現在の位置・見出し・説明）。
  */
+import Breadcrumb from './Breadcrumb.astro';
+
 interface Props {
   title: string;
   lead?: string;
+  /** 現在の位置（トップ ＞ ○○）を出すか（「ページが見つかりません」のページでは false にします） */
+  breadcrumb?: boolean;
 }
-const { title, lead } = Astro.props;
+const { title, lead, breadcrumb = true } = Astro.props;
 ---
+{breadcrumb && <Breadcrumb current={title} />}
+
 <section class="page-header">
   <div class="container page-header__inner">
     <h1 class="page-header__title">{title}</h1>

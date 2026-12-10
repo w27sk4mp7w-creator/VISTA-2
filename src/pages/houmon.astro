@@ -13,7 +13,6 @@
  * 事実情報は src/data/site.ts の「■ そめかわ訪問鍼灸マッサージ」から読み込んでいます。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumb from '../components/Breadcrumb.astro';
 import CallSection from '../components/CallSection.astro';
 import HoursTable from '../components/HoursTable.astro';
 import InfoRow from '../components/InfoRow.astro';
@@ -55,8 +54,6 @@ const hasHoursTable = office.hours.length > 0;
   call={{ phone: office.phone, name: office.name }}
   jsonLd={localBusinessJsonLd(office)}
 >
-  <Breadcrumb current={office.name} />
-
   <PageHero office={office}>
     <PhoneButton slot="actions" phone={office.phone} name={office.name} large />
   </PageHero>

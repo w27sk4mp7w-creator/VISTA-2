@@ -1,6 +1,6 @@
 ---
 /**
- * 事業所のページの上部（事業所名・ひとことの説明・ボタン・写真・電話／休み／住所のまとめ）。
+ * 事業所のページの上部（現在の位置・事業所名・ひとことの説明・ボタン・写真・電話／休み／住所のまとめ）。
  * 写真は src/data/site.ts の各事業所の mainPhoto です。
  * 写真がまだない（src が ''）事業所では、写真の場所をつくらず、文字だけを横に広く並べます。
  * 住所を出さない訪問の事業所（address が ''）では、住所のかわりに「訪問する地域」を出します。
@@ -9,6 +9,7 @@ import type { Office } from '../data/types.ts';
 import { hasPhoto } from '../lib/photos.ts';
 import { isEmpty } from '../lib/tbd.ts';
 import Address from './Address.astro';
+import Breadcrumb from './Breadcrumb.astro';
 import Icon from './Icon.astro';
 import PhoneLink from './PhoneLink.astro';
 import PhotoFrame from './PhotoFrame.astro';
@@ -29,6 +30,8 @@ const place =
       ? { label: '訪問する地域', isAddress: false, postalCode: '', value: office.visitArea }
       : null;
 ---
+<Breadcrumb current={office.name} />
+
 <section class="page-hero">
   <div class="page-hero__top">
     <div class:list={['container', 'page-hero__inner', { 'page-hero__inner--text-only': !withPhoto }]}>

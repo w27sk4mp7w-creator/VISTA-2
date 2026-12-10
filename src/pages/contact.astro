@@ -1,21 +1,56 @@
 ---
 /**
- * お問い合わせのページ（事業所ごとの電話番号・受付時間・住所などの一覧。受付時間は、site.ts の phoneHours が入っている事業所だけに出ます）
+ * お問い合わせのページ
+ * ・5つの事業所を、線で区切った1つの一覧（表のような並び）にしています。
+ *   1つの行が1つの事業所で、左から「事業所名」「電話」「受付時間・FAX・住所」「その事業所のページへのリンク」です。
+ *   受付時間は site.ts の phoneHours、FAX は fax が入っている事業所だけに出ます。
+ *   住所を出さない訪問の事業所は、かわりに訪問する地域を出します。
+ * ・その下に「会社へのお問い合わせ」と「お問い合わせフォームについて」を、枠をつけずに文章で出しています。
  * フォームは置いていません。フォームを後で足す方法は README.md をご覧ください。
  * 電話番号・受付時間は src/data/site.ts から読み込んでいます。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Address from '../components/Address.astro';
+import NoBreak from '../components/NoBreak.astro';
 import PageHeader from '../components/PageHeader.astro';
 import PhoneButton from '../components/PhoneButton.astro';
 import PhoneLink from '../components/PhoneLink.astro';
-import SectionHead from '../components/SectionHead.astro';
 import Phrase from '../components/Phrase.astro';
+import SectionHead from '../components/SectionHead.astro';
 import Val from '../components/Val.astro';
 import { company, offices } from '../data/site.ts';
 import { url } from '../lib/links.ts';
 import { hasPrivacyPage } from '../lib/pages.ts';
-import { isEmpty } from '../lib/tbd.ts';
+import { hasTbd, isEmpty } from '../lib/tbd.ts';
+
+/**
+ * 受付時間を「9:00〜12:00、」「15:00〜19:30」のまとまりに分けます。
+ * 画面がせまいときも、「15:00〜 / 19:30」のように時刻の途中では改行させないためです。
+ */
+const timeChunks = (value: string) => (hasTbd(value) ? [value] : value.split(/(?<=、)/));
+
+/**
+ * 事業所名を、最初の言葉（「そめかわ」「デイサービス」）と残りに分けます。
+ * 1行に入りきらないときは、そのあいだだけで改行します（例：そめかわ / メンタルカウンセリング）。
+ * ヘッダーのメニューの2行の名前と、同じ位置です。
+ */
+const LEADING_WORDS = ['そめかわ', 'デイサービス'];
+const splitName = (name: string): [string, string] => {
+  const lead = LEADING_WORDS.find((word) => name.startsWith(word) && name.length > word.length);
+  return lead ? [lead, name.slice(lead.length)] : [name, ''];
+};
+
+/** 「お問い合わせフォームについて」の文。この区切りの位置でだけ改行します（「フォー / ム」のような改行をさせないため） */
+const formNotice = [
+  'このサイトには、',
+  'お問い合わせ',
+  'フォーム',
+  '（入力欄）は',
+  'ありません。',
+  'お手数ですが、',
+  'お電話で',
+  'ご連絡ください。',
+];
 ---
 <BaseLayout
   title="お問い合わせ"
@@ -28,87 +63,119 @@ import { isEmpty } from '../lib/tbd.ts';
   <section class="section" aria-labelledby="offices-title">
     <div class="container">
       <SectionHead id="offices-title" title="事業所ごとのお問い合わせ先" />
-      <ul class="contact-list">
+      <ul class="rule-list directory">
         {
-          offices.map((office) => (
-            <li class="contact-card" data-theme={office.theme}>
-              <h3 class="contact-card__name"><Phrase text={office.name} /></h3>
-              <PhoneButton phone={office.phone} name={office.name} block />
-              <dl class="contact-card__info">
-                {!isEmpty(office.phoneHours) && (
-                  <div>
-                    <dt>受付時間</dt>
-                    <dd>
-                      <Val v={office.phoneHours} />
-                    </dd>
+          offices.map((office) => {
+            const [lead, rest] = splitName(office.name);
+            return (
+              <li class="directory__row" data-theme={office.theme}>
+                <div class="directory__head">
+                  <h3 class="directory__name">
+                    {rest ? (
+                      <>
+                        {lead}
+                        <wbr />
+                        {rest}
+                      </>
+                    ) : (
+                      <Phrase text={office.name} />
+                    )}
+                  </h3>
+                  <div class="directory__tel">
+                    <PhoneButton phone={office.phone} name={office.name} large />
                   </div>
-                )}
-                {!isEmpty(office.fax) && (
-                  <div>
-                    <dt>FAX</dt>
-                    <dd>
-                      <Val v={office.fax} />
-                    </dd>
-                  </div>
-                )}
-                {!isEmpty(office.address) ? (
-                  <div>
-                    <dt>住所</dt>
-                    <dd>
-                      <Address postalCode={office.postalCode} address={office.address} stacked />
-                    </dd>
-                  </div>
-                ) : (
-                  office.type === 'houmon' && (
-                    <div>
-                      <dt>訪問</dt>
-                      <dd>
-                        <Val v={office.visitArea} />
-                      </dd>
-                    </div>
-                  )
-                )}
-              </dl>
-              <a class="contact-card__link" href={url(office.path)}>
-                {office.name}のページを見る
-              </a>
-            </li>
-          ))
+                </div>
+                <div class="directory__info">
+                  <dl class="facts directory__facts">
+                    {!isEmpty(office.phoneHours) && (
+                      <div>
+                        <dt>受付時間</dt>
+                        <dd>
+                          {timeChunks(office.phoneHours).map((chunk) => (
+                            <span class="chunk">
+                              <Val v={chunk} />
+                            </span>
+                          ))}
+                        </dd>
+                      </div>
+                    )}
+                    {!isEmpty(office.fax) && (
+                      <div>
+                        <dt>FAX</dt>
+                        <dd>
+                          <Val v={office.fax} />
+                        </dd>
+                      </div>
+                    )}
+                    {!isEmpty(office.address) ? (
+                      <div>
+                        <dt>住所</dt>
+                        <dd>
+                          <Address postalCode={office.postalCode} address={office.address} stacked />
+                        </dd>
+                      </div>
+                    ) : (
+                      office.type === 'houmon' && (
+                        <div>
+                          <dt>訪問</dt>
+                          <dd>
+                            <Val v={office.visitArea} />
+                          </dd>
+                        </div>
+                      )
+                    )}
+                  </dl>
+                  <p class="directory__more">
+                    <a class="text-link" href={url(office.path)}>
+                      <span class="sr-only">{office.name}の</span>ページを見る
+                    </a>
+                  </p>
+                </div>
+              </li>
+            );
+          })
         }
       </ul>
     </div>
   </section>
 
-  <section class="section section--soft" aria-labelledby="company-contact-title">
+  <section class="section" aria-labelledby="company-contact-title">
     <div class="container">
-      <div class="grid grid--2">
-        <div class="box">
-          <h2 id="company-contact-title" class="box-title">会社へのお問い合わせ</h2>
+      <div class="contact-notes">
+        <div class="contact-note">
+          <h2 id="company-contact-title" class="sub-title"><NoBreak text="会社へのお問い合わせ" /></h2>
           {
             isEmpty(company.phone) ? (
               <p>各事業所へお問い合わせください。</p>
             ) : (
               <>
-                <p>
-                  電話：<PhoneLink phone={company.phone} name={company.name} />
+                <p class="contact-note__line">
+                  電話：<PhoneLink phone={company.phone} name={company.name} size="m" />
                 </p>
                 {!isEmpty(company.phoneHours) && (
                   <p>
-                    受付時間：<Val v={company.phoneHours} />
+                    受付時間：
+                    {timeChunks(company.phoneHours).map((chunk) => (
+                      <span class="chunk">
+                        <Val v={chunk} />
+                      </span>
+                    ))}
                   </p>
                 )}
               </>
             )
           }
-          <p>採用についてのご案内は、<a href={url('/recruit/')}>採用情報</a>のページをご覧ください。</p>
+          <p>
+            採用についてのご案内は、<a class="nb" href={url('/recruit/')}>採用情報</a>のページを<span class="nb">ご覧ください。</span>
+          </p>
         </div>
-        <div class="box">
-          <h2 class="box-title">お問い合わせフォームについて</h2>
-          <p>このサイトには、お問い合わせフォーム（入力欄）はありません。お手数ですが、お電話でご連絡ください。</p>
+        <div class="contact-note">
+          <h2 class="sub-title"><span class="nb">お問い合わせ</span><span class="nb">フォームについて</span></h2>
+          <p>{formNotice.map((phrase) => <span class="nb">{phrase}</span>)}</p>
           {
             hasPrivacyPage() && (
               <p>
-                個人情報の取り扱いについては、<a href={url('/privacy/')}>プライバシーポリシー</a>をご覧ください。
+                個人情報の取り扱いについては、<a class="nb" href={url('/privacy/')}>プライバシーポリシー</a>を<span class="nb">ご覧ください。</span>
               </p>
             )
           }
@@ -119,67 +186,132 @@ import { isEmpty } from '../lib/tbd.ts';
 </BaseLayout>
 
 <style>
-  .contact-list {
-    list-style: none;
+  /* 事業所の一覧 ------------------------------------------------------------
+     線で区切った1つの一覧です（枠や色つきの箱は使いません）。欄の中身の幅に合わせて、並べ方を変えます。
+       スマホ　　　　　：上から、事業所名 → 電話のボタン → 受付時間・FAX・住所 → ページへのリンク
+       44rem から　　　：左に事業所名と電話、右に受付時間・FAX・住所とリンク（ふつうの文字の大きさなら、画面の幅 768px から）
+       60rem から　　　：左に事業所名と電話、中央に受付時間・FAX・住所、右の端にリンク（画面の幅 1024px から）
+       71rem から（マウスで使う機器）：事業所名｜電話｜受付時間・FAX・住所｜リンク の4列（画面の幅 1200px から）
+     切りかえる幅を文字の大きさ（rem）で決めているので、ブラウザの設定で文字を大きくしている方には、
+     列の少ない並べ方で出します（事業所名が「訪問鍼灸マッ / サージ」のように、言葉の途中で切れないようにするためです）。
+     列の幅は、どの行でも同じです（5つの事業所の電話番号・住所・リンクが、縦にそろいます）。
+     下の「会社へのお問い合わせ」の欄も、同じ幅を使って並べます。 */
+  .container {
+    container-type: inline-size; /* このページの2つの欄（.container）の中身の幅で、並べ方を切りかえます */
+  }
+  .directory,
+  .contact-notes {
+    --dir-gap: var(--space-7); /* 列と列のあいだ */
+    --tel-col: 11rem; /* 電話番号の列 */
+    --facts-col: 21.5rem; /* 受付時間・FAX・住所の列（いちばん長い住所が1行に入る幅） */
+    --link-col: 8.5rem; /* 「ページを見る」の列 */
+  }
+  .directory > .directory__row {
+    padding-block: var(--space-5);
+  }
+  /* 事業所名（文字の種類の切れ目では改行せず、名前の最初の言葉のあとでだけ改行します） */
+  .directory__name {
     margin: 0;
-    padding: 0;
+    font-size: var(--fs-tel-l); /* 24px */
+    font-weight: 500;
+    word-break: keep-all;
+  }
+  /* 電話（スマホでは、幅いっぱいのボタンにします） */
+  .directory__tel {
     display: grid;
-    gap: 24px;
+    margin-top: var(--space-4);
   }
-  .contact-card {
-    container-type: inline-size;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: clamp(20px, 3vw, 32px);
-    border: 1px solid var(--color-line);
-    border-top: 2px solid var(--accent);
-    background: #ffffff;
+  .directory__info {
+    margin-top: var(--space-5);
   }
-  .contact-card__name {
-    margin: 0 0 0.8em;
-    color: var(--accent-dark);
-    letter-spacing: 0.08em;
+  /* 受付時間・FAX・住所。項目名を左、内容を右に並べます（項目名の列の幅は、どの事業所でも同じです。
+     印刷するときも「受付時間」が1行に入るように、幅は項目名の文字の大きさ（rem）で決めています）。
+     とてもせまい画面（文字を大きくしているときも）では、住所が途中で切れないように、項目名の下に内容を出します。 */
+  .directory__facts > div + div {
+    margin-top: var(--space-2);
   }
-  .contact-card__info {
-    width: 100%;
-    margin: 18px 0 8px;
-  }
-  .contact-card__info div {
-    display: grid;
-    grid-template-columns: 5.5em minmax(0, 1fr);
-    gap: 8px;
-    padding: 10px 0;
-    border-top: 1px solid var(--color-line);
-  }
-  .contact-card__info dt {
-    font-weight: 600;
-    color: var(--color-muted);
-  }
-  .contact-card__info dd {
-    margin: 0;
-  }
-  .contact-card__link {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    margin-top: auto;
-    font-weight: 600;
-  }
-  .box-title {
-    font-size: 1.3rem;
-  }
-  /* カードの幅がせまいとき（スマホや、2列に並べたタブレット）は、項目名（受付時間・住所など）を上、
-     内容を下に置いて、住所が途中で切れないようにする */
-  @container (max-width: 399px) {
-    .contact-card__info div {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2px;
+  @container (min-width: 20rem) {
+    .directory__facts > div {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      column-gap: var(--space-3);
+      align-items: baseline;
     }
   }
-  @media (min-width: 768px) {
-    .contact-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  .directory__more {
+    margin: var(--space-2) 0 0;
+  }
+  @container (min-width: 33.5rem) {
+    .directory__tel {
+      justify-items: start;
+    }
+  }
+  @container (min-width: 44rem) {
+    .directory > .directory__row {
+      padding-block: var(--space-6);
+    }
+    .directory__row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--facts-col);
+      column-gap: var(--dir-gap);
+      align-items: baseline;
+    }
+    .directory__info {
+      margin-top: 0;
+    }
+  }
+  @container (min-width: 60rem) {
+    .directory__row {
+      grid-template-columns: minmax(0, 1fr) var(--facts-col) minmax(var(--link-col), max-content);
+    }
+    .directory__info {
+      display: contents;
+    }
+    .directory__more {
+      margin-top: 0;
+    }
+  }
+  /* パソコン（マウスで使う機器）では、電話番号も1つの列にします */
+  @media (hover: hover) and (pointer: fine) {
+    @container (min-width: 71rem) {
+      .directory__row {
+        grid-template-columns: minmax(0, 1fr) var(--tel-col) var(--facts-col) minmax(var(--link-col), max-content);
+      }
+      .directory__head {
+        display: contents;
+      }
+      .directory__tel {
+        margin-top: 0;
+      }
+    }
+  }
+
+  /* 会社へのお問い合わせ・お問い合わせフォームについて -----------------------
+     枠をつけない文章のかたまりです。上の一覧が3列・4列になる幅（60rem）からは横に2つ並べ、
+     右のかたまりの左端を、上の一覧の「受付時間・FAX・住所」の列の左端にそろえます。 */
+  .contact-notes {
+    display: grid;
+    gap: var(--block-gap) var(--dir-gap);
+  }
+  .contact-note {
+    max-width: var(--measure-prose);
+  }
+  /* 小見出しは、ほかのページの小見出し（.sub-title）と同じ太さ・字の間隔にします
+     （欄の見出しなので h2 ですが、h2 の細い字・広い間隔は使いません） */
+  .contact-note .sub-title {
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .contact-note > :last-child {
+    margin-bottom: 0;
+  }
+  /* 電話番号の行と受付時間の行は、あいだを空けずに続けます */
+  .contact-note__line {
+    margin-bottom: 0;
+  }
+  @container (min-width: 60rem) {
+    .contact-notes {
+      grid-template-columns: minmax(0, 1fr) calc(var(--facts-col) + var(--dir-gap) + var(--link-col));
     }
   }
 </style>

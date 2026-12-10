@@ -3,6 +3,7 @@
  * 会社概要のページ（代表あいさつ・経営理念・会社の基本情報）
  * 事実情報は src/data/site.ts の「■ 会社の基本情報」「■ 代表あいさつ」「■ 経営理念」から読み込んでいます。
  * 代表あいさつと経営理念の欄は、トップページと同じ部品（GreetingSection・PhilosophySection）です。
+ * 会社の基本情報は、横の細い線だけで区切った表です。「事業内容」の中に、各事業所のページへのリンクを並べています。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Address from '../components/Address.astro';
@@ -10,20 +11,26 @@ import GreetingSection from '../components/GreetingSection.astro';
 import InfoRow from '../components/InfoRow.astro';
 import InfoTable from '../components/InfoTable.astro';
 import PageHeader from '../components/PageHeader.astro';
-import Paragraphs from '../components/Paragraphs.astro';
 import PhilosophySection from '../components/PhilosophySection.astro';
 import PhoneLink from '../components/PhoneLink.astro';
+import Phrase from '../components/Phrase.astro';
 import ContactBand from '../components/ContactBand.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Val from '../components/Val.astro';
 import { company, offices } from '../data/site.ts';
 import { url } from '../lib/links.ts';
-import { isEmpty } from '../lib/tbd.ts';
+import { hasTbd, isEmpty } from '../lib/tbd.ts';
 
 /** 代表者の表示（役職が書いてあれば「役職　氏名」） */
 const representative = isEmpty(company.representativeTitle)
   ? company.representative
   : `${company.representativeTitle.trim()}　${company.representative}`;
+
+/**
+ * 「、」で区切った文を、「整骨院、」「デイサービス2か所、」のようなまとまりに分けます。
+ * 画面がせまいときも、「メンタルカウ / ンセリング」「15:00〜 / 19:30」のような、言葉や時刻の途中での改行をさせないためです。
+ */
+const chunks = (value: string) => (hasTbd(value) ? [value] : value.split(/(?<=、)/));
 ---
 <BaseLayout
   title="会社概要"
@@ -33,9 +40,9 @@ const representative = isEmpty(company.representativeTitle)
   <PageHeader title="会社概要" />
 
   <GreetingSection />
-  <PhilosophySection soft />
+  <PhilosophySection />
 
-  <section class="section" aria-labelledby="company-table-title">
+  <section class="section company-info" aria-labelledby="company-table-title">
     <div class="container">
       <SectionHead id="company-table-title" title="会社の基本情報" />
       <InfoTable caption="会社の基本情報">
@@ -50,13 +57,25 @@ const representative = isEmpty(company.representativeTitle)
         <InfoRow label="資本金" value={company.capital} />
         <InfoRow label="従業員数" value={company.employees} />
         <InfoRow label="事業内容">
-          <Paragraphs text={company.business} />
-          <p class="office-list-title">運営する事業所</p>
+          {
+            !isEmpty(company.business) && (
+              <p>
+                {chunks(company.business).map((chunk) => (
+                  <span class="chunk">
+                    <Val v={chunk} />
+                  </span>
+                ))}
+              </p>
+            )
+          }
+          <p class="label office-list-title">運営する事業所</p>
           <ul class="office-list">
             {
               offices.map((office) => (
                 <li>
-                  <a href={url(office.path)}>{office.name}</a>
+                  <a href={url(office.path)}>
+                    <Phrase text={office.name} />
+                  </a>
                 </li>
               ))
             }
@@ -70,12 +89,17 @@ const representative = isEmpty(company.representativeTitle)
               </p>
             ) : (
               <>
-                <p>
-                  電話（代表）：<PhoneLink phone={company.phone} name={company.name} />
+                <p class="contact-line">
+                  電話（代表）：<PhoneLink phone={company.phone} name={company.name} size="s" />
                 </p>
                 {!isEmpty(company.phoneHours) && (
                   <p>
-                    受付時間：<Val v={company.phoneHours} />
+                    受付時間：
+                    {chunks(company.phoneHours).map((chunk) => (
+                      <span class="chunk">
+                        <Val v={chunk} />
+                      </span>
+                    ))}
                   </p>
                 )}
               </>
@@ -90,16 +114,31 @@ const representative = isEmpty(company.representativeTitle)
 </BaseLayout>
 
 <style>
+  /* 会社の基本情報の表
+     ・項目名の列を、決まった幅（--label-col）にします
+       （読み上げ用の表の名前が入っている表では、列の幅を内容に合わせる設定にしないと、幅が半分ずつになってしまうためです）。
+     ・表が欄の最後にあるので、表の下の余白をなくして、次の欄までの間隔をほかの欄とそろえます。 */
+  .company-info :global(.info-table) {
+    table-layout: auto;
+    margin-bottom: 0;
+  }
+  /* 「事業内容」の中の、事業所の一覧（各事業所のページへのリンク）。
+     行頭の点はつけず、上の文章と左端をそろえます。1行の高さは、指で押しやすい 44px です。 */
   .office-list-title {
-    font-weight: 600;
-    margin-bottom: 0.2em;
+    margin: 0;
   }
   .office-list {
-    margin-bottom: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
   .office-list a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+  /* 電話番号の行と受付時間の行は、あいだを空けずに続けます */
+  .contact-line {
+    margin-bottom: 0;
   }
 </style>

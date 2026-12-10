@@ -1,9 +1,12 @@
 ---
 /**
  * 採用情報のページ
- * 職種のカード・外部の求人票へのリンク・「外国籍の方の応募も歓迎します」の表示は、
+ * ・はじめの文章は、行の右端をそろえた文章のかたまりです。
+ * ・募集している職種は、職種ごとに、小見出しと「勤務地・雇用形態・給与…」の表（横の細い線だけで区切った表）を並べます。
+ *   募集している職種がない（jobs が []）ときは、「現在、募集中の職種はありません。」の1行だけを出します。
+ * ・外部の求人票へのリンクは、線で区切った一覧にします。
+ * 職種・外部の求人票へのリンク・「外国籍の方の応募も歓迎します」の表示は、
  * src/data/site.ts の「■ 採用情報」で増やしたり、切り替えたりできます。
- * 募集している職種がない（jobs が []）ときは、「現在、募集中の職種はありません。」と表示します。
  * 外部の求人票へのリンク（externalLinks）が [] のとき、写真（photos）が入っていないときは、その欄を出しません。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -35,28 +38,24 @@ const hasJobs = recruit.jobs.length > 0;
   <section class="section" aria-labelledby="message-title">
     <div class="container">
       <h2 id="message-title" class="sr-only">はじめに</h2>
-      <div class="text-block recruit-message">
+      <div class="prose">
         <Paragraphs text={recruit.message} class="lead" />
+        {recruit.showForeignApplicantsWelcome && <p class="lead welcome">{recruit.foreignApplicantsWelcomeText}</p>}
       </div>
-      {
-        recruit.showForeignApplicantsWelcome && (
-          <p class="box box--tint text-block welcome">{recruit.foreignApplicantsWelcomeText}</p>
-        )
-      }
     </div>
   </section>
 
-  <section id="jobs" class="section section--soft" aria-labelledby="jobs-title">
+  <section id="jobs" class="section" aria-labelledby="jobs-title">
     <div class="container">
       <SectionHead id="jobs-title" title="募集している職種" />
       {
         !hasJobs ? (
           <p class="jobs-empty">現在、募集中の職種はありません。</p>
         ) : (
-          <div class="grid grid--2">
+          <div class="stack">
             {recruit.jobs.map((job) => (
-              <article class="job-card">
-                <h3 class="job-card__title">
+              <article class="job">
+                <h3 class="sub-title">
                   <Val v={job.title} />
                 </h3>
                 <InfoTable caption="募集の条件">
@@ -80,17 +79,17 @@ const hasJobs = recruit.jobs.length > 0;
       <section id="external" class="section" aria-labelledby="external-title">
         <div class="container">
           <SectionHead id="external-title" title="求人票（外部のサイト）" />
-          <ul class="external-links">
+          <ul class="rule-list text-block link-list">
             {recruit.externalLinks.map((link) => (
               <li>
                 {isSet(link.url) && /^https?:\/\//.test(link.url.trim()) ? (
-                  <a href={link.url.trim()} target="_blank" rel="noopener">
+                  <a class="text-link external-link" href={link.url.trim()} target="_blank" rel="noopener">
                     <Val v={link.label} />
                     <span class="sr-only">（新しい画面で開きます）</span>
                     <Icon name="external" size={18} />
                   </a>
                 ) : (
-                  <span class="external-links__pending">
+                  <span class="link-list__pending">
                     <Val v={link.label} />：<Val v={link.url} />
                   </span>
                 )}
@@ -116,42 +115,39 @@ const hasJobs = recruit.jobs.length > 0;
 </BaseLayout>
 
 <style>
-  /* はじめの文章は、言葉の切れ目で改行します（対応していないブラウザでは、ふつうの改行のままです） */
-  .recruit-message :global(p) {
-    word-break: auto-phrase;
-  }
-  .jobs-empty {
-    margin: 0;
-    font-size: 1.15rem;
-  }
+  /* 「外国籍の方の応募も歓迎します」の一文（はじめの文章のすぐ後に、少し太い字で出します） */
   .welcome {
     font-weight: 600;
-    font-size: 1.2rem;
-    margin-top: 16px;
   }
-  .job-card {
-    height: 100%;
-    padding: clamp(20px, 3vw, 32px);
-    border: 1px solid var(--color-line);
-    border-top: 4px solid var(--color-brand);
-    border-radius: var(--radius-lg);
-    background: #ffffff;
+  /* 募集がないときの1行（欄の最後なので、下の余白をなくして、次の欄までの間隔をほかの欄とそろえます） */
+  .jobs-empty {
+    margin: 0;
   }
-  .job-card__title {
-    color: var(--color-brand-dark);
+  /* 職種ごとの表（表の幅・項目名の列は、ほかのページの表と同じです） */
+  .job .sub-title {
+    margin-bottom: var(--space-4);
   }
-  .job-card :global(.info-table) {
+  .job :global(.info-table) {
+    table-layout: auto; /* 読み上げ用の表の名前が入っている表で、項目名の列が半分の幅にならないようにします */
     margin-bottom: 0;
   }
-  .external-links {
-    list-style: none;
-    padding: 0;
+  /* 外部の求人票へのリンクの一覧。矢印のかわりに「外部のサイト」の印を付けます。
+     リンクの文字は、文節の切れ目で改行します（「柔道整復 / 師」のような改行をさせないためです。対応していないブラウザでは、ふつうの改行のままです） */
+  .link-list > li {
+    padding-block: var(--space-2);
   }
-  .external-links a {
-    display: inline-flex;
+  .external-link {
+    word-break: auto-phrase;
+  }
+  .external-link::after {
+    content: none;
+  }
+  .external-link :global(svg) {
+    flex: none;
+  }
+  .link-list__pending {
+    display: flex;
     align-items: center;
-    gap: 0.3em;
-    min-height: var(--tap);
-    font-weight: 600;
+    min-height: 44px;
   }
 </style>

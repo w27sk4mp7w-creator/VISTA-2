@@ -1,9 +1,12 @@
 ---
 /**
  * 文章（1つの段落、または段落の配列）を段落ごとに表示する部品。
+ * 段落の最後の数文字は、途中で改行しないひとまとまりにしています
+ * （最後の行に「さい。」のような2〜3文字だけが残らないようにするためです）。
  */
 import type { Text } from '../data/types.ts';
-import { toParagraphs } from '../lib/tbd.ts';
+import { hasTbd, toParagraphs } from '../lib/tbd.ts';
+import { splitTail } from '../lib/wbr.ts';
 import Val from './Val.astro';
 
 interface Props {
@@ -11,6 +14,18 @@ interface Props {
   class?: string;
 }
 const { text, class: className } = Astro.props;
-const paragraphs = toParagraphs(text);
+const paragraphs = toParagraphs(text).map((p) => {
+  // 「要確認」の目印が入っている文は、そのまま出します
+  const [head, tail] = hasTbd(p) ? [p, ''] : splitTail(p);
+  return { p, head, tail };
+});
 ---
-{paragraphs.map((p) => <p class={className}><Val v={p} /></p>)}
+{
+  paragraphs.map(({ p, head, tail }) =>
+    tail ? (
+      <p class={className}>{head}<span class="nb">{tail}</span></p>
+    ) : (
+      <p class={className}><Val v={p} /></p>
+    ),
+  )
+}

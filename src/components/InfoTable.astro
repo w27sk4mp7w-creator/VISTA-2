@@ -5,18 +5,14 @@
 interface Props {
   /** 表の名前（読み上げ用。画面には出ません） */
   caption?: string;
+  /** 項目名の列を広くする（項目名に長い説明が付く表で使います） */
+  wide?: boolean;
 }
-const { caption } = Astro.props;
+const { caption, wide = false } = Astro.props;
 ---
-<table class="table info-table">
+<table class:list={['table', 'info-table', { 'info-table--wide': wide }]}>
   {caption && <caption class="sr-only">{caption}</caption>}
   <tbody>
     <slot />
   </tbody>
 </table>
-
-<style>
-  .info-table :global(td > p:last-child) {
-    margin-bottom: 0;
-  }
-</style>

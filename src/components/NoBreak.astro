@@ -1,0 +1,14 @@
+---
+/**
+ * 見出しなどの文字を、「お問い合わせ」のような言葉の途中では改行させずに表示する部品。
+ * （途中で改行させない言葉は、src/lib/wbr.ts の KEEP_WORDS に並べています）
+ */
+import { keepWords } from '../lib/wbr.ts';
+
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const parts = keepWords(text);
+---
+{parts.map((part) => (part.keep ? <span class="nb">{part.text}</span> : part.text))}

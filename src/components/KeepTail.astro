@@ -1,0 +1,17 @@
+---
+/**
+ * 文を、最後の数文字が途中で改行されないようにして表示する部品
+ * （最後の行に「さい。」のような2〜3文字だけが残らないようにするためです）。
+ * 段落（<p>）ごと出すときは Paragraphs 部品を使います。<p> や <li> の中に文だけを出すときに、この部品を使います。
+ */
+import { hasTbd } from '../lib/tbd.ts';
+import { splitTail } from '../lib/wbr.ts';
+import Val from './Val.astro';
+
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const [head, tail] = hasTbd(text) ? [text, ''] : splitTail(text);
+---
+{tail ? <>{head}<span class="nb">{tail}</span></> : <Val v={text} />}

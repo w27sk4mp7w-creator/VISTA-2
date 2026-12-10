@@ -73,46 +73,42 @@ const days = WEEK_DAYS.filter((day) => day !== '祝' || parsed.some((row) => row
 {hasConfirmedRow && <p class="note hours-legend">○：{openLabel}　休：{closedLabel}</p>}
 
 <style>
+  /* 営業時間の表（横の細い線だけで区切ります。「○」は紺色、「休」はうすい色の文字です） */
   .hours-table-wrap {
-    margin-bottom: 0.5em;
+    max-width: var(--measure-data);
+    margin-bottom: 0.6em;
   }
   .hours-table {
     table-layout: fixed;
-    margin-bottom: 0.5em;
+    margin-bottom: 0;
   }
   .hours-table th,
   .hours-table td {
+    padding: 0.8em 0.2em;
     text-align: center;
     vertical-align: middle;
-    padding: 0.7em 0.2em;
-  }
-  .hours-table td + td {
-    border-left: 1px solid var(--color-line);
   }
   .hours-table thead th {
-    padding-block: 0.55em;
-    font-weight: 600;
+    padding-block: 0.6em;
+  }
+  .hours-table thead th:first-child,
+  .hours-table tbody th {
+    padding-left: 0;
+    text-align: left;
   }
   .hours-table thead th:first-child {
     width: 40%;
   }
-  .hours-table tbody th {
-    text-align: left;
-    padding-inline: 0.6em;
-    background: #ffffff;
-    color: var(--color-text);
-    border-right: 1px solid var(--color-line);
-  }
   .hours-table__label {
     display: block;
-    font-size: 1rem;
-    color: var(--accent-dark);
+    font-size: var(--fs-small);
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
   }
   .hours-table__time {
     display: block;
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    font-size: 1rem;
+    font-variant-numeric: tabular-nums lining-nums;
     letter-spacing: 0;
     white-space: nowrap;
   }
@@ -121,37 +117,36 @@ const days = WEEK_DAYS.filter((day) => day !== '祝' || parsed.some((row) => row
     white-space: normal;
   }
   .hours-table__open {
-    color: var(--accent-dark);
-    font-weight: 600;
-    font-size: 1.25rem;
+    font-size: var(--fs-lead);
+    font-weight: 500;
   }
   .hours-table__closed {
+    font-size: var(--fs-small);
     color: var(--color-muted);
-    background: var(--color-bg-soft);
   }
   .hours-table__pending {
     text-align: left !important;
-    padding-inline: 0.8em !important;
   }
   .hours-legend {
-    margin-bottom: 1.2em;
+    margin-bottom: 1.6em;
+  }
+  @media (max-width: 419px) {
+    .hours-table thead th:first-child {
+      width: 36%;
+    }
+    .hours-table__time {
+      font-size: var(--fs-small);
+    }
   }
   @media (min-width: 768px) {
-    .hours-table {
-      max-width: 52em;
-    }
     .hours-table thead th:first-child {
-      width: 28%;
+      width: 30%;
     }
     .hours-table th,
     .hours-table td {
-      padding: 0.85em 0.4em;
-    }
-    .hours-table tbody th {
-      padding-inline: 1.1em;
+      padding: 0.9em 0.4em;
     }
     .hours-table__time {
-      font-size: 1.05rem;
       letter-spacing: 0.02em;
     }
   }

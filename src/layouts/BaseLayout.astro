@@ -33,9 +33,21 @@ interface Props {
   jsonLd?: Record<string, unknown> | null;
   /** このページだけ、検索結果に出さない（「ページが見つかりません」のページで使います） */
   noindex?: boolean;
+  /** スマホの画面下の「電話する」ボタンを出すか（電話番号の一覧があるお問い合わせのページでは false にします） */
+  callBar?: boolean;
 }
 
-const { title, fullTitle = false, description, path, theme, call, jsonLd, noindex = false } = Astro.props;
+const {
+  title,
+  fullTitle = false,
+  description,
+  path,
+  theme,
+  call,
+  jsonLd,
+  noindex = false,
+  callBar = true,
+} = Astro.props;
 
 // タイトル・説明文には「要確認」の目印を出さない
 const pageTitle = stripTbd(fullTitle ? title : `${title}｜${site.name}`);
@@ -79,13 +91,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : ''
       document.documentElement.classList.add('js');
     </script>
   </head>
-  <body data-theme={theme}>
+  <body id="top" class:list={[{ 'has-call-bar': callBar }]} data-theme={theme}>
     <a class="skip-link" href="#main">本文へ移動</a>
     <Header currentPath={path} call={callTarget} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />
-    <CallBar phone={callTarget.phone} name={callTarget.name} />
+    {callBar && <CallBar phone={callTarget.phone} name={callTarget.name} />}
   </body>
 </html>

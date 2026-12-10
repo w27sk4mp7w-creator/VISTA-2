@@ -2,6 +2,7 @@
 /**
  * 文中に置く電話番号。確定していれば押すと電話がかかるリンクに、
  * 未確定なら「要確認」の目印をそのまま表示します。
+ * 見た目（太さ・数字の幅・大きさ）は src/styles/global.css の .tel です。
  */
 import { isCallable, telHref } from '../lib/links.ts';
 import Val from './Val.astro';
@@ -10,13 +11,15 @@ interface Props {
   phone: string;
   /** 読み上げ用に補う名前（例：そめかわ整骨院） */
   name?: string;
+  /** 番号の大きさ（s：18px、m：20px、l：24px、xl：ページの最後の帯用）。省略すると、まわりの文字と同じ大きさです */
+  size?: 's' | 'm' | 'l' | 'xl';
 }
-const { phone, name } = Astro.props;
+const { phone, name, size } = Astro.props;
 const callable = isCallable(phone);
 ---
 {
   callable ? (
-    <a class="phone-link" href={telHref(phone)}>
+    <a class:list={['phone-link', 'tel', size && `tel--${size}`]} href={telHref(phone)}>
       {phone}
       {name && <span class="sr-only">（{name}に電話する）</span>}
     </a>
@@ -24,10 +27,3 @@ const callable = isCallable(phone);
     <Val v={phone} />
   )
 }
-
-<style>
-  .phone-link {
-    font-weight: 600;
-    white-space: nowrap;
-  }
-</style>

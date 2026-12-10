@@ -122,3 +122,74 @@ export function addressSegments(text: string): string[] {
   if (!match) return [text];
   return [match[1], match[2], match[3]].filter((part): part is string => part !== undefined && part !== '');
 }
+
+/** 見出しの中で、途中で改行させたくない言葉（ブラウザが「お問い / 合わせ」のように切ってしまう言葉） */
+const KEEP_WORDS = ['お問い合わせ', 'お申し込み', '個浴'];
+
+/**
+ * 文字を、「途中で改行させない言葉」と、それ以外に分けます（NoBreak 部品で使います）。
+ *   例：お問い合わせフォームについて → 【お問い合わせ】フォームについて
+ */
+export function keepWords(text: string): { text: string; keep: boolean }[] {
+  const pattern = new RegExp(`(${KEEP_WORDS.join('|')})`);
+  return text
+    .split(pattern)
+    .filter((part) => part !== '')
+    .map((part) => ({ text: part, keep: KEEP_WORDS.includes(part) }));
+}
+
+/** 段落の最後で、ひとまとまりにする文字数（いちばん短いとき・いちばん長いとき） */
+const TAIL_MIN = 5;
+const TAIL_MAX = 10;
+
+/** 文の終わりによく出てくる、ひらがなで始まる言葉（この前は、言葉の切れ目です） */
+const TAIL_WORDS = /^(ありがとう|ございます|ください|いたします|おります|あります|どうぞ|よろしく)/;
+/** 言葉の終わりになる字（助詞の「は・が・を・に・で・と・も…」や、動詞・形容詞の終わりの字、句読点、閉じかっこ） */
+const PHRASE_END = /[はがをにでともへのやるくてただな、。，．,.）)」』]/;
+/** 行のはじめに来てはいけない字（句読点・閉じかっこ・小さい「っ」「ゃ」・「ー」など） */
+const NOT_AT_START = /[、。，．,.）)」』】〕！!？?：:；;・…ー々ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
+const isKanjiKana = (ch: string) => /[々一-鿿゠-ヿ]/.test(ch);
+const isAscii = (ch: string) => /[A-Za-z0-9０-９\-:：〜~./]/.test(ch);
+
+/**
+ * 段落を「前の部分」と「最後のひとこと」に分けます（Paragraphs 部品で使います）。
+ * 最後のひとことは途中で改行しないので、最後の行に「さい。」のような2〜3文字だけが残りません。
+ * 分ける位置は、なるべく言葉の切れ目（「〜を / 応援してまいります。」「〜まで / ご相談ください。」）にします。
+ * ちょうどよい切れ目がないときは、最後の5文字をひとまとまりにします。
+ * 短い文（15文字より短い文）は分けません。時刻・電話番号などの英数字の途中では分けません。
+ */
+export function splitTail(text: string): [string, string] {
+  const chars = [...text];
+  if (chars.length < TAIL_MIN * 3) return [text, ''];
+  const split = (cut: number): [string, string] => [chars.slice(0, cut).join(''), chars.slice(cut).join('')];
+
+  // 1. 言葉の切れ目をさがす（最後から5〜10文字のあいだで、いちばん短くなる位置）
+  for (let tail = TAIL_MIN; tail <= TAIL_MAX; tail += 1) {
+    const cut = chars.length - tail;
+    if (cut <= 0) break;
+    const prev = chars[cut - 1];
+    const next = chars[cut];
+    const after = chars[cut + 1] ?? '';
+    // 「ご」「お」のあとでは分けない（「ご / 相談」「お / 願い」にしない）
+    if (/[ごお]/.test(prev) && !/[ぁ-ゟ]/.test(chars[cut - 2] ?? '')) continue;
+    const rest = chars.slice(cut).join('');
+    const wordStart =
+      (PHRASE_END.test(prev) && (isKanjiKana(next) || /[0-9０-９]/.test(next))) ||
+      // 「ご相談」「お願い」のような、ていねいな言葉の前
+      (/[ぁ-ゟ、。）)」』]/.test(prev) && /[ごお]/.test(next) && isKanjiKana(after)) ||
+      (!isAscii(prev) && TAIL_WORDS.test(rest));
+    if (wordStart) return split(cut);
+  }
+
+  // 2. 切れ目がないときは、最後の5文字（英数字の途中や、行のはじめに来てはいけない字の前は避けます）
+  for (let tail = TAIL_MIN; tail <= TAIL_MAX; tail += 1) {
+    const cut = chars.length - tail;
+    if (cut <= 0) break;
+    const prev = chars[cut - 1];
+    const next = chars[cut];
+    if (isAscii(prev) && isAscii(next)) continue;
+    if (NOT_AT_START.test(next) || /[（(「『【〔]/.test(prev)) continue;
+    return split(cut);
+  }
+  return [text, ''];
+}

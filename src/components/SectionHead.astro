@@ -4,6 +4,7 @@
  * id は、セクションの aria-labelledby と同じものを渡します。
  */
 import type { Text } from '../data/types.ts';
+import NoBreak from './NoBreak.astro';
 import Paragraphs from './Paragraphs.astro';
 
 interface Props {
@@ -17,7 +18,7 @@ interface Props {
 const { id, title, lead } = Astro.props;
 ---
 <div class="section-head">
-  <h2 id={id} class="section-title">{title}</h2>
+  <h2 id={id} class="section-title"><NoBreak text={title} /></h2>
   {
     lead && (
       <div class="section-lead">

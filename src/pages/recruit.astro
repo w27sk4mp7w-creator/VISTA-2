@@ -79,7 +79,7 @@ const hasJobs = recruit.jobs.length > 0;
       <section id="external" class="section" aria-labelledby="external-title">
         <div class="container">
           <SectionHead id="external-title" title="求人票（外部のサイト）" />
-          <ul class="rule-list text-block link-list">
+          <ul class="rule-list rule-list--links text-block link-list">
             {recruit.externalLinks.map((link) => (
               <li>
                 {isSet(link.url) && /^https?:\/\//.test(link.url.trim()) ? (
@@ -133,9 +133,6 @@ const hasJobs = recruit.jobs.length > 0;
   }
   /* 外部の求人票へのリンクの一覧。矢印のかわりに「外部のサイト」の印を付けます。
      リンクの文字は、文節の切れ目で改行します（「柔道整復 / 師」のような改行をさせないためです。対応していないブラウザでは、ふつうの改行のままです） */
-  .link-list > li {
-    padding-block: var(--space-2);
-  }
   .external-link {
     word-break: auto-phrase;
   }

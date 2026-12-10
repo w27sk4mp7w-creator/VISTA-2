@@ -212,7 +212,7 @@ const formNotice = [
   /* 事業所名（文字の種類の切れ目では改行せず、名前の最初の言葉のあとでだけ改行します） */
   .directory__name {
     margin: 0;
-    font-size: var(--fs-tel-l); /* 24px */
+    font-size: var(--fs-name);
     font-weight: 500;
     word-break: keep-all;
   }
@@ -295,12 +295,6 @@ const formNotice = [
   }
   .contact-note {
     max-width: var(--measure-prose);
-  }
-  /* 小見出しは、ほかのページの小見出し（.sub-title）と同じ太さ・字の間隔にします
-     （欄の見出しなので h2 ですが、h2 の細い字・広い間隔は使いません） */
-  .contact-note .sub-title {
-    font-weight: 600;
-    letter-spacing: 0.08em;
   }
   .contact-note > :last-child {
     margin-bottom: 0;

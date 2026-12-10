@@ -175,4 +175,12 @@ const body = parts
       padding-right: 1em;
     }
   }
+  /* 印刷するとき、見出しの下の紺色の太い線は、背景の色ではなく線で刷ります（背景の色は、ふつうは印刷されないため） */
+  @media print {
+    .text-page :global(h2)::after {
+      height: 0;
+      border-top: 2px solid #000000;
+      background: none;
+    }
+  }
 </style>

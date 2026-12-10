@@ -71,6 +71,8 @@
   --fs-h2: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem); /* 24〜30px：欄の見出し */
   --fs-h1: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); /* 28〜38px：ページの題 */
   --fs-display: clamp(2rem, 1.2rem + 2.6vw, 3rem); /* 32〜48px：トップの社名 */
+  --fs-name: 1.5rem; /* 24px：一覧の中の事業所名・代表あいさつの署名の名前 */
+  --fs-statement: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem); /* 20〜26px：経営理念の文 */
   /* 電話番号の大きさ（番号は、いつも横の項目名より大きくします） */
   --fs-tel-s: 1.125rem; /* 18px */
   --fs-tel-m: 1.25rem; /* 20px */
@@ -321,10 +323,12 @@ main:focus {
   margin-bottom: 0;
 }
 
-/* 小見出し（欄の中の区切り） */
+/* 小見出し（欄の中の区切り）。h2 に付けたときも、同じ太さ・字の間隔で出します */
 .sub-title {
   margin: var(--block-gap) 0 0.9em;
   font-size: var(--fs-h3);
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 .sub-title:first-child {
   margin-top: 0;
@@ -615,6 +619,10 @@ a.tel {
 .rule-list--plain {
   border-top-color: var(--color-border);
 }
+/* リンクを並べた一覧（1行の高さは、指で押しやすい 44px のリンクに、上下の余白を足したものです） */
+.rule-list--links > * {
+  padding-block: var(--space-2);
+}
 /* 2列に並べる（パソコン・タブレット表示。スマホでは1列です） */
 @media (min-width: 768px) {
   .rule-list--2 {
@@ -885,12 +893,23 @@ a.tel {
   .breadcrumb {
     display: none !important;
   }
+  /* 文字の大きさは、画面と同じ割合のまま、全体を紙に合わせて小さくします（本文は約11ポイント。
+     項目名などの小さな文字も、本文より小さいままです） */
+  html {
+    font-size: 9.75pt;
+  }
   body,
   body.has-call-bar {
     padding-bottom: 0 !important;
-    font-size: 11pt;
     line-height: 1.7;
     color: #000000;
+  }
+  /* 見出しの下の紺色の太い線は、背景の色ではなく線で刷ります（背景の色は、ふつうは印刷されないため） */
+  .section-title::after,
+  .page-head__title::after {
+    height: 0;
+    border-top: 2px solid #000000;
+    background: none;
   }
   .section {
     padding-block: 20pt 0;

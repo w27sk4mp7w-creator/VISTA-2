@@ -4,13 +4,19 @@
  * 文章や事実情報・写真は、すべて src/data/site.ts から読み込んでいます。
  * いちばん上には、社名と、その後ろで切り替わる事業所の写真（site.ts の topPhotos で選んだ mainPhoto）を出します
  * （src/components/TopHero.astro）。
- * そのあとに、代表あいさつ → 経営理念（小さめ）→ 事業所のご案内 → お知らせ の順に並べています。
+ * そのあとに、代表あいさつ → 経営理念（小さめ）→ 事業所のご案内 → お知らせ → 採用情報・会社概要 の順に並べています。
+ *
+ * ・どの欄も、白い地に細い線で区切って並べます（枠・色のついた箱・カードは使いません）。
+ * ・パソコンでは、どの欄も「左の列 340px ＋ 右の列」の同じ割り付けにしています。
+ *   右の列の左の端（あいさつ文・経営理念の一文・事業所の電話番号・お知らせ・採用情報の文）が、上から下までそろいます。
+ *   ただし、ブラウザーの設定などで文字を大きくしている画面では、事業所のご案内と、採用情報・会社概要の一覧は、
+ *   3つの列に入りきらないとき、タブレットと同じ並べ方のままにします（下の .row-list の説明）。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactBand from '../components/ContactBand.astro';
 import GreetingSection from '../components/GreetingSection.astro';
 import Icon from '../components/Icon.astro';
-import OfficeCard from '../components/OfficeCard.astro';
+import OfficeEntry from '../components/OfficeEntry.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import PhilosophySection from '../components/PhilosophySection.astro';
 import SectionHead from '../components/SectionHead.astro';
@@ -36,76 +42,88 @@ const latestNews = news
 
   {/* 代表あいさつ・経営理念（小さめ） */}
   <GreetingSection />
-  <PhilosophySection soft />
+  <PhilosophySection />
 
-  {/* 事業所のご案内 */}
+  {/* 事業所のご案内（線で区切った一覧。1つの事業所が1行です） */}
   <section id="offices" class="section" aria-labelledby="offices-title">
-    <div class="container">
+    <div class="container register">
       <SectionHead id="offices-title" title="事業所のご案内" />
-      <div class="offices-grid">
-        {offices.map((office) => <OfficeCard office={office} />)}
-      </div>
+      <ul class="rule-list rule-list--plain register__list row-list">
+        {offices.map((office) => <OfficeEntry office={office} />)}
+      </ul>
     </div>
   </section>
 
-  {/* お知らせ */}
-  <section id="news" class="section section--soft" aria-labelledby="news-title">
-    <div class="container news-layout">
+  {/* お知らせ（パソコンでは、見出しを左の列に、一覧を右の列に並べます） */}
+  <section id="news" class="section" aria-labelledby="news-title">
+    <div class="container split split--wide register news">
       <SectionHead id="news-title" title="お知らせ" />
-      <div class="news-body">
-        {
-          latestNews.length === 0 ? (
-            <p class="news-empty">現在、お知らせはありません。</p>
-          ) : (
-            <ul class="news-list">
-              {latestNews.map((item) => (
-                <li class="news-item">
-                  <time class="news-item__date" datetime={item.isoDate}>
-                    {formatJapaneseDate(item.isoDate)}
-                  </time>
-                  <div class="news-item__body">
-                    <p class="news-item__title">
-                      {item.link ? (
-                        <a href={url(item.link.trim())}>
-                          <Val v={item.title} />
-                        </a>
-                      ) : (
+      {
+        latestNews.length === 0 ? (
+          <p class="news__empty">現在、お知らせはありません。</p>
+        ) : (
+          <ul class="rule-list rule-list--plain register__list news__list">
+            {latestNews.map((item) => (
+              <li class="news-item">
+                <time class="news-item__date" datetime={item.isoDate}>
+                  {formatJapaneseDate(item.isoDate)}
+                </time>
+                <div class="news-item__body">
+                  <p class="news-item__title">
+                    {item.link ? (
+                      <a href={url(item.link.trim())}>
                         <Val v={item.title} />
-                      )}
-                    </p>
-                    <Paragraphs text={item.body} class="news-item__text" />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      </div>
+                      </a>
+                    ) : (
+                      <Val v={item.title} />
+                    )}
+                  </p>
+                  <Paragraphs text={item.body} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </div>
   </section>
 
-  {/* 採用情報・会社概要への案内 */}
+  {/*
+    採用情報・会社概要への案内（線で区切った2行）。
+    この欄は見出しを画面に出していないので、一覧のいちばん上を紺色の線にして、欄の始まりをはっきりさせます
+    （経営理念の欄・最後のお問い合わせの帯と同じです）。見出しのある欄（事業所のご案内・お知らせ）は、
+    見出しの下の線（左に紺色の太い線）から一覧をつり下げます。どの欄も、始まりに紺色の印が1つだけあります。
+  */}
   <section class="section" aria-labelledby="more-title">
     <div class="container">
       <h2 id="more-title" class="sr-only">そのほかのご案内</h2>
-      <div class="grid grid--2">
-        <article class="more-card card">
-          <h3 class="more-card__title">採用情報</h3>
-          <p>採用についてのご案内は、採用情報のページをご覧ください。</p>
-          <a class="button" href={url('/recruit/')}>
+      <ul class="rule-list row-list">
+        {/*
+          文は、<wbr /> の位置（言葉の切れ目）だけで改行します。
+          採用情報の文は、「、」までと、そのあとを、それぞれひとまとまり（.chunk）にしています。
+          まとまりが1行に入るときは、まとまりの途中では改行しないので、ふつうは「、」のあとで改行します。
+          幅のせまいスマホ（320px）や、文字を大きくした画面で1行に入りきらないときだけ、まとまりの中の <wbr /> で改行します
+          （「採用情報のページを / ご覧ください。」。まとまりの中に区切りがないと、「ご覧ください / 。」のように「。」だけが次の行に送られます）。
+        */}
+        <li class="more-entry">
+          <h3 class="more-entry__title">採用情報</h3>
+          <p class="more-entry__text phrase"><span class="chunk">採用についての<wbr />ご案内は、</span><span class="chunk">採用情報の<wbr />ページを<wbr />ご覧ください。</span></p>
+          <a class="button button--outline button--small more-entry__more" href={url('/recruit/')}>
             採用情報を見る
-            <Icon name="arrow" size={20} />
+            <Icon name="arrow" size={18} />
           </a>
-        </article>
-        <article class="more-card card">
-          <h3 class="more-card__title">会社概要</h3>
-          <p>{company.name}の代表あいさつと経営理念、所在地や事業内容をご案内しています。</p>
-          <a class="button button--outline" href={url('/company/')}>
+        </li>
+        <li class="more-entry">
+          <h3 class="more-entry__title">会社概要</h3>
+          <p class="more-entry__text phrase">
+            {company.name}の<wbr />代表あいさつと<wbr />経営理念、<wbr />所在地や事業内容を<wbr />ご案内しています。
+          </p>
+          <a class="button button--outline button--small more-entry__more" href={url('/company/')}>
             会社概要を見る
-            <Icon name="arrow" size={20} />
+            <Icon name="arrow" size={18} />
           </a>
-        </article>
-      </div>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -113,90 +131,146 @@ const latestNews = news
 </BaseLayout>
 
 <style>
-  /* 事業所（2列・3列に並べ、最後の段が少ないときは真ん中にそろえます。
-     3列にするのは、カードの中の説明文が文の途中で切れない広さ（1200px 以上）のときです） */
-  .offices-grid {
-    --gap: clamp(24px, 3vw, 36px);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--gap);
+  /* ----- 事業所のご案内・お知らせ：見出しの下の細い線から、そのまま一覧をつり下げます ----- */
+  /* 見出しの下の線が、一覧のいちばん上の線を兼ねます（線が2本並ばないように、一覧の上の線を見出しの線に重ねます） */
+  .register > :global(.section-head) {
+    margin-bottom: 0;
   }
-  .offices-grid > :global(*) {
-    flex: 0 1 100%;
-    min-width: 0;
-  }
-  @media (min-width: 640px) {
-    .offices-grid > :global(*) {
-      flex-basis: calc((100% - var(--gap)) / 2);
-    }
-  }
-  @media (min-width: 1200px) {
-    .offices-grid > :global(*) {
-      flex-basis: calc((100% - var(--gap) * 2) / 3);
-    }
+  .register__list {
+    margin-top: -1px;
   }
 
-  /* お知らせ */
-  .news-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--color-line);
+  /* ----- お知らせ ----- */
+  .news {
+    row-gap: 0;
   }
+  /* スマホでは、日付の下に題が並びます。そのあいだは 12px です
+     （題のリンクは押せる範囲を上下に広げているので、リンクに移動したときの線が、日付の字に重ならないように） */
   .news-item {
     display: grid;
-    gap: 4px 24px;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--color-line);
+    gap: var(--space-3) var(--space-5);
   }
+  /* 日付（16px・太め・数字の幅をそろえます） */
   .news-item__date {
+    color: var(--color-muted);
+    font-size: var(--fs-small);
     font-weight: 600;
-    color: var(--color-brand-dark);
-    letter-spacing: 0.06em;
     font-variant-numeric: tabular-nums;
   }
-  .news-item__title {
-    font-weight: 600;
-    margin-bottom: 0.3em;
-  }
-  .news-item__body :global(.news-item__text) {
-    margin-bottom: 0.3em;
-  }
-  .news-empty {
+  .news-item__body :global(p) {
     margin: 0;
-    padding: 24px;
-    border-radius: var(--radius);
-    background: #ffffff;
-    color: var(--color-muted);
   }
-  @media (min-width: 768px) {
+  .news-item__body :global(p + p) {
+    margin-top: var(--space-2);
+  }
+  /* 題が2行になるとき（幅の狭い画面など）は、言葉の切れ目で改行します（「掲載しまし / た」のように、1字だけが残らないように） */
+  .news-item__title {
+    word-break: auto-phrase;
+  }
+  /* 題のリンクは、指で押しやすいように、押せる範囲を上下に広げます（行の高さや、字の位置は変わりません）。
+     本文があるときは、題と本文のあいだも 12px にして、リンクに移動したときの線が、本文の字に重ならないようにします */
+  .news-item__title a {
+    padding-block: 0.6em;
+  }
+  .news-item__body .news-item__title + :global(p) {
+    margin-top: var(--space-3);
+  }
+  /* リンクに移動したときの線の内側の白い縁は、この題ではつけません。
+     題が2行になると、2行目のまわりの白い縁が、1行目の字に重なってしまうためです（地が白なので、紺色の線の見え方は変わりません） */
+  .news-item__title a:focus-visible {
+    box-shadow: none;
+  }
+  /* お知らせがないときの1行 */
+  .news__empty {
+    margin: 0;
+    padding-top: var(--row-pad);
+  }
+  /* 日付の列と、題の列に分けます */
+  @media (min-width: 600px) {
     .news-item {
-      grid-template-columns: 11em minmax(0, 1fr);
+      grid-template-columns: 8em minmax(0, 1fr);
+      align-items: baseline;
     }
   }
+  /* パソコン：見出しは線の上（左の列）、一覧は線の下（右の列）に置きます */
   @media (min-width: 1024px) {
-    .news-layout {
-      display: grid;
-      grid-template-columns: 280px minmax(0, 1fr);
-      gap: 48px;
-      align-items: start;
+    .news__list,
+    .news__empty {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    /* お知らせがないときも、一覧があるときと同じように、見出しの下の線を右の列までつなげます */
+    .news__empty {
+      margin-top: -1px;
+      border-top: 1px solid var(--color-border);
     }
   }
 
-  /* 採用情報・会社概要 */
-  .more-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    height: 100%;
-    padding: clamp(24px, 3vw, 36px);
+  /* ----- 事業所のご案内と、採用情報・会社概要の一覧：パソコンの3つの列 -----
+     この2つの一覧は、パソコンでは1行を3つの列（名前 ｜ 内容 ｜ ボタン）に分けます。
+     ブラウザーの設定などで文字を大きくしている画面では、ボタンも大きくなり、まん中の列が数文字の幅になってしまいます
+     （1024px の画面で文字を2倍にすると、電話番号がボタンにくっつき、所在地が「西宮 / 市 / 中屋 / 町」のようになります）。
+     そこで、一覧の幅を調べられるようにして、幅が足りないときはタブレットと同じ並べ方のままにします。
+     要る幅は「340px（1つめの列）＋ 64px × 2（列のあいだ。いちばん広いとき）＋ 24rem（まん中の列とボタン）」です。
+     rem は文字の大きさの設定に合わせて大きくなるので、ふつうの文字の大きさでは、これまでどおり 1024px から3つの列になります。
+     （3つの列にする決まりは、事業所の1行は OfficeEntry.astro に、採用情報・会社概要は下に書いています） */
+  .row-list {
+    container: row-list / inline-size;
   }
-  .more-card__title {
-    font-size: 1.5rem;
-    color: var(--color-brand-dark);
+
+  /* ----- 採用情報・会社概要（事業所のご案内と同じ列の割り付けです） ----- */
+  .more-entry {
+    display: grid;
+    grid-template-areas:
+      "title"
+      "text"
+      "more";
+    gap: var(--space-3);
+    padding-block: var(--space-6);
   }
-  .more-card .button {
-    margin-top: auto;
+  .more-entry__title {
+    grid-area: title;
+    margin: 0;
+  }
+  .more-entry__text {
+    grid-area: text;
+    margin: 0;
+  }
+  .more-entry__more {
+    grid-area: more;
+    justify-self: start;
+    margin-top: var(--space-1);
+  }
+  /* タブレット：文の右にボタン。
+     文字を大きくしていて、一覧の幅が「40px（列のあいだ）＋ 24rem（10文字ほどの文とボタン）」に足りないときは、
+     スマホと同じように、文の下にボタンを置きます（ボタンが大きくなり、文が数文字の幅になってしまうため） */
+  @media (min-width: 768px) {
+    @container row-list (min-width: calc(40px + 24rem)) {
+      .more-entry {
+        grid-template-columns: minmax(0, 1fr) max-content;
+        grid-template-areas:
+          "title title"
+          "text more";
+        column-gap: var(--aside-gap);
+      }
+      .more-entry__more {
+        align-self: start;
+        margin-top: 0;
+      }
+    }
+  }
+  /* パソコン：3つの列。1つめの列の幅 340px は、代表あいさつの写真の列（.split--wide）と同じです。
+     文字を大きくしていて、一覧の幅が足りないときは、上のタブレットの並べ方のままにします（上の .row-list の説明） */
+  @media (min-width: 1024px) {
+    @container row-list (min-width: calc(468px + 24rem)) {
+      .more-entry {
+        grid-template-columns: 340px minmax(0, 1fr) max-content;
+        grid-template-areas: "title text more";
+        align-items: baseline;
+      }
+      .more-entry__more {
+        align-self: baseline;
+      }
+    }
   }
 </style>

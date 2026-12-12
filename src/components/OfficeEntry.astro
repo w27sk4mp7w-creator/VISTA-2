@@ -1,0 +1,205 @@
+---
+/**
+ * トップページの「事業所のご案内」の1行（名前・ひとことの説明・電話・所在地・休み・詳しく見るボタン）。
+ * 線で区切った一覧（<ul class="rule-list">）の中に、事業所の数だけ並べて使います。
+ *
+ * ・パソコンでは、1行を3つの列に分けます（名前と説明 ｜ 電話・所在地・休み ｜ 詳しく見る）。
+ *   列の幅は5つの事業所で同じなので、上から下まで、列の左の端がそろいます。
+ *   2つめの列の左の端は、代表あいさつの文や経営理念の一文の左の端とそろいます。
+ *   ブラウザーの設定などで文字を大きくしていて、一覧の幅が3つの列に足りないときは、タブレットと同じ並べ方のままにします
+ *   （一覧の幅は、トップページ（src/pages/index.astro）の .row-list で調べられるようにしています）。
+ * ・タブレットでは、名前と説明の下に、電話・所在地・休みと、右に詳しく見るボタンを並べます。
+ * ・スマホでは、すべてを縦に並べます。
+ * ・所在地は、文字を大きくした画面などで1行に入りきらないとき、「西宮市 / 中屋町」のように市と町のあいだで改行します（Address 部品）。
+ * ・内容は src/data/site.ts の各事業所の欄から読み込んでいます（写真は出しません）。
+ */
+import type { Office } from '../data/types.ts';
+import { url } from '../lib/links.ts';
+import { hasTbd, isEmpty } from '../lib/tbd.ts';
+import { sentenceSegments } from '../lib/wbr.ts';
+import Address from './Address.astro';
+import Icon from './Icon.astro';
+import PhoneLink from './PhoneLink.astro';
+import Phrase from './Phrase.astro';
+import Val from './Val.astro';
+
+interface Props {
+  office: Office;
+}
+const { office } = Astro.props;
+/** 休みの項目名（整骨院だけ「休診日」） */
+const closedLabel = office.type === 'seikotsuin' ? '休診日' : '休み';
+
+/**
+ * ひとことの説明は、文（「。」まで）ごとに行を改めて出します。
+ * 文の中は、src/lib/wbr.ts の区切り（言葉の切れ目）で改行します。そのうえで、
+ * ・漢字やカタカナの言葉のあとの「へ」に、ひらがなが続くときは、「へ」のあとでも改行できるようにします
+ *   （「施設へうかがって、」を「施設へ / うかがって、」に分け、2行の長さをそろえやすくするため）。
+ * ・かっこ書きは前の言葉に、かっこ書きのあとに続くひらがなは、かっこ書きにつなげます
+ *   （「入浴（個浴）があります。」が「入浴 / （個浴） / があります。」のように分かれて、行のはじめが「が」にならないように）。
+ */
+const taglineSentences = office.tagline
+  .split(/(?<=。)/)
+  .filter((sentence) => sentence.trim() !== '')
+  .map((sentence) =>
+    sentenceSegments(sentence)
+      .flatMap((segment) => segment.split(/(?<=[々一-鿿゠-ヿ]へ)(?=[ぁ-ゟ]{3})/))
+      .reduce<string[]>((segments, segment) => {
+        const last = segments[segments.length - 1];
+        if (last !== undefined && (/^[（(]/.test(segment) || (/[）)]$/.test(last) && /^[ぁ-ゟ]/.test(segment)))) {
+          segments[segments.length - 1] = last + segment;
+        } else {
+          segments.push(segment);
+        }
+        return segments;
+      }, []),
+  );
+---
+<li class="office-entry" data-theme={office.theme}>
+  <div class="office-entry__head">
+    <h3 class="office-entry__name"><Phrase text={office.name} /></h3>
+    <p class="office-entry__text">
+      {
+        hasTbd(office.tagline) ? (
+          <Val v={office.tagline} />
+        ) : (
+          taglineSentences.map((segments) => (
+            <span class="office-entry__sentence phrase">
+              {segments.map((segment, i) => (i === 0 ? segment : <><wbr />{segment}</>))}
+            </span>
+          ))
+        )
+      }
+    </p>
+  </div>
+  <dl class="facts office-entry__facts">
+    <div class="office-entry__fact">
+      <dt>電話</dt>
+      <dd><PhoneLink phone={office.phone} name={office.name} size="m" /></dd>
+    </div>
+    {
+      !isEmpty(office.area) && (
+        <div class="office-entry__fact">
+          <dt>所在地</dt>
+          {/* 「西宮市 / 中屋町」のように、市と町のあいだでだけ改行します（町の名前の途中では改行しません） */}
+          <dd><Address address={office.area} /></dd>
+        </div>
+      )
+    }
+    {
+      office.type === 'houmon' && (
+        <div class="office-entry__fact">
+          <dt>訪問</dt>
+          <dd>{hasTbd(office.visitArea) ? <Val v={office.visitArea} /> : <Phrase text={office.visitArea} sentence />}</dd>
+        </div>
+      )
+    }
+    {
+      !isEmpty(office.closedDays) && (
+        <div class="office-entry__fact">
+          <dt>{closedLabel}</dt>
+          <dd>
+            {/* 「水曜日・土曜日・日曜日」が「日 / 曜日」のように途中で切れないよう、言葉の区切りで改行させます */}
+            {hasTbd(office.closedDays) ? <Val v={office.closedDays} /> : <Phrase text={office.closedDays} sentence />}
+          </dd>
+        </div>
+      )
+    }
+  </dl>
+  <a class="button button--outline button--small office-entry__more" href={url(office.path)}>
+    詳しく見る<span class="sr-only">（{office.name}のページへ）</span>
+    <Icon name="arrow" size={18} />
+  </a>
+</li>
+
+<style>
+  /* ----- スマホ：縦に並べる ----- */
+  .office-entry {
+    display: grid;
+    grid-template-areas:
+      "head"
+      "facts"
+      "more";
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+  }
+  .office-entry__head {
+    grid-area: head;
+  }
+  /* 事業所の名前（24px）。下の説明文とのあいだは 8px です */
+  .office-entry__name {
+    margin: 0 0 var(--space-2);
+    font-size: var(--fs-name);
+    font-weight: 500;
+  }
+  .office-entry__text {
+    margin: 0;
+  }
+  /* 文ごとに行を改め、2行になるときは、行の長さをそろえます */
+  .office-entry__sentence {
+    display: block;
+    text-wrap: balance;
+  }
+  /* 電話・所在地・休み（項目名の幅を 4.5rem にそろえ、内容の左の端を、5つの事業所でそろえます。
+     文字を大きくした画面などで、項目名の右に内容の幅が8文字ぶん（8em）とれないときは、内容を項目名の下に送ります） */
+  .office-entry__facts {
+    grid-area: facts;
+  }
+  .office-entry__fact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  /* 項目と項目のあいだを 4px あけます（電話・所在地・休みを見分けやすく、電話番号の押せる範囲が、次の項目に隠れないように） */
+  .office-entry__fact + .office-entry__fact {
+    margin-top: var(--space-1);
+  }
+  .office-entry__fact dt {
+    flex: 0 0 4.5rem;
+  }
+  /* 内容が2行になるときは、行の長さをそろえます（「そめかわ整骨院の / 営業時間に準じます」のように）。
+     もとの幅（flex-basis）を 8em にしているので、項目名の右にその幅がないときは、内容が項目名の下の行に移ります
+     （もとの幅が 0 だと、内容が下に移らずに、「西宮 / 市 / 中屋 / 町」のような1〜2文字ずつの行になってしまいます） */
+  .office-entry__fact dd {
+    flex: 1 1 8em;
+    min-width: min-content;
+    text-wrap: balance;
+  }
+  .office-entry__more {
+    grid-area: more;
+    justify-self: start;
+    margin-top: var(--space-1);
+  }
+
+  /* ----- タブレット：名前と説明の下に、電話・所在地・休みと、右に詳しく見るボタン ----- */
+  @media (min-width: 768px) {
+    .office-entry {
+      grid-template-columns: minmax(0, 1fr) max-content;
+      grid-template-areas:
+        "head head"
+        "facts more";
+      column-gap: var(--aside-gap);
+    }
+    .office-entry__more {
+      align-self: start;
+      margin-top: 0;
+    }
+  }
+
+  /* ----- パソコン：3つの列（名前と説明 ｜ 電話・所在地・休み ｜ 詳しく見る）。1行目の字の並び（ベースライン）をそろえます。
+     1つめの列の幅 340px は、代表あいさつの写真の列（.split--wide）と同じです。
+     文字を大きくしていて、一覧の幅が「340px ＋ 64px × 2 ＋ 24rem」に足りないときは、上のタブレットの並べ方のままにします
+     （ふつうの文字の大きさでは、1024px の画面でも足ります。くわしくは src/pages/index.astro の .row-list の説明） ----- */
+  @media (min-width: 1024px) {
+    @container row-list (min-width: calc(468px + 24rem)) {
+      .office-entry {
+        grid-template-columns: 340px minmax(0, 1fr) max-content;
+        grid-template-areas: "head facts more";
+        align-items: baseline;
+      }
+      .office-entry__more {
+        align-self: baseline;
+      }
+    }
+  }
+</style>

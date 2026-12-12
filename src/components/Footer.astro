@@ -1,10 +1,17 @@
 ---
 /**
- * 全ページ共通のフッター（ロゴ・会社の所在地・代表電話、各事業所の名前・電話・住所、会社概要などへのリンク、
- * いちばん下の紺色の帯にコピーライト）。
- * 訪問の事業所のように住所を出さない事業所は、住所の行を出しません（src/data/site.ts で address を '' にします）。
+ * 全ページ共通のフッター（紺色の地。いちばん上の端に金色の細い線）。
+ * 上から、次の順に並びます。
+ *   1. ロゴと社名、会社の所在地と電話（代表）
+ *   2. 5つの事業所（名前・電話・住所。1つずつ細い線で区切ります）
+ *   3. 会社概要・採用情報・お問い合わせへのリンクと、右端に「ページの先頭へ」
+ *   4. コピーライト
+ * パソコンでは、事業所ごとに名前・電話・住所を1行に並べ、どの行でも同じ位置にそろえます。
+ * 会社の所在地と電話も、事業所の電話と同じ位置から書きはじめます。
+ * 訪問の事業所のように住所を出さない事業所は、住所を出しません（src/data/site.ts で address を '' にします）。
  * プライバシーポリシーへのリンクは、src/pages/privacy.md があるときだけ出ます。
  * 内容はすべて src/data/site.ts から読み込みます。
+ * ロゴは、ヘッダーと同じ絵（public/logo.svg）を、色も形も変えずにそのまま使っています。
  */
 import { company, offices } from '../data/site.ts';
 import { url } from '../lib/links.ts';
@@ -16,26 +23,67 @@ import PhoneLink from './PhoneLink.astro';
 import Phrase from './Phrase.astro';
 
 const year = new Date().getFullYear();
+/** 社名は、せまい画面で入りきらないときだけ「株式会社」のあとで改行します（ヘッダーのロゴと同じ分け方です） */
+const prefix = company.name.startsWith('株式会社') ? '株式会社' : '';
+const shortName = company.name.slice(prefix.length);
 ---
-<footer class="site-footer">
+<footer class="site-footer on-dark">
   <div class="container">
-    <div class="footer-top">
-      <div class="footer-company">
-        <p class="footer-name">
-          <LogoMark height={48} />
-          <span>{company.name}</span>
-        </p>
-        <p class="footer-company__info">
+    <div class="footer-company footer-row">
+      <p class="footer-name">
+        <LogoMark height={56} />
+        <span class="footer-name__text phrase">{prefix && <>{prefix}<wbr /></>}{shortName}</span>
+      </p>
+      <div class="footer-company__info">
+        <p class="footer-address">
           <Address postalCode={company.postalCode} address={company.address} />
         </p>
         {
           !isEmpty(company.phone) && (
-            <p class="footer-company__info">
-              電話（代表）：<PhoneLink phone={company.phone} name={company.name} />
+            <p class="footer-pair">
+              <span class="footer-label">
+                電話（代表）<span class="sr-only">：</span>
+              </span>
+              <span>
+                <PhoneLink phone={company.phone} name={company.name} size="m" />
+              </span>
             </p>
           )
         }
       </div>
+    </div>
+
+    <ul class="footer-offices">
+      {
+        offices.map((office) => (
+          <li class="footer-office footer-row" data-theme={office.theme}>
+            <p class="footer-office__name">
+              <a href={url(office.path)}>
+                <Phrase text={office.name} />
+              </a>
+            </p>
+            <dl class="footer-office__info">
+              <div class="footer-pair">
+                <dt class="footer-label">電話</dt>
+                <dd>
+                  <PhoneLink phone={office.phone} name={office.name} size="s" />
+                </dd>
+              </div>
+              {!isEmpty(office.address) && (
+                <div class="footer-pair">
+                  <dt class="footer-label">住所</dt>
+                  <dd class="footer-address">
+                    <Address postalCode={office.postalCode} address={office.address} />
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="footer-links">
       <nav class="footer-nav" aria-label="フッターメニュー">
         <ul>
           <li><a href={url('/company/')}>会社概要</a></li>
@@ -50,84 +98,108 @@ const year = new Date().getFullYear();
           }
         </ul>
       </nav>
+      <a class="text-link footer-top-link" href="#top">ページの先頭へ</a>
     </div>
 
-    <ul class="footer-offices">
-      {
-        offices.map((office) => (
-          <li class="footer-office" data-theme={office.theme}>
-            <p class="footer-office__name">
-              <a href={url(office.path)}>
-                <Phrase text={office.name} />
-              </a>
-            </p>
-            <dl class="footer-office__info">
-              <div>
-                <dt>電話</dt>
-                <dd>
-                  <PhoneLink phone={office.phone} name={office.name} />
-                </dd>
-              </div>
-              {!isEmpty(office.address) && (
-                <div>
-                  <dt>住所</dt>
-                  <dd>
-                    <Address postalCode={office.postalCode} address={office.address} stacked />
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </li>
-        ))
-      }
-    </ul>
-
-  </div>
-  <div class="footer-bottom">
-    <div class="container">
-      <p class="copyright"><small>&copy; {year} {company.name}</small></p>
-    </div>
+    <p class="copyright"><small>&copy; {year} {company.name}</small></p>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    background: var(--color-bg-soft);
-    color: var(--color-text);
-    padding-top: clamp(56px, 7vw, 88px);
-    border-top: 1px solid var(--color-line);
+    padding-block: var(--space-7) var(--space-5);
+    border-top: 1px solid var(--color-gold);
+    background: var(--color-brand);
+    font-size: var(--fs-small);
+    line-height: 1.75;
   }
-  .site-footer :global(a) {
-    color: var(--color-brand-dark);
+  .site-footer p,
+  .site-footer dl {
+    margin: 0;
   }
-  .footer-top {
-    display: grid;
-    gap: 24px;
-    padding-bottom: 36px;
-    border-bottom: 1px solid var(--color-border);
+
+  /* 1. ロゴと社名（ロゴは、社名の文字の高さの中央にそろえます。幅 320px ほどのせまい画面や、とても大きな文字の
+     設定では、社名が「株式会社」のあとで折り返します） */
+  .footer-company {
+    padding-bottom: var(--space-5);
   }
   .footer-name {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 14px;
-    color: var(--color-brand-dark);
-    font-size: 1.375rem;
-    font-weight: 600;
+    column-gap: var(--space-4);
+    font-size: var(--fs-tel-l); /* 24px */
+    font-weight: 500;
+    line-height: 1.4;
     letter-spacing: 0.14em;
+    font-feature-settings: "palt";
   }
   .footer-name :global(.logo-mark) {
-    flex: none;
-    width: 62px;
+    width: 72px;
   }
+  .footer-name__text {
+    min-width: 0;
+  }
+  /* 会社の所在地と電話（代表）（スマホでは社名の下、パソコンでは社名の右）。
+     文字をとても大きくしていて「電話（代表）」と番号が1行に入らないときは、番号を次の行に送ります */
   .footer-company__info {
-    margin-bottom: 4px;
-    color: var(--color-muted);
+    margin-top: var(--space-3);
   }
-  .footer-company__info :global(.phone-link) {
-    display: inline-flex;
+  .footer-company__info .footer-pair {
+    flex-wrap: wrap;
+  }
+
+  /* 「電話」「住所」と、その内容（項目名は金色の小さな文字。項目名と内容の文字の下の線をそろえます） */
+  .footer-pair {
+    display: flex;
+    align-items: baseline;
+    column-gap: var(--space-3);
+  }
+  .footer-pair dd {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .footer-label {
+    flex: none;
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    font-feature-settings: "palt";
+    color: var(--color-gold);
+  }
+  .footer-address {
+    color: var(--color-on-dark-muted);
+  }
+
+  /* 2. 各事業所（いちばん上と、行のあいだに細い線） */
+  .footer-offices {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-rule-on-dark);
+  }
+  .footer-office {
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--color-rule-on-dark);
+  }
+  .footer-office__name {
+    font-size: var(--fs-body);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    font-feature-settings: "palt";
+  }
+  /* 名前と電話番号は、行の高さを変えずに、押せる範囲を上下に広げています */
+  .footer-office__name a {
+    padding-block: 0.6em;
+  }
+
+  /* 3. 会社概要などへのリンクと、「ページの先頭へ」（右端。矢印は上向き） */
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    min-height: var(--tap);
+    justify-content: space-between;
+    column-gap: var(--space-6);
+    padding-block: var(--space-3);
   }
   .footer-nav ul {
     list-style: none;
@@ -135,87 +207,83 @@ const year = new Date().getFullYear();
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 32px;
+    column-gap: var(--space-5);
   }
   .footer-nav a {
     display: inline-flex;
     align-items: center;
-    min-height: var(--tap);
+    min-height: 44px;
     font-weight: 600;
     letter-spacing: 0.06em;
   }
-  .footer-offices {
-    list-style: none;
-    margin: 0;
-    padding: 36px 0 clamp(40px, 6vw, 64px);
-    display: grid;
-    gap: 28px;
+  .footer-top-link {
+    margin-left: auto;
   }
-  .footer-office {
-    padding-top: 12px;
-    border-top: 2px solid var(--accent);
+  .footer-top-link::after {
+    transform: translateY(0.15em) rotate(-45deg);
   }
-  .footer-office__name {
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    margin-bottom: 4px;
-  }
-  .footer-office__name a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    color: var(--accent-dark);
-  }
-  .footer-office__info {
-    margin: 0;
-    font-size: 1rem;
-    color: var(--color-muted);
-  }
-  .footer-office__info div {
-    display: grid;
-    grid-template-columns: 3em minmax(0, 1fr);
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-  .footer-office__info dt {
-    font-weight: 600;
-  }
-  .footer-office__info dd {
-    margin: 0;
-  }
-  .footer-office__info :global(.phone-link) {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--tap);
-    font-size: 1.125rem;
-    letter-spacing: 0.06em;
-  }
-  /* いちばん下の紺色の帯 */
-  .footer-bottom {
-    background: var(--color-brand-deep);
-    color: var(--color-on-dark-muted);
-  }
+
+  /* 4. コピーライト（上に細い線） */
   .copyright {
-    margin: 0;
-    padding-block: 18px;
-    text-align: center;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule-on-dark);
+    color: var(--color-on-dark-muted);
     letter-spacing: 0.08em;
   }
   .copyright small {
-    font-size: 0.9375rem;
+    font-size: var(--fs-caption);
   }
-  @media (min-width: 768px) {
-    .footer-top {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: start;
-    }
-    .footer-offices {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  /* タブレットでは、事業所の電話と住所を横に並べます（電話の列の幅は、どの事業所でも同じです。
+     電話番号と住所は文字の大きさがちがうので、文字の下の線をそろえます） */
+  @media (min-width: 600px) {
+    .footer-office__info {
+      display: grid;
+      grid-template-columns: 13em minmax(0, 1fr);
+      column-gap: var(--space-6);
+      align-items: baseline;
     }
   }
-  @media (min-width: 1024px) {
-    .footer-offices {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* パソコンでは、名前・電話・住所を1行に並べ、どの行でも同じ位置にそろえます。
+     会社の所在地と電話（代表）は、社名の右の、事業所の電話と同じ列から書きはじめます */
+  @media (min-width: 900px) {
+    .site-footer {
+      padding-top: var(--space-8);
+    }
+    .footer-row {
+      display: grid;
+      grid-template-columns: 20em minmax(0, 1fr);
+      column-gap: var(--space-6);
+      align-items: baseline;
+    }
+    .footer-company {
+      align-items: center;
+    }
+    .footer-company__info {
+      margin-top: 0;
+    }
+  }
+
+  /* 印刷するときは、白い紙に黒い文字で刷ります（紙では使えない「ページの先頭へ」は刷りません） */
+  @media print {
+    .site-footer {
+      border-top-color: #000000;
+    }
+    .footer-top-link {
+      display: none;
+    }
+    .footer-label,
+    .footer-address,
+    .copyright {
+      color: inherit;
+    }
+    .footer-offices,
+    .footer-office,
+    .copyright {
+      border-color: var(--color-border-strong);
+    }
+    .footer-office {
+      break-inside: avoid;
     }
   }
 </style>

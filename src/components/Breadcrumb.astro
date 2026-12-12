@@ -1,8 +1,12 @@
 ---
 /**
  * 現在の位置（トップ ＞ ○○）の表示。
+ * ページの題の帯（PageHero・PageHeader 部品）の中の、いちばん上の行に出します。
+ * あいだの「＞」の形は線でかいた飾りで、読み上げでは読まれません。
+ * 名前が長くて1行に入らないときは、名前だけが言葉の切れ目で2行になります（「＞」は1行目に残ります）。
  */
 import { url } from '../lib/links.ts';
+import Phrase from './Phrase.astro';
 
 interface Props {
   /** 今いるページの名前 */
@@ -11,43 +15,51 @@ interface Props {
 const { current } = Astro.props;
 ---
 <nav class="breadcrumb" aria-label="現在の位置">
-  <div class="container">
-    <ol>
-      <li><a href={url('/')}>トップ</a></li>
-      <li><span aria-current="page">{current}</span></li>
-    </ol>
-  </div>
+  <ol>
+    <li><a href={url('/')}>トップ</a></li>
+    <li>
+      <span aria-current="page"><Phrase text={current} /></span>
+    </li>
+  </ol>
 </nav>
 
 <style>
   .breadcrumb {
-    background: #ffffff;
-    border-bottom: 1px solid var(--color-line);
-    font-size: 0.9375rem;
+    font-size: var(--fs-caption);
+    line-height: 1.5;
+    letter-spacing: 0.06em;
   }
   ol {
     list-style: none;
     margin: 0;
-    padding: 2px 0;
+    padding: 0;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
   }
   li {
     display: flex;
-    align-items: center;
-    color: var(--color-muted);
+    flex: none;
+    align-items: flex-start;
   }
+  /* 今いるページの名前は、残りの幅に収まるように折り返します */
+  li:last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  /* 1行の高さを 44px にして、リンクを押しやすくしています */
+  a,
+  [aria-current="page"] {
+    display: block;
+    padding-block: calc((44px - 1.5em) / 2);
+  }
+  /* あいだの「＞」（1行目の高さの真ん中に置きます） */
   li + li::before {
-    content: "＞";
-    content: "＞" / "";
-    margin: 0 0.6em;
-    color: var(--color-muted);
-  }
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--color-brand-dark);
+    content: "";
+    flex: none;
+    width: 0.4em;
+    height: 0.4em;
+    margin: calc(22px - 0.2em) 0.9em 0 0.6em;
+    border-top: 1px solid var(--color-muted);
+    border-right: 1px solid var(--color-muted);
+    transform: rotate(45deg);
   }
 </style>

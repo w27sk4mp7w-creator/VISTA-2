@@ -1,16 +1,19 @@
 ---
 /**
- * 事業所のページの上部（現在の位置・事業所名・ひとことの説明・ボタン・写真・電話／休み／住所のまとめ）。
- * 写真は src/data/site.ts の各事業所の mainPhoto です。
- * 写真がまだない（src が ''）事業所では、写真の場所をつくらず、文字だけを横に広く並べます。
- * 住所を出さない訪問の事業所（address が ''）では、住所のかわりに「訪問する地域」を出します。
+ * 事業所のページの上部。
+ * ・うすい色の帯に、現在の位置・事業所名・ひとことの説明・電話のボタンを出します
+ *   （会社概要などのページの上部：PageHeader 部品と同じ形です。帯の色などは src/styles/global.css の .page-head）。
+ * ・写真（src/data/site.ts の各事業所の mainPhoto）があるときは、タブレット・パソコンでは帯の右側に、
+ *   スマホでは文字の下に画面の幅いっぱいに出します。写真がない（src が ''）事業所では、写真の場所をつくりません。
+ * ・帯のすぐ下（白い地）に、電話・休み・住所を、細い線で区切って出します（枠や絵は付けません）。
+ *   住所を出さない訪問の事業所（address が ''）では、住所のかわりに「訪問する地域」を出します。
+ * ・スマホでは、画面の下にいつも同じ番号の「電話する」ボタンが出ているので、帯の中の電話のボタンは出しません。
  */
 import type { Office } from '../data/types.ts';
 import { hasPhoto } from '../lib/photos.ts';
-import { isEmpty } from '../lib/tbd.ts';
+import { isEmpty, isTbd } from '../lib/tbd.ts';
 import Address from './Address.astro';
 import Breadcrumb from './Breadcrumb.astro';
-import Icon from './Icon.astro';
 import PhoneLink from './PhoneLink.astro';
 import PhotoFrame from './PhotoFrame.astro';
 import Phrase from './Phrase.astro';
@@ -30,205 +33,185 @@ const place =
       ? { label: '訪問する地域', isAddress: false, postalCode: '', value: office.visitArea }
       : null;
 ---
-<Breadcrumb current={office.name} />
-
-<section class="page-hero">
-  <div class="page-hero__top">
-    <div class:list={['container', 'page-hero__inner', { 'page-hero__inner--text-only': !withPhoto }]}>
-      <div class="page-hero__text">
-        <h1 class="page-hero__title"><Phrase text={office.name} /></h1>
-        <p class="page-hero__tagline"><Val v={office.tagline} /></p>
-        <div class="button-row page-hero__actions">
-          <slot name="actions" />
-        </div>
-        <slot />
-      </div>
+<div class:list={['page-head', 'page-hero', { 'page-hero--photo': withPhoto }]}>
+  <div class="container page-hero__inner">
+    <div class="page-hero__text">
+      <Breadcrumb current={office.name} />
+      <h1 class="page-head__title"><Phrase text={office.name} /></h1>
       {
-        withPhoto && (
-          <div class="page-hero__visual">
-            <PhotoFrame photo={office.mainPhoto} eager sizes="(min-width: 1200px) 560px, (min-width: 1024px) 46vw, 100vw" />
+        !isEmpty(office.tagline) && (
+          <p class="page-head__lead">
+            {isTbd(office.tagline) ? <Val v={office.tagline} /> : <Phrase text={office.tagline} sentence />}
+          </p>
+        )
+      }
+      {
+        Astro.slots.has('actions') && (
+          <div class="button-row page-hero__actions">
+            <slot name="actions" />
           </div>
         )
       }
+      <slot />
     </div>
+    {
+      withPhoto && (
+        <div class="page-hero__visual">
+          <PhotoFrame
+            photo={office.mainPhoto}
+            ratio="3 / 2"
+            eager
+            sizes="(min-width: 1224px) 534px, (min-width: 1024px) 44vw, (min-width: 768px) 39vw, 100vw"
+          />
+        </div>
+      )
+    }
   </div>
-  <div class="container">
-    <ul
-      class:list={['quick-info', { 'quick-info--2': !place }]}
-      aria-label={`${office.name}の電話・${closedLabel}${place ? `・${place.label}` : ''}`}
-    >
-      <li class="quick-info__item">
-        <span class="quick-info__icon"><Icon name="phone" size={22} /></span>
-        <span class="quick-info__text">
-          <span class="quick-info__label">電話</span>
-          <span class="quick-info__value quick-info__value--phone">
-            <PhoneLink phone={office.phone} name={office.name} />
-          </span>
-        </span>
-      </li>
-      <li class="quick-info__item">
-        <span class="quick-info__icon"><Icon name="clock" size={22} /></span>
-        <span class="quick-info__text">
-          <span class="quick-info__label">{closedLabel}</span>
-          <span class="quick-info__value"><Val v={office.closedDays} /></span>
-        </span>
-      </li>
-      {
-        place && (
-          <li class="quick-info__item">
-            <span class="quick-info__icon">
-              <Icon name="map" size={22} />
-            </span>
-            <span class="quick-info__text">
-              <span class="quick-info__label">{place.label}</span>
-              <span class="quick-info__value">
-                {place.isAddress ? (
-                  <Address postalCode={place.postalCode} address={place.value} />
-                ) : (
-                  <Val v={place.value} />
-                )}
-              </span>
-            </span>
-          </li>
-        )
-      }
-    </ul>
-  </div>
-</section>
+</div>
+
+<div class="container">
+  <dl
+    class:list={['facts', 'page-facts', { 'page-facts--2': !place }]}
+    aria-label={`${office.name}の電話・${closedLabel}${place ? `・${place.label}` : ''}`}
+  >
+    <div class="page-facts__item">
+      <dt>電話</dt>
+      <dd><PhoneLink phone={office.phone} name={office.name} size="m" /></dd>
+    </div>
+    <div class="page-facts__item">
+      <dt>{closedLabel}</dt>
+      <dd><Val v={office.closedDays} /></dd>
+    </div>
+    {
+      place && (
+        <div class="page-facts__item">
+          <dt>{place.label}</dt>
+          <dd>
+            {place.isAddress ? (
+              <Address postalCode={place.postalCode} address={place.value} />
+            ) : (
+              <Val v={place.value} />
+            )}
+          </dd>
+        </div>
+      )
+    }
+  </dl>
+</div>
 
 <style>
-  .page-hero {
-    position: relative;
-  }
-  .page-hero__top {
-    position: relative;
-    padding-block: clamp(40px, 6vw, 80px) clamp(76px, 8vw, 104px);
-    background: var(--color-bg-soft);
-    border-bottom: 1px solid var(--color-line);
-  }
+  /* 帯の中の余白（PageHeader 部品と同じ値です） */
   .page-hero__inner {
     display: grid;
-    gap: 36px;
-    align-items: center;
+    padding-top: var(--space-2);
   }
-  /* 事業所名（下に細い線を引き、その左端だけを紺色の太い線にします） */
-  .page-hero__title {
-    position: relative;
-    margin: 0 0 0.8em;
-    padding-bottom: 0.5em;
-    border-bottom: 1px solid var(--color-border);
-    color: var(--accent-dark);
-    letter-spacing: 0.1em;
+  .page-hero__text {
+    padding-bottom: var(--space-7);
   }
-  .page-hero__title::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -1px;
-    width: 64px;
-    height: 2px;
-    background: var(--accent);
+  .page-head__title {
+    margin-top: var(--space-4);
   }
-  .page-hero__tagline {
-    font-size: 1.1875rem;
-    max-width: 30em;
-    /* 文節の切れ目で改行する（対応していないブラウザでは、ふつうの改行のままです） */
-    word-break: auto-phrase;
+  /* ひとことの説明は、行の長さをそろえます */
+  .page-head__lead {
+    text-wrap: balance;
   }
   .page-hero__actions {
-    margin-top: 32px;
+    margin-top: var(--space-6);
   }
 
-  /* 電話・休み・住所のまとめ */
-  .quick-info {
-    position: relative;
-    list-style: none;
-    margin: -48px 0 0;
-    padding: 8px 24px;
-    display: grid;
-    border: 1px solid var(--color-line);
-    background: #ffffff;
+  /* 写真（枠は付けません）。スマホでは、文字の下に、画面の幅いっぱいに出します */
+  .page-hero--photo .page-hero__text {
+    padding-bottom: var(--space-6);
   }
-  .quick-info__item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 0;
-  }
-  .quick-info__item + .quick-info__item {
-    border-top: 1px solid var(--color-line);
-  }
-  .quick-info__icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 44px;
-    height: 44px;
-    background: var(--accent-tint);
-    color: var(--accent);
-  }
-  .quick-info__text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    line-height: 1.6;
-  }
-  .quick-info__label {
-    font-size: 0.9375rem;
-    color: var(--color-muted);
-    letter-spacing: 0.06em;
-  }
-  .quick-info__value {
-    font-weight: 600;
-  }
-  .quick-info__value--phone :global(.phone-link) {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 1.35rem;
-    letter-spacing: 0.06em;
-    font-variant-numeric: tabular-nums;
+  .page-hero__visual {
+    margin-inline: calc(var(--gutter) * -1);
   }
 
-  /* スマホでは、アイコンを少し小さくして、住所などを書く幅を広くとる */
-  @media (max-width: 599px) {
-    .quick-info {
-      padding-inline: 16px;
-    }
-    .quick-info__item {
-      gap: 12px;
-    }
-    .quick-info__icon {
-      width: 36px;
-      height: 36px;
+  /* スマホでは、画面の下の「電話する」ボタンと同じ番号なので、帯の中の電話のボタンは出しません
+     （画面の高さが低くて、下のボタンを画面に固定していないときは出します） */
+  @media (max-width: 767px) and (min-height: 480px) {
+    .page-hero__actions {
+      display: none;
     }
   }
-  @media (min-width: 900px) {
-    .quick-info {
-      grid-template-columns: auto auto minmax(0, 1.6fr);
-      gap: 0 28px;
-      padding: 10px 32px;
+
+  /* 幅 360px より せまい画面（ブラウザの文字の大きさが標準のときの幅。文字の大きさを基準にした単位 em で
+     書いています）では、長い名前（メンタルカウンセリングなど）が言葉の途中で改行しないように、
+     題の文字を、欄の見出しと同じ大きさにします */
+  @media (max-width: 22.4375em) {
+    .page-head__title {
+      font-size: var(--fs-h2);
     }
-    .quick-info--2 {
-      grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  /* タブレット・パソコンでは、左に文字、右に写真を並べます。写真の下の端を、帯の下の端にそろえます */
+  @media (min-width: 768px) {
+    .page-head__title {
+      margin-top: var(--space-6);
     }
-    .quick-info__item + .quick-info__item {
-      border-top: 0;
-      border-left: 1px solid var(--color-line);
-      padding-left: 28px;
+    .page-hero--photo .page-hero__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+      column-gap: var(--space-7);
+    }
+    .page-hero--photo .page-hero__text {
+      padding-bottom: var(--space-7);
+    }
+    .page-hero__visual {
+      align-self: end;
+      margin-inline: 0;
+      padding-top: var(--space-7);
     }
   }
   @media (min-width: 1024px) {
-    .page-hero__inner {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 72px;
+    .page-hero__text,
+    .page-hero--photo .page-hero__text {
+      padding-bottom: var(--space-8);
     }
-    /* 写真がないときは、文字だけを横に広く並べます */
-    .page-hero__inner--text-only {
-      grid-template-columns: minmax(0, 1fr);
+    .page-hero--photo .page-hero__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+      column-gap: var(--space-8);
     }
-    .page-hero__inner--text-only .page-hero__text {
-      max-width: 760px;
+  }
+
+  /* 電話・休み・住所（帯のすぐ下。項目名の下に内容。行のあいだと、いちばん下に細い線） */
+  .page-facts {
+    border-bottom: 1px solid var(--color-border);
+  }
+  .page-facts__item {
+    padding-block: var(--row-pad);
+  }
+  .page-facts__item + .page-facts__item {
+    border-top: 1px solid var(--color-border);
+  }
+  .page-facts dd {
+    font-weight: 600;
+  }
+  /* 幅 1100px からは、3つを横に並べ、あいだに細い縦の線を入れます。項目名どうし・内容どうしの高さをそろえます
+     （電話番号はほかの内容より大きな文字なので、文字の下の線でそろえます） */
+  @media (min-width: 1100px) {
+    .page-facts {
+      display: grid;
+      grid-template-columns: max-content max-content minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      padding-block: var(--space-5);
+    }
+    .page-facts--2 {
+      grid-template-columns: max-content minmax(0, 1fr);
+    }
+    .page-facts__item {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      align-items: baseline;
+      padding-block: 0;
+      padding-inline: var(--space-6);
+    }
+    .page-facts__item:first-child {
+      padding-left: 0;
+    }
+    .page-facts__item + .page-facts__item {
+      border-top: 0;
+      border-left: 1px solid var(--color-border);
     }
   }
 </style>

@@ -1,10 +1,15 @@
 ---
 /**
- * ページの最後に置く「お電話でのお問い合わせ」の欄（事業所のページで使います）。
+ * ページの最後に置く「お電話でのお問い合わせ」の帯（事業所のページで使います）。
+ * 帯の形は ContactBand 部品と同じで、ボタンの場所に、その事業所への電話のボタンと、電話の受付時間を出します。
+ * ・スマホ・タブレットでは、紺色の大きな電話のボタンです。
+ * ・パソコンでは、電話番号を大きな文字で出します（PhoneButton 部品）。
  * 電話の受付時間（site.ts の phoneHours）が '' の事業所では、受付時間の行を出しません。
+ * 受付時間は「、」で区切った時間帯ごとにまとめ、「15:00〜 / 19:30」のように時間帯の途中で改行しないようにしています。
  */
 import type { Office } from '../data/types.ts';
-import { isEmpty } from '../lib/tbd.ts';
+import { isEmpty, isTbd } from '../lib/tbd.ts';
+import ContactBand from './ContactBand.astro';
 import PhoneButton from './PhoneButton.astro';
 import Val from './Val.astro';
 
@@ -17,21 +22,25 @@ interface Props {
   id?: string;
 }
 const { office, heading, label = '電話する', text, id = 'call' } = Astro.props;
+/** 受付時間を、時間帯ごとに分けたもの（区切りの「、」は前の時間帯に付けます） */
+const hours = office.phoneHours.split('、').map((part, i, all) => (i < all.length - 1 ? `${part}、` : part));
 ---
-<section id={id} class="section cta-band call" aria-labelledby={`${id}-title`}>
-  <div class="container">
-    <div class="cta-box">
-      <h2 id={`${id}-title`} class="cta-box__title">{heading}</h2>
-      {text && <p>{text}</p>}
-      <PhoneButton phone={office.phone} label={label} name={office.name} large />
-      {
-        !isEmpty(office.phoneHours) && (
-          <p class="cta-box__note">
-            電話の受付時間：<Val v={office.phoneHours} />
-          </p>
-        )
-      }
-      <slot />
-    </div>
-  </div>
-</section>
+<ContactBand id={id} titleId={`${id}-title`} title={heading} text={text ?? ''}>
+  <Fragment slot="action">
+    <PhoneButton phone={office.phone} label={label} name={office.name} large xl />
+    {
+      !isEmpty(office.phoneHours) && (
+        <p class="note call-note">
+          電話の受付時間：{isTbd(office.phoneHours) ? <Val v={office.phoneHours} /> : hours.map((part) => <span class="nb">{part}</span>)}
+        </p>
+      )
+    }
+    <slot />
+  </Fragment>
+</ContactBand>
+
+<style>
+  .call-note {
+    margin: var(--space-3) 0 0;
+  }
+</style>

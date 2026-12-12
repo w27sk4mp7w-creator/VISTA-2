@@ -1,8 +1,11 @@
 ---
 /**
- * 会社概要・採用情報など、事業所以外のページの上部（現在の位置・見出し・説明）。
+ * 会社概要・採用情報など、事業所以外のページの上部（うすい色の帯に、現在の位置・ページの題・はじめの一文）。
+ * 事業所のページの上部（PageHero 部品）と同じ形で、どのページでも、題が同じ高さに来るようにしています。
+ * 帯の色・題の大きさ・題の下の線は、src/styles/global.css の .page-head です。
  */
 import Breadcrumb from './Breadcrumb.astro';
+import Phrase from './Phrase.astro';
 
 interface Props {
   title: string;
@@ -12,36 +15,43 @@ interface Props {
 }
 const { title, lead, breadcrumb = true } = Astro.props;
 ---
-{breadcrumb && <Breadcrumb current={title} />}
-
-<section class="page-header">
-  <div class="container page-header__inner">
-    <h1 class="page-header__title">{title}</h1>
-    {lead && <p class="lead page-header__lead">{lead}</p>}
+<div class="page-head">
+  <div class:list={['container', 'page-head__inner', { 'page-head__inner--plain': !breadcrumb }]}>
+    {breadcrumb && <Breadcrumb current={title} />}
+    <h1 class="page-head__title"><Phrase text={title} /></h1>
+    {lead && <p class="page-head__lead">{lead}</p>}
     <slot />
   </div>
-</section>
+</div>
 
 <style>
-  /* 紺色の帯に、白い文字でページの名前を出します */
-  .page-header {
-    background: var(--color-brand);
-    color: var(--color-on-dark);
+  /* 帯の中の余白（PageHero 部品と同じ値です） */
+  .page-head__inner {
+    padding-block: var(--space-2) var(--space-7);
   }
-  .page-header__inner {
-    padding-block: clamp(40px, 6vw, 72px);
+  /* 現在の位置を出さないページでも、題の高さが変わらないように、その行（高さ 44px）の分をあけます */
+  .page-head__inner--plain {
+    padding-top: calc(var(--space-2) + 44px);
   }
-  .page-header__title {
-    margin-bottom: 0;
-    color: var(--color-on-dark);
-    letter-spacing: 0.1em;
+  .page-head__title {
+    margin-top: var(--space-4);
   }
-  .page-header__lead {
-    max-width: 42em;
-    margin: 0.8em 0 0;
-    color: var(--color-on-dark-muted);
+  /* 幅 360px より せまい画面（ブラウザの文字の大きさが標準のときの幅。文字の大きさを基準にした単位 em で
+     書いています）では、長い題が言葉の途中で改行しないように、題の文字を、欄の見出しと同じ大きさにします
+     （事業所のページの PageHero 部品と同じです） */
+  @media (max-width: 22.4375em) {
+    .page-head__title {
+      font-size: var(--fs-h2);
+    }
   }
-  .page-header :global(a:not(.button)) {
-    color: var(--color-on-dark);
+  @media (min-width: 768px) {
+    .page-head__title {
+      margin-top: var(--space-6);
+    }
+  }
+  @media (min-width: 1024px) {
+    .page-head__inner {
+      padding-bottom: var(--space-8);
+    }
   }
 </style>

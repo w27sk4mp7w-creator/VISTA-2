@@ -27,6 +27,17 @@ import { isEmpty } from '../lib/tbd.ts';
 
 /** 健康保険の取り扱いの説明（insuranceNote）があるか。'' のときは欄ごと出しません */
 const hasInsurance = !isEmpty(office.insuranceNote);
+
+/**
+ * ページの中の目次。このページに実際に出している欄だけを並べます。
+ * 欄が4つより少ないとき（いまは「施術時間・休診日」と「アクセス」の2つ）は、目次を出しません。
+ */
+const tocItems = [
+  { id: 'hours', label: '施術時間・休診日' },
+  ...(hasInsurance ? [{ id: 'insurance', label: '健康保険の取り扱い' }] : []),
+  ...(readyPhotos(office.photos).length > 0 ? [{ id: 'photos', label: '院内の様子' }] : []),
+  { id: 'access', label: 'アクセス' },
+];
 ---
 <BaseLayout
   title={officeTitle(office)}
@@ -40,35 +51,28 @@ const hasInsurance = !isEmpty(office.insuranceNote);
     <PhoneButton slot="actions" phone={office.phone} name={office.name} large />
   </PageHero>
 
-  <PageToc
-    items={[
-      { id: 'hours', label: '施術時間・休診日' },
-      ...(hasInsurance ? [{ id: 'insurance', label: '健康保険の取り扱い' }] : []),
-      ...(readyPhotos(office.photos).length > 0 ? [{ id: 'photos', label: '院内の様子' }] : []),
-      { id: 'access', label: 'アクセス' },
-    ]}
-  />
+  {tocItems.length >= 4 && <PageToc items={tocItems} />}
 
   <section id="hours" class="section" aria-labelledby="hours-title">
     <div class="container">
       <SectionHead id="hours-title" title="施術時間・休診日" />
-
-      <HoursTable rows={office.hours} caption="施術時間と受付する曜日" openLabel="受付" closedLabel="休診" />
-
-      <InfoTable caption="休診日と補足">
-        <InfoRow label="休診日" value={office.closedDays} />
-        <InfoRow label="予約" value={office.reservation} />
-        <InfoRow label="補足" value={office.hoursNote} />
-      </InfoTable>
+      <div class="stack">
+        <HoursTable rows={office.hours} caption="施術時間と受付する曜日" openLabel="受付" closedLabel="休診" />
+        <InfoTable caption="休診日と補足">
+          <InfoRow label="休診日" value={office.closedDays} />
+          <InfoRow label="予約" value={office.reservation} />
+          <InfoRow label="補足" value={office.hoursNote} />
+        </InfoTable>
+      </div>
     </div>
   </section>
 
   {
     hasInsurance && (
-      <section id="insurance" class="section section--soft" aria-labelledby="insurance-title">
+      <section id="insurance" class="section" aria-labelledby="insurance-title">
         <div class="container">
           <SectionHead id="insurance-title" title="健康保険の取り扱いについて" />
-          <div class="box text-block">
+          <div class="text-block">
             <Paragraphs text={office.insuranceNote} />
           </div>
         </div>
@@ -82,3 +86,12 @@ const hasInsurance = !isEmpty(office.insuranceNote);
 
   <CallSection office={office} heading="お電話でのお問い合わせ" text="お問い合わせは、お電話でお願いいたします。" />
 </BaseLayout>
+
+<style>
+  /* 健康保険の取り扱いの説明（書いたときだけ出ます）。右端をそろえない短い文のかたまりです。
+     改行はふつうのまま（段落の最後の数文字は Paragraphs がまとめます）。
+     最後の段落の下には、余白をつけません（欄と欄のあいだの余白をそろえるため） */
+  .text-block > :global(:last-child) {
+    margin-bottom: 0;
+  }
+</style>

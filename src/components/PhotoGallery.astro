@@ -1,6 +1,6 @@
 ---
 /**
- * 写真を並べる欄（事業所の様子など）。
+ * 写真を並べる欄（事業所の様子など）。パソコンでは2列、スマホでは1列に並べ、写真の下に名前を小さく出します。
  * ここには、事業所で実際に撮った写真だけを入れます（フリー素材の写真は使いません）。
  * 写真のファイルが入っていない（src が ''）ものは出しません。1枚もないときは、欄ごと出しません。
  */
@@ -19,14 +19,14 @@ const shown = readyPhotos(photos);
 ---
 {
   shown.length > 0 && (
-    <section id={id} class="section section--soft" aria-labelledby={`${id}-title`}>
+    <section id={id} class="section" aria-labelledby={`${id}-title`}>
       <div class="container">
         <SectionHead id={`${id}-title`} title={title} />
         <div class="grid grid--2">
           {shown.map((photo) => (
             <figure class="gallery-item">
               <PhotoFrame photo={photo} />
-              <figcaption>{photo.label}</figcaption>
+              <figcaption class="note">{photo.label}</figcaption>
             </figure>
           ))}
         </div>
@@ -40,8 +40,6 @@ const shown = readyPhotos(photos);
     margin: 0;
   }
   figcaption {
-    margin-top: 10px;
-    font-size: 1rem;
-    color: var(--color-muted);
+    margin-top: var(--space-3);
   }
 </style>

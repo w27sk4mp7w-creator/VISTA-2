@@ -42,6 +42,17 @@ const insuranceLabel =
 const insuranceId = hasInsurance ? 'insurance' : 'fee';
 /** 施術日・施術時間を表で出すか（hours が [] のときは、表のかわりに hoursText の文を出します） */
 const hasHoursTable = office.hours.length > 0;
+
+/**
+ * ページの中の目次。このページに実際に出している欄だけを並べます。
+ * 欄が4つより少ないとき（いまは「訪問による施術について」と「施術日・施術時間」の2つ）は、目次を出しません。
+ */
+const tocItems = [
+  { id: 'about', label: '訪問による施術について' },
+  { id: 'hours', label: '施術日・施術時間' },
+  ...(hasInsurance || hasFee ? [{ id: insuranceId, label: insuranceLabel }] : []),
+  ...(readyPhotos(office.photos).length > 0 ? [{ id: 'photos', label: '訪問の様子' }] : []),
+];
 ---
 <BaseLayout
   title={officeTitle(office)}
@@ -58,48 +69,45 @@ const hasHoursTable = office.hours.length > 0;
     <PhoneButton slot="actions" phone={office.phone} name={office.name} large />
   </PageHero>
 
-  <PageToc
-    items={[
-      { id: 'about', label: '訪問による施術について' },
-      { id: 'hours', label: '施術日・施術時間' },
-      ...(hasInsurance || hasFee ? [{ id: insuranceId, label: insuranceLabel }] : []),
-      ...(readyPhotos(office.photos).length > 0 ? [{ id: 'photos', label: '訪問の様子' }] : []),
-    ]}
-  />
+  {tocItems.length >= 4 && <PageToc items={tocItems} />}
 
   <section id="about" class="section" aria-labelledby="about-title">
     <div class="container">
       <SectionHead id="about-title" title="訪問による施術について" />
-      <InfoTable caption={`${office.name}の訪問による施術について`}>
-        <InfoRow label="業務の種類" value={office.services} />
-        <InfoRow label="施術者" value={office.practitioners} />
-        <InfoRow label="訪問する地域" value={office.visitArea} />
-        <InfoRow label="予約" value={office.reservation} />
-        <InfoRow label="電話">
-          <PhoneLink phone={office.phone} name={office.name} />
-        </InfoRow>
-      </InfoTable>
+      <div class="stack">
+        <InfoTable caption={`${office.name}の訪問による施術について`}>
+          <InfoRow label="業務の種類" value={office.services} />
+          <InfoRow label="施術者" value={office.practitioners} />
+          <InfoRow label="訪問する地域" value={office.visitArea} />
+          <InfoRow label="予約" value={office.reservation} />
+          <InfoRow label="電話">
+            <PhoneLink phone={office.phone} name={office.name} size="s" />
+          </InfoRow>
+        </InfoTable>
+      </div>
     </div>
   </section>
 
-  <section id="hours" class="section section--soft" aria-labelledby="hours-title">
+  <section id="hours" class="section" aria-labelledby="hours-title">
     <div class="container">
       <SectionHead id="hours-title" title="施術日・施術時間" />
       {
         hasHoursTable ? (
-          <>
+          <div class="stack">
             <HoursTable rows={office.hours} caption="施術時間と施術する曜日" openLabel="施術" closedLabel="休み" />
             <InfoTable caption="休みと補足">
               <InfoRow label="休み" value={office.closedDays} />
               <InfoRow label="補足" value={office.hoursNote} />
             </InfoTable>
-          </>
+          </div>
         ) : (
-          <div class="box text-block hours-text">
+          <div class="text-block">
             <Paragraphs text={office.hoursText} />
             {office.hoursLink && (
-              <p class="hours-text__link">
-                <a href={url(office.hoursLink.href)}>{office.hoursLink.label}</a>
+              <p>
+                <a class="text-link" href={url(office.hoursLink.href)}>
+                  {office.hoursLink.label}
+                </a>
               </p>
             )}
             <Paragraphs text={office.hoursNote} />
@@ -114,16 +122,18 @@ const hasHoursTable = office.hours.length > 0;
       <section id={insuranceId} class="section" aria-labelledby={`${insuranceId}-title`}>
         <div class="container">
           <SectionHead id={`${insuranceId}-title`} title={`${insuranceLabel}について`} />
-          {hasInsurance && (
-            <div class="box text-block">
-              <Paragraphs text={office.insuranceNote} />
-            </div>
-          )}
-          {hasFee && (
-            <InfoTable caption="料金">
-              <InfoRow label="料金" value={office.fee} />
-            </InfoTable>
-          )}
+          <div class="stack">
+            {hasInsurance && (
+              <div class="text-block">
+                <Paragraphs text={office.insuranceNote} />
+              </div>
+            )}
+            {hasFee && (
+              <InfoTable caption="料金">
+                <InfoRow label="料金" value={office.fee} />
+              </InfoTable>
+            )}
+          </div>
         </div>
       </section>
     )
@@ -135,16 +145,9 @@ const hasHoursTable = office.hours.length > 0;
 </BaseLayout>
 
 <style>
-  .box + :global(.info-table) {
-    margin-top: 24px;
-  }
-  .hours-text > :global(p:last-child) {
+  /* 右端をそろえない短い文のかたまり。改行はふつうのまま（段落の最後の数文字は Paragraphs がまとめます）。
+     最後の段落の下には、余白をつけません（欄と欄のあいだの余白をそろえるため） */
+  .text-block > :global(:last-child) {
     margin-bottom: 0;
-  }
-  .hours-text__link a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 600;
   }
 </style>

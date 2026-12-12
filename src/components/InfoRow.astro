@@ -28,3 +28,15 @@ const show = hasSlot || !isEmpty(value);
     </tr>
   )
 }
+
+<style>
+  /* 項目名の説明と内容は短い文なので、文節の切れ目で改行します（対応していないブラウザでは、ふつうの改行のままです）。
+     項目名の説明は、行の長さもそろえます */
+  .gloss {
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+  td {
+    word-break: auto-phrase;
+  }
+</style>

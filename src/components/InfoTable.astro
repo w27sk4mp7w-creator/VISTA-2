@@ -1,18 +1,41 @@
 ---
 /**
  * 「項目名 ─ 内容」の表。中に InfoRow を並べます。
+ * 横の細い線だけで区切った表です（見た目は src/styles/global.css の .table と .info-table）。
+ * 項目名の列の幅（--label-col）は、どの表も同じです。表を縦に並べると、内容のはじまる位置がそろいます
+ * （営業時間の表 HoursTable の「月」の列も、同じ位置からはじまります）。
+ * スマホでは、項目名の下に内容を並べます。
  */
 interface Props {
   /** 表の名前（読み上げ用。画面には出ません） */
   caption?: string;
-  /** 項目名の列を広くする（項目名に長い説明が付く表で使います） */
+  /** 項目名の列を広くする（項目名の下に説明が付く表と、その表と同じページの表で使います） */
   wide?: boolean;
 }
 const { caption, wide = false } = Astro.props;
 ---
 <table class:list={['table', 'info-table', { 'info-table--wide': wide }]}>
   {caption && <caption class="sr-only">{caption}</caption>}
+  <colgroup>
+    <col class="info-table__label-col" />
+    <col />
+  </colgroup>
   <tbody>
     <slot />
   </tbody>
 </table>
+
+<style>
+  /* 項目名の列の幅。
+     読み上げ用の表の名前（caption）が入っている表では、1行目のセルに書いた幅を使わないブラウザ（Chrome など）があるため、
+     列（col）そのものに幅を指定しています。 */
+  .info-table__label-col {
+    width: var(--label-col);
+  }
+  /* スマホでは項目名と内容を縦に並べるので、列の指定は使いません */
+  @media (max-width: 599px) {
+    colgroup {
+      display: none;
+    }
+  }
+</style>

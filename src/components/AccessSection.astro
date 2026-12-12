@@ -1,7 +1,8 @@
 ---
 /**
- * 事業所のページの「アクセス」欄（住所・交通・駐車場・電話・FAX・地図）。FAX は site.ts の fax が '' のときは出しません。
- * 地図を埋め込まない場合（site.ts の mapEmbedUrl が ''）は、表の下に「Googleマップで場所を見る」ボタンだけを出します。
+ * 事業所のページの「アクセス」欄（住所・交通・駐車場・電話・FAX の表と、「Googleマップで場所を見る」ボタン）。
+ * 交通・駐車場・FAX は、site.ts の値が '' のときは出しません。
+ * 地図を埋め込む設定（site.ts の mapEmbedUrl）にしたときだけ、表の横（スマホでは下）に地図を出します。
  */
 import type { Office } from '../data/types.ts';
 import { mapEmbedSrc } from '../lib/links.ts';
@@ -16,8 +17,10 @@ import SectionHead from './SectionHead.astro';
 interface Props {
   office: Office;
   id?: string;
+  /** 表の項目名の列を広くする（同じページのほかの表が広い列のときに、そろえるために使います） */
+  wide?: boolean;
 }
-const { office, id = 'access' } = Astro.props;
+const { office, id = 'access', wide = false } = Astro.props;
 const raw = office.mapEmbedUrl.trim();
 /** 地図（埋め込み、または準備中の枠）を表示するか */
 const hasMap = Boolean(mapEmbedSrc(raw)) || isTbd(raw);
@@ -26,39 +29,40 @@ const hasMap = Boolean(mapEmbedSrc(raw)) || isTbd(raw);
   <div class="container">
     <SectionHead id={`${id}-title`} title="アクセス" />
     <div class:list={['access', { 'access--with-map': hasMap }]}>
-      <div class="access__info">
-        <InfoTable caption={`${office.name}の所在地と連絡先`}>
-          <InfoRow label="住所">
-            <Address postalCode={office.postalCode} address={office.address} stacked />
-          </InfoRow>
-          <InfoRow label="交通" value={office.access} />
-          <InfoRow label="駐車場" value={office.parking} />
-          <InfoRow label="電話">
-            <PhoneLink phone={office.phone} name={office.name} />
-          </InfoRow>
-          <InfoRow label="FAX" value={office.fax} />
-        </InfoTable>
-      </div>
-      <div class="access__map">
-        <MapFrame office={office} />
-      </div>
+      <InfoTable caption={`${office.name}の所在地と連絡先`} wide={wide}>
+        <InfoRow label="住所">
+          <Address postalCode={office.postalCode} address={office.address} stacked />
+        </InfoRow>
+        <InfoRow label="交通" value={office.access} />
+        <InfoRow label="駐車場" value={office.parking} />
+        <InfoRow label="電話">
+          <PhoneLink phone={office.phone} name={office.name} size="s" />
+        </InfoRow>
+        <InfoRow label="FAX" value={office.fax} />
+      </InfoTable>
+      <MapFrame office={office} />
     </div>
   </div>
 </section>
 
 <style>
+  /* 表と、地図のボタンを縦に並べます（あいだの余白は、ほかの欄の「かたまりとかたまりのあいだ」と同じです） */
   .access {
     display: grid;
-    gap: 24px;
-    max-width: 52em;
+    gap: var(--block-gap);
+    max-width: var(--measure-data);
   }
+  .access > :global(*) {
+    margin: 0;
+  }
+  /* 地図を埋め込んだときは、パソコンでは表と地図を横に並べます */
   .access--with-map {
     max-width: none;
   }
   @media (min-width: 1024px) {
     .access--with-map {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 40px;
+      column-gap: var(--aside-gap);
       align-items: start;
     }
   }

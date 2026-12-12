@@ -77,16 +77,23 @@ async function collectPhotos() {
   const isPhoto = (v) => v && typeof v === 'object' && 'label' in v && 'note' in v && 'src' in v && 'alt' in v;
   const exportLabels = { recruit: '採用情報', company: '会社概要', greeting: '会社概要（代表あいさつ）', philosophy: 'トップページ', synergy: 'トップページ' };
 
-  const walk = (value, page, key) => {
+  /** トップページのいちばん上に写真（mainPhoto）を出す事業所の id（site.ts の topPhotos） */
+  const topPhotoIds = new Set(Array.isArray(data.topPhotos) ? data.topPhotos : []);
+  /** 事業所の写真（mainPhoto）を出す場所。topPhotos に並べた事業所だけ、トップページのいちばん上にも出ます */
+  const mainPhotoPage = (page, officeId) =>
+    topPhotoIds.has(officeId) ? `${page}（ページの上部と、トップページのいちばん上の写真に表示）` : `${page}（ページの上部に表示）`;
+
+  const walk = (value, page, key, officeId) => {
     if (!value || typeof value !== 'object' || seen.has(value)) return;
     seen.add(value);
     if (isPhoto(value)) {
-      photos.push({ ...value, page: key === 'mainPhoto' ? `${page}（トップページのカードにも表示）` : page });
+      photos.push({ ...value, page: key === 'mainPhoto' ? mainPhotoPage(page, officeId) : page });
       return;
     }
     const isOffice = typeof value.name === 'string' && typeof value.path === 'string';
     const here = isOffice ? value.name : page;
-    for (const [k, v] of Object.entries(value)) walk(v, here, k);
+    const id = isOffice ? value.id : officeId;
+    for (const [k, v] of Object.entries(value)) walk(v, here, k, id);
   };
 
   // 事業所の並び順を先に、そのあとほかの情報

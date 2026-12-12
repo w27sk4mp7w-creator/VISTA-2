@@ -1,6 +1,9 @@
 ---
 /**
- * 電話をかける大きなボタン。
+ * 電話をかけるボタン（上に「電話する」などの言葉、下に電話番号）。
+ * ・スマホ・タブレット（指で押す機器）では、紺色のボタンで出します。
+ * ・パソコン（マウスで使う機器）では、ボタンの形にせず、言葉の下に大きな電話番号を文字で出します
+ *   （パソコンでは番号を見て電話をかけるので、番号そのものを読みやすくしています）。
  * 電話番号が確定していれば tel: リンク、未確定ならボタンの位置に「要確認」の目印を表示します。
  */
 import { isCallable, telHref } from '../lib/links.ts';
@@ -14,13 +17,20 @@ interface Props {
   label?: string;
   /** 読み上げ用に補う名前（例：そめかわ整骨院） */
   name?: string;
+  /** 2行の大きなボタンにする（ページの上と最後の、いちばん目立たせたい電話に使います） */
   large?: boolean;
+  /** パソコン表示の番号を、いちばん大きくする（ページの最後の連絡先の帯で使います） */
+  xl?: boolean;
   outline?: boolean;
   block?: boolean;
 }
-const { phone, label = '電話する', name, large = false, outline = false, block = false } = Astro.props;
+const { phone, label = '電話する', name, large = false, xl = false, outline = false, block = false } = Astro.props;
 const callable = isCallable(phone);
-const classes = ['button', 'phone-button', { 'button--large': large, 'button--outline': outline, 'button--block': block }];
+const classes = [
+  'button',
+  'phone-button',
+  { 'button--large': large, 'button--outline': outline, 'button--block': block, 'phone-button--xl': xl },
+];
 ---
 {
   callable ? (
@@ -55,10 +65,51 @@ const classes = ['button', 'phone-button', { 'button--large': large, 'button--ou
     text-align: left;
     line-height: 1.35;
   }
+  .phone-button__label {
+    font-size: var(--fs-small);
+  }
   .phone-button__number {
-    font-size: 1.05em;
-    letter-spacing: 0.06em;
-    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-tel-m);
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  /* パソコン（マウスで使う機器）では、ボタンの形にせず、言葉と大きな電話番号を文字で出します */
+  @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+    .phone-button,
+    .phone-button:hover,
+    .phone-button:active {
+      justify-content: flex-start;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent-dark);
+    }
+    .phone-button :global(svg) {
+      display: none;
+    }
+    /* 「電話する」は、ほかの小さな項目名（「受付時間」「住所」など）と同じ大きさ・色にします */
+    .phone-button__label {
+      font-size: var(--fs-caption);
+      color: var(--color-muted);
+      letter-spacing: 0.08em;
+    }
+    .phone-button__number {
+      font-size: var(--fs-tel-l);
+      line-height: 1.5;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
+      text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+      transition: text-decoration-color var(--ease);
+    }
+    .phone-button:hover .phone-button__number {
+      text-decoration-color: currentColor;
+    }
+    .phone-button--xl .phone-button__number {
+      font-size: var(--fs-tel-xl);
+      letter-spacing: 0.06em;
+    }
   }
   .phone-button-pending {
     display: inline-flex;
@@ -77,7 +128,7 @@ const classes = ['button', 'phone-button', { 'button--large': large, 'button--ou
     flex-direction: column;
   }
   .phone-button-pending__value {
-    font-size: 1rem;
+    font-size: var(--fs-small);
   }
   .phone-button-pending--block {
     display: flex;

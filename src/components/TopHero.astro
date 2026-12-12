@@ -4,12 +4,18 @@
  *
  * ・写真は src/data/site.ts の topPhotos に並べた事業所の写真（mainPhoto）です。並べた順に、ふわっと切り替わります。
  *   写真がまだ入っていない事業所は飛ばします。写真が1枚もないときは、紺色の背景に社名だけを出します。
- * ・写真は画面の端から端までいっぱいに広げ、色を重ねずに、少し明るくして表示します。
- * ・写真は約3秒ごとに切り替わります（ボタンなどは付けず、背景として見せます）。
- *   機器の設定で「視差効果を減らす」「アニメーションを減らす」にしている方には、自動では切り替えません。
- * ・JavaScript が動かないときは、1枚目の写真だけを出します。
+ * ・写真は画面の端から端までいっぱいに広げ、枠も色も重ねずに、少しだけ明るくして表示します。
+ * ・写真は約3秒ごとに、1秒かけて切り替わります（ボタンなどは付けず、背景として見せます）。
+ *   機器の設定で「視差効果を減らす」「アニメーションを減らす」にしている方には、1枚目の写真だけを出します。
+ *   JavaScript が動かないときも、1枚目の写真だけを出します。
  * ・社名と説明文は、写真に重ねず、紺色の板の上に白い文字で出します（明るい写真の上でも読めるように）。
  *   パソコンでは写真の左下に板を置き、スマホ・タブレットでは写真のすぐ下に出します。
+ * ・パソコンでは、写真の高さを画面の高さに合わせて決めます。ノートパソコンの画面でも、社名の板までが最初の画面に入ります。
+ *   タブレットや、高さの低い画面でも、写真を低くして、なるべく社名が最初の画面に入るようにします
+ *   （写真の幅は、いつも画面いっぱいです。横向きのスマホのように、とても低い画面では、社名が少し下にはみ出すことがあります）。
+ * ・印刷するときは、紺色の地は刷らず、写真の下に、社名などを白い紙に黒い文字で刷ります。
+ * ・写真の切れる位置は、下の <style> の「写真の見せる位置」で、事業所ごとに決めています
+ *   （看板の文字が、写真の端や社名の板で切れないように）。そこに書いていない事業所の写真は、site.ts の position のとおりです。
  */
 import { company, offices, topPhotos } from '../data/site.ts';
 import type { Office } from '../data/types.ts';
@@ -25,6 +31,15 @@ const area = companyArea();
 const slides = topPhotos
   .map((id) => offices.find((office) => office.id === id))
   .filter((office): office is Office => office !== undefined && isSet(office.mainPhoto.src));
+
+/**
+ * 写真の見せる位置。パソコン表示では <style> の --slide-position で事業所ごとに決め、
+ * 決めていないとき（スマホ・タブレットや、ほかの事業所の写真）は site.ts の position を使います。
+ */
+const slidePhoto = (office: Office) => ({
+  ...office.mainPhoto,
+  position: `var(--slide-position, ${office.mainPhoto.position?.trim() || '50% 50%'})`,
+});
 
 /**
  * 社名の下の説明文。「整骨院、」「デイサービス2か所、」…のように、事業の名前の途中では改行しないよう、
@@ -46,43 +61,41 @@ const businessItems = isSet(company.business)
     slides.length > 0 && (
       <div class="top-hero__slides">
         {slides.map((office, i) => (
-          <div class:list={['top-hero__slide', { 'is-active': i === 0 }]} data-slide>
-            <PhotoFrame photo={office.mainPhoto} fill eager priority={i === 0} sizes="100vw" />
+          <div class:list={['top-hero__slide', { 'is-active': i === 0 }]} data-slide data-office={office.id}>
+            <PhotoFrame photo={slidePhoto(office)} fill eager priority={i === 0} sizes="100vw" />
           </div>
         ))}
       </div>
     )
   }
 
-  <div class="container top-hero__content">
-    <div class="top-hero__plate">
-      {area && <p class="top-hero__area">{area}</p>}
-      <h1 id="hero-title" class="top-hero__company"><Phrase text={company.name} /></h1>
-      {
-        businessItems.length > 0 ? (
-          <p class="top-hero__lead phrase">
-            {businessItems.map((item, i) => (
-              <>
-                {i > 0 && <wbr />}
-                {item}
-                {i < businessItems.length - 1 ? '、' : 'の'}
-              </>
-            ))}
-            <wbr />
-            {offices.length}つの事業所を
-            <wbr />
-            運営しております。
+  <div class="top-hero__plate on-dark">
+    {area && <p class="top-hero__area">{area}</p>}
+    <h1 id="hero-title" class="top-hero__company"><Phrase text={company.name} /></h1>
+    {
+      businessItems.length > 0 ? (
+        <p class="top-hero__lead phrase">
+          {businessItems.map((item, i) => (
+            <>
+              {i > 0 && <wbr />}
+              {item}
+              {i < businessItems.length - 1 ? '、' : 'の'}
+            </>
+          ))}
+          <wbr />
+          {offices.length}つの事業所を
+          <wbr />
+          運営しております。
+        </p>
+      ) : (
+        !isEmpty(company.business) && (
+          <p class="top-hero__lead">
+            <Val v={company.business} />
+            の{offices.length}つの事業所を運営しております。
           </p>
-        ) : (
-          !isEmpty(company.business) && (
-            <p class="top-hero__lead">
-              <Val v={company.business} />
-              の{offices.length}つの事業所を運営しております。
-            </p>
-          )
         )
-      }
-    </div>
+      )
+    }
   </div>
 </section>
 
@@ -125,18 +138,14 @@ const businessItems = isSet(company.business)
 </script>
 
 <style>
-  /* ----- 全体 ----- */
+  /* ----- スマホ：横4：縦3の写真の下に、紺色の板 ----- */
   .top-hero {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
     overflow: hidden;
-    background: var(--color-brand-deep);
-    color: #ffffff;
+    background: var(--color-brand);
   }
 
-  /* 写真（重ねて置き、表示している1枚だけを見せます）。スマホでは横4：縦3の枠 */
+  /* 写真（重ねて置き、表示している1枚だけを見せます） */
   .top-hero__slides {
     position: relative;
     aspect-ratio: 4 / 3;
@@ -144,7 +153,6 @@ const businessItems = isSet(company.business)
   .top-hero__slide {
     position: absolute;
     inset: 0;
-    z-index: 0;
     opacity: 0;
     visibility: hidden;
     /* 次の写真が重なり終わってから消す */
@@ -158,82 +166,170 @@ const businessItems = isSet(company.business)
     visibility: visible;
     transition: opacity 1s ease;
   }
-  /* 写真は色を重ねず、少し明るく、色を少しあざやかにして見せる */
+  /* 写真は色を重ねず、少しだけ明るくして見せる */
   .top-hero__slide :global(.photo) {
-    filter: brightness(1.08) saturate(1.1);
+    filter: brightness(1.08);
   }
 
-  /* 社名と説明文（紺色の上に白い文字。スマホ・タブレットでは写真のすぐ下） */
-  .top-hero__content {
+  /* 紺色の板（社名と説明文）。文字の左端は、ページの本文の左端（.container の内側）にそろえます */
+  .top-hero__plate {
     position: relative;
     z-index: 2;
-    padding-block: 24px 32px;
+    padding: 20px max(var(--gutter), calc((100% - var(--container)) / 2)) var(--space-5);
   }
-  .top-hero:not(.top-hero--photos) .top-hero__content {
-    padding-block: clamp(48px, 8vw, 96px);
+  .top-hero:not(.top-hero--photos) .top-hero__plate {
+    padding-block: clamp(var(--space-7), 8vw, var(--space-9));
   }
+  /* 地域（金色の小さな文字） */
   .top-hero__area {
-    margin: 0 0 0.2em;
-    color: #ffffff;
-    font-size: 1rem;
+    margin: 0;
+    color: var(--color-gold);
+    font-size: var(--fs-small);
     font-weight: 600;
-    line-height: 1.6;
-    letter-spacing: 0.12em;
+    line-height: 1.5;
+    letter-spacing: 0.2em;
   }
   .top-hero__company {
     margin: 0;
-    color: #ffffff;
-    font-size: clamp(2rem, 1.45rem + 2.4vw, 3.25rem);
-    line-height: 1.45;
+    color: var(--color-on-dark);
+    font-size: min(2rem, 9.4vw);
+    font-weight: 500;
+    line-height: 1.4;
     letter-spacing: 0.12em;
   }
-  /* 幅のせまいスマホでは、社名が1行に収まるよう字間をつめる */
-  @media (max-width: 359px) {
-    .top-hero__company {
-      letter-spacing: 0.06em;
-    }
-  }
+  /* 説明文。事業の名前の切れ目でだけ改行し、行の長さをそろえます（最後の行だけが短く残らないように） */
   .top-hero__lead {
     max-width: 30em;
-    margin: 0.9em 0 0;
-    color: #ffffff;
-    font-weight: 600;
-    line-height: 1.95;
+    margin: var(--space-2) 0 0;
+    color: var(--color-on-dark);
+    font-size: var(--fs-small);
+    line-height: 1.9;
+    text-wrap: balance;
   }
 
-  /* ----- タブレット：写真の枠を横長に（横16：縦9） ----- */
+  /* ----- タブレット：写真を横16：縦9に ----- */
   @media (min-width: 640px) {
     .top-hero__slides {
       aspect-ratio: 16 / 9;
     }
-    .top-hero__content {
-      padding-block: 32px 40px;
+    .top-hero__plate {
+      padding-block: var(--space-6);
+    }
+    /* 地域（「兵庫県西宮市」）と社名のあいだを、少しあけます */
+    .top-hero__area {
+      margin-bottom: var(--space-2);
+    }
+    .top-hero__company {
+      font-size: var(--fs-display);
+      line-height: 1.25;
     }
   }
 
-  /* ----- パソコン：写真を枠いっぱいに敷き、左下に紺色の板を置いて文字を載せる ----- */
-  @media (min-width: 1024px) {
-    .top-hero--photos {
-      min-height: clamp(480px, 50vw, 680px);
-    }
+  /* ----- タブレットや、高さの低い画面（幅 640〜1023px）：画面が低いときは写真を低くして、社名を最初の画面に入れます
+     （写真は 240px より低くしないので、高さが 440px ほどより低い画面では、社名が少し下にはみ出します） ----- */
+  @media screen and (min-width: 640px) and (max-width: 1023px) {
+    /* 写真の高さ＝画面の高さ − ヘッダーと社名の分（240px 〜 横16：縦9 の高さ）。
+       幅は、いつも画面の端から端までです（高さだけを決めると、写真が横に縮んでしまうので、幅も決めています）。
+       画面の高さの単位（svh）が使えない古いブラウザでは、これまでどおり横16：縦9 です */
     .top-hero__slides {
+      width: 100%;
+      height: clamp(240px, calc(100svh - 320px), 56.25vw);
+    }
+    /* ハピネス夙川：写真を低くしても、ガラス戸の文字と赤い札の文字が切れないように、写真のまん中を見せます */
+    .top-hero__slide[data-office='dayservice-shukugawa'] {
+      --slide-position: 50% 50%;
+    }
+  }
+  /* 幅 640〜767px で、画面の下に「電話する」のボタンが出ているとき（画面の高さが 480px 以上のとき）は、
+     社名がそのボタンに隠れないように、ボタンの高さの分も写真を低くします（いちばん低くて 200px。看板の文字は切れません） */
+  @media screen and (min-width: 640px) and (max-width: 767px) and (min-height: 480px) {
+    .top-hero__slides {
+      height: clamp(200px, calc(100svh - 320px - var(--call-bar-height)), 56.25vw);
+    }
+  }
+
+  /* ----- パソコン：写真を枠いっぱいに敷き、左下に紺色の板を置く（画面だけ。印刷するときは、横向きの紙でも、写真の下に社名を刷ります） ----- */
+  @media screen and (min-width: 1024px) {
+    .top-hero--photos {
+      /* 社名の板の説明文の行の数と、板の高さ（上下の余白・地域と社名のあいだ・社名と説明文のあいだと、
+         文字の大きさ×行の高さの合計。写真の高さと位置の計算に使います） */
+      --lead-lines: 2;
+      --plate-height: calc(var(--space-5) + 20px + var(--space-2) + var(--space-2) + var(--fs-display) * 1.2 + var(--fs-small) * (1.4 + 1.9 * var(--lead-lines)));
+      height: clamp(400px, 33vw, 580px); /* 画面の高さの単位（svh）が使えないブラウザ用 */
+      /* 写真の高さ＝画面の高さ − ヘッダーなどの分（400〜580px）。社名の板までが最初の画面に入るように。
+         ただし、ハピネス夙川の写真の看板の文字が、写真の上の端や社名の板で切れない範囲
+         （板の高さ＋画面の幅の 16%＋16px 〜 板の高さ＋画面の幅の 33.3%）に収めます。
+         そのため、幅が約 2300px より広い画面では、看板の文字が切れないように、写真が 580px より高くなります
+         （幅 2560px で約 630px。そのような画面は高さも十分にあるので、社名の板は最初の画面に入ります） */
+      height: clamp(
+        var(--plate-height) + 16vw + 16px,
+        clamp(400px, 100svh - 223px, 580px),
+        var(--plate-height) + 33.3vw
+      );
+    }
+    .top-hero--photos .top-hero__slides {
       position: absolute;
       inset: 0;
       aspect-ratio: auto;
+      container-type: size;
     }
-    .top-hero--photos .top-hero__content {
-      padding-block: 40px 0;
-    }
-    /* 板は、画面の左端から文字の右側まで。画面の左端と写真の下端にぴったり付けます */
+    /* 板は、画面の左端と写真の下端にぴったり付けます。
+       幅は写真の 48.5%（ハピネス夙川の写真では、板の右の端が、ちょうどガラス戸の枠にきます）。
+       文字が入りきらないときは、文字に合わせて広げます */
     .top-hero--photos .top-hero__plate {
-      width: fit-content;
-      margin-left: calc(50% - 50vw);
-      padding: clamp(28px, 2.8vw, 44px) clamp(40px, 4vw, 56px) clamp(32px, 3.2vw, 48px) calc(50vw - 50%);
-      background: var(--color-brand-deep);
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 48.5%;
+      min-width: fit-content;
+      padding-block: var(--space-5) 20px;
+      padding-right: var(--space-5);
+      background: var(--color-brand);
     }
-    /* 画面の幅が小さめのパソコンでは、板が写真をかくしすぎないよう、社名を少し小さくする */
+    .top-hero--photos .top-hero__area {
+      line-height: 1.4;
+    }
     .top-hero--photos .top-hero__company {
-      font-size: clamp(2.5rem, 2.5rem + (100vw - 1024px) * 0.07, 3.25rem);
+      line-height: 1.2;
+    }
+
+    /* 写真の見せる位置（パソコン表示） */
+    /* そめかわ整骨院：看板が写真の上のほうにあるので、写真の上の端から見せる */
+    .top-hero__slide[data-office='seikotsuin'] {
+      --slide-position: 50% 0%;
+    }
+    /* ハピネス夙川：ガラス戸の「デイサービス ハピネス夙川」の文字が、社名の板の上に収まるように */
+    .top-hero__slide[data-office='dayservice-shukugawa'] {
+      --slide-position: 50% 62%;
+    }
+    /* 新しいブラウザでは、写真の上から 60.25% の高さ（「ハピネス夙川」の文字と、その下の赤い札のあいだ）が、
+       ちょうど社名の板の上の辺にくるように、画面の大きさから計算します（写真の縦横 1460×821 に合わせた値です） */
+    @supports (height: 1cqh) {
+      .top-hero__slide[data-office='dayservice-shukugawa'] {
+        --slide-position: 50% clamp(min(0px, 100cqh - 56.23cqw), 100cqh - var(--plate-height) - 33.88cqw, 0px);
+      }
+    }
+  }
+  /* 幅が小さめのパソコン（1024〜1199px）では、説明文を3行にして、板の幅を写真の半分ほどに収めます */
+  @media screen and (min-width: 1024px) and (max-width: 1199px) {
+    .top-hero--photos {
+      --lead-lines: 3;
+    }
+    .top-hero--photos .top-hero__lead {
+      max-width: 25.5em;
+    }
+  }
+
+  /* 印刷するとき：紺色の地は刷らず、板の文字（地域・社名・説明文）を、写真の下に、白い紙に黒い文字で刷ります
+     （写真に文字を重ねる並べ方は画面だけなので、横向きの紙でも、文字は写真に重なりません） */
+  @media print {
+    .top-hero {
+      background: none;
+    }
+    .top-hero__area,
+    .top-hero__company,
+    .top-hero__lead {
+      color: inherit;
     }
   }
 </style>

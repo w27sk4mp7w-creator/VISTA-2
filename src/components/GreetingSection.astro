@@ -3,6 +3,11 @@
  * 代表あいさつの欄（代表者の写真・あいさつ文・会社名と代表者名）。
  * トップページと会社概要のページで、経営理念より先に出しています。
  * 内容は src/data/site.ts の「■ 代表あいさつ」から読み込んでいます。
+ *
+ * ・写真は左、あいさつ文は右に並べます（スマホでは、写真の下にあいさつ文）。写真に枠はつけません。
+ *   写真の幅は、パソコン 340px・タブレット 200px・スマホ 280px です。
+ * ・あいさつ文の左の端は、トップページのほかの欄（経営理念の一文・事業所の電話番号など）の左の端とそろいます。
+ * ・最後に、右にそろえて署名（会社名、その下に役職と氏名）を出します。
  */
 import { company, greeting } from '../data/site.ts';
 import { isEmpty } from '../lib/tbd.ts';
@@ -11,37 +16,32 @@ import PhotoFrame from './PhotoFrame.astro';
 import SectionHead from './SectionHead.astro';
 import Val from './Val.astro';
 
-interface Props {
-  /** 背景を薄い色にする */
-  soft?: boolean;
-}
-const { soft = false } = Astro.props;
-
-/** 署名に出す代表者（役職が書いてあれば「役職　氏名」） */
-const representative = isEmpty(company.representativeTitle)
-  ? company.representative
-  : `${company.representativeTitle.trim()}　${company.representative}`;
+/** 署名の役職（書いていなければ、氏名だけを出します） */
+const title = isEmpty(company.representativeTitle) ? '' : company.representativeTitle.trim();
 ---
-<section id="greeting" class:list={['section', { 'section--soft': soft }]} aria-labelledby="greeting-title">
+<section id="greeting" class="section" aria-labelledby="greeting-title">
   <div class="container">
     <SectionHead id="greeting-title" title="代表あいさつ" />
-    <div class="greeting">
+    <div class="greeting split split--wide">
       <div class="greeting__photo">
-        <PhotoFrame photo={greeting.photo} ratio="4 / 5" sizes="(min-width: 768px) 280px, 72vw" />
+        <PhotoFrame
+          photo={greeting.photo}
+          ratio="4 / 5"
+          sizes="(min-width: 1024px) 340px, (min-width: 768px) 200px, 280px"
+        />
       </div>
-      <div class="greeting__body text-block">
+      <div class="greeting__body prose">
         {
           !isEmpty(greeting.status) && (
-            <p class="greeting__status">
+            <p>
               <Val v={greeting.status} />
             </p>
           )
         }
         <Paragraphs text={greeting.body} />
         <p class="greeting__sign">
-          {company.name}
-          <br />
-          {representative}
+          <span class="greeting__company">{company.name}</span>
+          <span class="greeting__signer">{title && <><span class="greeting__role">{title}</span>　</>}<span class="greeting__name">{company.representative}</span></span>
         </p>
       </div>
     </div>
@@ -49,28 +49,69 @@ const representative = isEmpty(company.representativeTitle)
 </section>
 
 <style>
-  .greeting {
-    display: grid;
-    gap: 28px;
-  }
+  /* 写真（スマホでは幅 280px まで。左の端にそろえます） */
   .greeting__photo {
     width: min(100%, 280px);
   }
-  .greeting__status {
-    margin-bottom: 1em;
+  /* 段落の最後の行が「す。」のように1〜2文字だけにならないよう、前の行から字を送ります（対応しているブラウザだけ） */
+  .greeting__body :global(p) {
+    text-wrap: pretty;
   }
+
+  /* 署名（右にそろえます）。会社名と役職は 16px、氏名は 24px で、字のあいだを広くとります */
   .greeting__sign {
-    margin: 2em 0 0;
+    margin-top: 2.5em;
     text-align: right;
-    font-weight: 600;
-    line-height: 1.9;
+    line-height: 1.75;
     letter-spacing: 0.1em;
   }
-  @media (min-width: 768px) {
+  .greeting__company,
+  .greeting__signer {
+    display: block;
+  }
+  .greeting__company,
+  .greeting__role {
+    font-size: var(--fs-small);
+  }
+  /* 役職と氏名は、それぞれ途中で改行しません（入りきらない画面では、役職の行と氏名の行に分かれます） */
+  .greeting__role,
+  .greeting__name {
+    white-space: nowrap;
+  }
+  /* 印刷では、署名だけが次の紙に分かれないよう、あいさつの最後の段落と同じ紙に出します */
+  @media print {
+    .greeting__sign {
+      break-before: avoid;
+      break-inside: avoid;
+    }
+  }
+  /* 氏名（24px） */
+  .greeting__name {
+    font-size: var(--fs-name);
+    letter-spacing: 0.2em;
+  }
+  /* 字のあいだの空きが行の最後にも付くので、その分だけ右にはみ出させ、字の右の端を本文の右の端にそろえます */
+  .greeting__company {
+    margin-right: -0.1em;
+  }
+  .greeting__name {
+    margin-right: -0.2em;
+  }
+
+  /* タブレット：写真の列を 200px に */
+  @media (min-width: 768px) and (max-width: 1023px) {
     .greeting {
-      grid-template-columns: 260px minmax(0, 1fr);
-      gap: 56px;
+      grid-template-columns: 200px minmax(0, 1fr);
       align-items: start;
+    }
+  }
+  /* タブレット・パソコン：写真の列いっぱいに広げ、あいさつ文の1行目の字の上の端を、写真の上の端にそろえます */
+  @media (min-width: 768px) {
+    .greeting__photo {
+      width: auto;
+    }
+    .greeting__body {
+      margin-top: -0.5em;
     }
   }
 </style>

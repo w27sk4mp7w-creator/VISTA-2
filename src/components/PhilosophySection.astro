@@ -2,31 +2,32 @@
 /**
  * 経営理念の欄。代表あいさつのあとに、小さめに出しています（トップページと会社概要のページ）。
  * 内容は src/data/site.ts の「■ 経営理念」から読み込んでいます。
+ *
+ * ・上を紺色の細い線、下を灰色の細い線ではさみ、白い地の上に「経営理念」の見出しと理念の一文を出します（帯や枠はつけません）。
+ * ・パソコンでは、見出しを左の列に、理念の一文を右の列に並べます。右の列の左の端は、代表あいさつの文の左の端とそろいます。
  */
 import { philosophy } from '../data/site.ts';
 import { isEmpty } from '../lib/tbd.ts';
 import Val from './Val.astro';
 
 interface Props {
-  /** 背景を薄い色にする */
+  /**
+   * 以前の「背景を薄い色にする」指定の名残です（会社概要のページから渡されています）。
+   * いまは、どちらでも背景は白で、使っていません。
+   */
   soft?: boolean;
 }
-const { soft = false } = Astro.props;
 ---
-<section
-  id="philosophy"
-  class:list={['section', 'philosophy-section', { 'section--soft': soft }]}
-  aria-labelledby="philosophy-title"
->
+<section id="philosophy" class="section" aria-labelledby="philosophy-title">
   <div class="container">
-    <div class="philosophy">
+    <div class="philosophy split split--wide">
       <h2 id="philosophy-title" class="philosophy__label">{isEmpty(philosophy.label) ? '経営理念' : philosophy.label}</h2>
-      <div class="philosophy__body">
+      <div>
         <p class="philosophy__text">{philosophy.catchphrase}</p>
-        {!isEmpty(philosophy.lead) && <p class="philosophy__note">{philosophy.lead}</p>}
+        {!isEmpty(philosophy.lead) && <p class="philosophy__note note">{philosophy.lead}</p>}
         {
           !isEmpty(philosophy.status) && (
-            <p class="philosophy__note">
+            <p class="philosophy__note note">
               <Val v={philosophy.status} />
             </p>
           )
@@ -37,52 +38,45 @@ const { soft = false } = Astro.props;
 </section>
 
 <style>
-  .philosophy-section {
-    padding-block: clamp(48px, 6vw, 80px);
-  }
-  /* 「経営理念」の見出しと理念の一文（パソコン表示では横に並べます） */
+  /* 上下の細い線のあいだに、見出しと理念の一文。スマホ・タブレットでは縦に並べます */
   .philosophy {
-    display: grid;
-    gap: 14px 56px;
-    align-items: start;
+    row-gap: var(--space-2);
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-rule-strong);
+    border-bottom: 1px solid var(--color-border);
   }
+  /* 「経営理念」の見出し（16px・太め・字のあいだを広く） */
   .philosophy__label {
-    width: fit-content;
     margin: 0;
-    padding-top: 0.5em;
-    border-top: 2px solid var(--color-brand);
-    color: var(--color-brand-dark);
-    font-size: 1.125rem;
-    line-height: 1.6;
-    letter-spacing: 0.1em;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.75;
+    letter-spacing: 0.2em;
   }
-  .philosophy__body {
-    min-width: 0;
-  }
+  /* 理念の一文（20〜26px）。見出しとちがい、かなや「、」の幅はつめません（字のあいだが、行の中でそろうように） */
   .philosophy__text {
     margin: 0;
-    color: var(--color-brand-dark);
-    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
-    font-weight: 600;
+    font-size: var(--fs-statement);
     line-height: 1.9;
-    letter-spacing: 0.08em;
-    font-feature-settings: "palt";
+    letter-spacing: 0.1em;
     /* 文節の切れ目で改行し、行の長さをそろえる（対応していないブラウザでは、ふつうの改行のままです） */
     word-break: auto-phrase;
     text-wrap: balance;
   }
   .philosophy__note {
+    max-width: var(--measure-prose);
     margin: 1em 0 0;
-    max-width: 40em;
-    color: var(--color-muted);
-    font-size: 1rem;
   }
-  @media (min-width: 768px) {
+  /* パソコン：見出しと、理念の一文の1行目の字の並び（ベースライン）をそろえます */
+  @media (min-width: 1024px) {
     .philosophy {
-      grid-template-columns: 9em minmax(0, 1fr);
+      align-items: baseline;
     }
-    .philosophy__text {
-      padding-top: 0.15em;
+  }
+  /* 印刷するときは、線ではさんだ部分を、ページの途中で分けません */
+  @media print {
+    .philosophy {
+      break-inside: avoid;
     }
   }
 </style>

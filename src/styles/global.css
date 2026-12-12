@@ -1,42 +1,51 @@
 /* ==========================================================================
    株式会社たにぐく 公式サイト ─ 共通のスタイル
    --------------------------------------------------------------------------
-   ・白と紺を基調にした、落ち着いた見た目にしています。
-     白い背景に、紺色（会社の基調色）の見出し・ボタン・帯を合わせます。
-     金色は、ロゴの「TANIGUKU」の文字だけに使っています（public/logo.svg）。
-     角は丸めず、影は使いません。見出しは左にそろえます。
-   ・文字は「游明朝体」です。パソコン（Windows・Mac）に最初から入っている文字を使います。
+   ・白い紙に、紺色のインク1色で刷った「会社案内」のような見た目にしています。
+     文字・見出し・線は、すべて同じ紺色です。枠や色つきの箱は使わず、細い線と余白で区切ります。
+     紺色でぬりつぶすのは、トップの写真の上の社名の板・電話のボタン・フッターだけです。
+     金色は、ロゴの「TANIGUKU」の文字と、紺色の上の細い線・小さな文字だけに使います。
+     角は丸めず、影は使いません。見出しも本文も、左にそろえます。
+   ・文字は「游明朝体」です。パソコンに最初から入っている文字を使います。
      游明朝体が入っていない機器では、次の明朝体で表示します。
-       iPhone・iPad … ヒラギノ明朝
+       Mac・iPhone・iPad … ヒラギノ明朝
        Android など … Noto Serif JP（SIL Open Font License 1.1。このサイトの中から配信します）
      外部のサービスから文字を読み込むことはありません。
      Noto Serif JP の読み込みの設定は src/layouts/BaseLayout.astro にあります。
-     游明朝体が入っている機器では、Noto Serif JP は読み込まれません。
+   ・大きな見出しは細め（500）で字のあいだを広く、小さな見出し・項目名・電話番号は太め（600）にしています。
+   ・文字の大きさ・余白・色は、すぐ下の「:root」にまとめています。部品の中では、ここの名前（--fs-body など）を使います。
    ・文字の色は、背景に対して WCAG AA（コントラスト比 4.5 以上）を満たす濃さにしています。
-   ・事業所のページやカードも、会社と同じ紺色です。
+   ・事業所のページも、会社と同じ紺色です。
      事業所ごとに色を変えたいときは、下の「事業所ごとの色」の例のように、
      [data-theme="…"]（例：seikotsuin）のブロックを足して --accent などを書きます。
    ========================================================================== */
 
 :root {
-  /* 文字と背景 */
-  --color-text: #1c2430;
-  --color-muted: #4e5a6b;
+  /* 色 ─ 文字と背景 */
+  --color-text: #142c54; /* 文字（紺色のインク） */
+  --color-muted: #46536e; /* 補足の文字（16px より小さい字には使いません） */
   --color-bg: #ffffff;
-  --color-bg-soft: #f4f7fb;
-  --color-border: #c6d0dd;
-  --color-line: #dfe5ee;
+  --color-bg-soft: #f4f7fb; /* うすい帯（ページの題の帯と、ページの最後の連絡先の帯だけ） */
+  --color-border: #c6d0dd; /* 区切りの細い線 */
+  --color-line: var(--color-border);
+  --color-rule-strong: var(--color-brand); /* 表・一覧のいちばん上の線 */
   --color-border-strong: #8995a8;
 
-  /* 会社の基調色（紺） */
-  --color-brand: #1b3a6b;
-  --color-brand-dark: #142c54;
-  --color-brand-deep: #0f2140;
-  --color-brand-tint: #edf2f9;
+  /* 色 ─ 会社の基調色（紺） */
+  --color-brand: #142c54;
+  --color-brand-dark: var(--color-brand);
+  --color-brand-deep: var(--color-brand);
+  --color-brand-hover: #1b3a6b; /* 紺色のボタンにマウスを重ねたとき */
+  --color-brand-tint: var(--color-bg-soft);
 
-  /* 紺の帯の上の文字 */
+  /* 色 ─ 紺色の上の文字・線 */
   --color-on-dark: #ffffff;
   --color-on-dark-muted: #d3dceb;
+  --color-rule-on-dark: rgba(255, 255, 255, 0.28);
+  --color-gold: #c9ad6a; /* 金色（紺色の上だけで使います） */
+
+  /* 色 ─ 緊急の連絡先の欄（カウンセリングのページ） */
+  --color-danger: #8f1d1d;
 
   /* 事業所ごとの差し色（いまは、すべての事業所で会社の紺色です） */
   --accent: var(--color-brand);
@@ -52,21 +61,85 @@
   --font-serif: "Yu Mincho", "YuMincho", "游明朝", "游明朝体", "Hiragino Mincho ProN", "ヒラギノ明朝 ProN",
     "Noto Serif JP", serif;
 
+  /* 文字の大きさ（この中から選びます。15px より小さい文字は使いません） */
+  --fs-caption: 0.9375rem; /* 15px：小さな項目名・現在の位置・コピーライト */
+  --fs-small: 1rem; /* 16px：補足・表の小書き・フッター */
+  --fs-body: 1.125rem; /* 18px：本文 */
+  --fs-lead: 1.25rem; /* 20px：ページのはじめの一文 */
+  --fs-h4: 1.25rem; /* 20px：一覧の中の見出し */
+  --fs-h3: 1.375rem; /* 22px：小見出し */
+  --fs-h2: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem); /* 24〜30px：欄の見出し */
+  --fs-h1: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); /* 28〜38px：ページの題 */
+  --fs-display: clamp(2rem, 1.2rem + 2.6vw, 3rem); /* 32〜48px：トップの社名 */
+  --fs-name: 1.5rem; /* 24px：一覧の中の事業所名・代表あいさつの署名の名前 */
+  --fs-statement: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem); /* 20〜26px：経営理念の文 */
+  --fs-step: 1.75rem; /* 28px：「ご利用までの流れ」の番号の数字 */
+  /* 電話番号の大きさ（番号は、いつも横の項目名より大きくします） */
+  --fs-tel-s: 1.125rem; /* 18px */
+  --fs-tel-m: 1.25rem; /* 20px */
+  --fs-tel-l: 1.5rem; /* 24px */
+  --fs-tel-xl: clamp(1.75rem, 1.5rem + 1vw, 2.125rem); /* 28〜34px：ページの最後の連絡先の帯だけ */
+
+  /* 余白の段階 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --section-gap: clamp(64px, 8vw, 112px); /* 欄と欄のあいだ */
+  --head-gap: clamp(32px, 4vw, 52px); /* 欄の見出しと中身のあいだ */
+  --block-gap: clamp(32px, 4vw, 48px); /* 欄の中の、かたまりとかたまりのあいだ */
+  --row-pad: 20px; /* 線で区切った一覧・表の、行の上下の余白 */
+
+  /* 横幅 */
+  --container: 1160px;
+  --gutter: clamp(16px, 5.4vw, 32px); /* 画面の左右の余白 */
+  --measure-prose: 42em; /* 文章の1行の長さ（約40字） */
+  --measure-data: 52em; /* 表・一覧の幅 */
+  /* 表の項目名の列の幅（項目名と内容の表 .info-table・営業時間の表 HoursTable・1日の流れの表で、同じ幅を使います。
+     同じページの表どうしで、内容のはじまる位置が縦にそろいます）。幅 899px 以下では、せまくします（すぐ下の @media。
+     列の幅は文字の大きさに合わせて広がるので、切りかえの幅も、文字の大きさを基準にした単位 em で書いています） */
+  --label-col-base: 15em; /* ふつうの表 */
+  --label-col-wide: 21em; /* 項目名の下に説明が付く表と、それと同じページの表（デイサービスのページ） */
+  --label-col: var(--label-col-base); /* 表の部品は、この名前で幅を読みます（広い表では --label-col-wide に入れかえます） */
+  --aside: 300px; /* 横に並べるときの左の列（写真・見出し） */
+  --aside-gap: clamp(40px, 5vw, 64px);
+
   --radius: 0;
   --radius-lg: 0;
   --radius-small: 0;
-  --container: 1160px;
-  --gutter: clamp(16px, 4vw, 32px);
-  --tap: 48px; /* 押しやすい大きさの最小値（44px 以上） */
-  --call-bar-height: 72px;
+  --tap: 48px; /* 押しやすい大きさ（44px 以上） */
+  /* スマホの画面の下の「電話する」の帯の高さ（src/components/CallBar.astro）。
+     上の線 1px ＋ 上下の余白 8px ずつ ＋ ボタンです。ボタンは 56px ですが、文字を大きくする設定のときは、
+     中の2行（16px の字の行 1.35 倍 ＋ 20px の電話番号の行 1.25 倍 ＝ 2.9125rem）と、ボタンの上下の線 2px に
+     合わせて高くなります。帯の高さも、それに合わせて大きくなるようにしています（標準の文字の大きさでは 73px） */
+  --call-bar-height: calc(1px + 2 * var(--space-2) + max(56px, 2.9125rem + 2px));
+  --ease: 0.2s; /* 色が変わるときの時間 */
+}
+/* 56.1875em は、ふつうの文字の大きさでは 899px です。ブラウザで文字を大きくする設定にしている人には、その分だけ広い画面から
+   せまい列に切りかえます（列が文字といっしょに広がって、内容の列がせまくなりすぎないようにするためです） */
+@media (max-width: 56.1875em) {
+  :root {
+    --label-col-base: 11em;
+    --label-col-wide: 15em;
+  }
+}
+@media (max-width: 599px) {
+  :root {
+    --row-pad: 16px;
+  }
 }
 
 /* 事業所ごとの色（例）-----------------------------------------------------
    事業所ごとに色を変えるときは、このコメントの外に、次のようなブロックを書きます。
    [data-theme="seikotsuin"] {
-     --accent: #1b3a6b;       ボタン・線の色
+     --accent: #142c54;       ボタン・線の色
      --accent-dark: #142c54;  見出し・リンクの色（白い背景との差がコントラスト比 4.5 以上の色）
-     --accent-tint: #edf2f9;  うすい背景の色
+     --accent-tint: #f4f7fb;  うすい背景の色
    }
    ------------------------------------------------------------------------- */
 
@@ -80,13 +153,14 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: 1rem;
+  /* 太い字は機器の文字で出し、斜めの字（日本語にはありません）は作らせない */
+  font-synthesis: weight;
 }
 
 body {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 1.125rem; /* 18px */
+  font-size: var(--fs-body);
   font-weight: 500;
   line-height: 2;
   letter-spacing: 0.04em;
@@ -94,6 +168,12 @@ body {
   background: var(--color-bg);
   line-break: strict;
   overflow-wrap: anywhere;
+}
+/* スマホでは、行のあいだを少しだけ詰める */
+@media (max-width: 599px) {
+  body {
+    line-height: 1.9;
+  }
 }
 
 img {
@@ -106,27 +186,35 @@ h1,
 h2,
 h3,
 h4 {
-  line-height: 1.6;
   margin: 0 0 0.7em;
+  line-height: 1.5;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   /* かなの幅をつめて、見出しを引きしめる */
   font-feature-settings: "palt";
+  /* 文節の切れ目で改行し、行の長さをそろえる（対応していないブラウザでは、ふつうの改行のままです） */
   word-break: auto-phrase;
   text-wrap: balance;
+  /* 行のはじめの「（」などの前の空きを詰める */
+  text-spacing-trim: trim-start;
 }
-
+/* 大きな見出しは、細めの字で、字のあいだを広くとる */
+h1,
+h2 {
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
 h1 {
-  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
+  font-size: var(--fs-h1);
 }
 h2 {
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  font-size: var(--fs-h2);
 }
 h3 {
-  font-size: 1.3rem;
+  font-size: var(--fs-h3);
 }
 h4 {
-  font-size: 1.15rem;
+  font-size: var(--fs-h4);
 }
 
 p,
@@ -136,25 +224,34 @@ dl,
 table {
   margin: 0 0 1em;
 }
-
-/* 段落の最後の行に1〜2文字だけが残る改行を減らす（対応していないブラウザでは、ふつうの改行のままです） */
-p {
-  text-wrap: pretty;
-}
-
 ul,
 ol {
   padding-left: 1.4em;
 }
+dd {
+  margin-left: 0;
+}
+em,
+address,
+cite {
+  font-style: normal;
+}
 
+/* リンクには、いつも下線を引く（色だけで見分けなくてよいように）。マウスを重ねると、下線が濃くなります */
 a {
   color: var(--accent-dark);
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
+  text-underline-offset: 0.3em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition:
+    color var(--ease),
+    text-decoration-color var(--ease);
 }
-a:hover {
-  text-decoration-thickness: 2px;
+@media (hover: hover) {
+  a:hover {
+    text-decoration-color: currentColor;
+  }
 }
 
 /* 太字は、明朝体の見出し用の太さ（600）にそろえる */
@@ -164,14 +261,23 @@ th {
   font-weight: 600;
 }
 
-/* キーボード操作で今いる場所（フォーカス）をはっきり見せる */
+/* キーボード操作で今いる場所（フォーカス）をはっきり見せる（紺色の線と、その内側の白い線） */
 :focus-visible {
-  outline: 3px solid #0b0c0c;
-  outline-offset: 0;
-  box-shadow: 0 0 0 7px #ffdd00;
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+.on-dark :focus-visible {
+  outline-color: #ffffff;
+  box-shadow: 0 0 0 3px var(--color-brand);
+}
+/* 「本文へ移動」で移動したときに本文の枠が強調されないようにする */
+main:focus {
+  outline: none;
+  box-shadow: none;
 }
 
-/* 部品 ------------------------------------------------------------------ */
+/* 並べ方 ---------------------------------------------------------------- */
 .container {
   width: 100%;
   max-width: calc(var(--container) + var(--gutter) * 2);
@@ -179,36 +285,43 @@ th {
   padding-inline: var(--gutter);
 }
 
+/* 欄（セクション）。背景はすべて白です。欄が続くときは、あいだの余白が2重にならないようにします。
+   目次から移動してきたときは、どの欄でも、見出しが画面の上から同じ位置に来るようにしています。 */
 .section {
-  padding-block: clamp(64px, 9vw, 120px);
+  padding-block: var(--section-gap);
+  scroll-margin-top: calc(24px - var(--section-gap));
 }
-.section--soft {
+.section + .section {
+  padding-top: 0;
+  scroll-margin-top: 24px;
+}
+/* ページの最後の、連絡先の帯（うすい色の帯。ContactBand・CallSection 部品で使います） */
+.section--band {
   background: var(--color-bg-soft);
 }
-/* 同じ背景の欄が続くとき（写真のない「様子」の欄など、中身のない欄を出さなかったとき）は、
-   あいだが空きすぎないように、後ろの欄の上の余白をなくします */
-.section:not(.section--soft):not(.cta-band) + .section:not(.section--soft):not(.cta-band),
-.section--soft + .section--soft {
-  padding-top: 0;
+.section + .section--band,
+.section--band + .section {
+  padding-top: var(--section-gap);
+  scroll-margin-top: calc(24px - var(--section-gap));
 }
 
-/* セクションの見出し（SectionHead 部品で使います）
+/* 欄の見出し（SectionHead 部品で使います）
    見出しの下に細い線を引き、その左端だけを紺色の太い線にしています。 */
 .section-head {
-  margin-bottom: clamp(32px, 5vw, 52px);
+  margin-bottom: var(--head-gap);
 }
 .section-head > :last-child {
   margin-bottom: 0;
 }
-.section-title {
+.section-title,
+.page-head__title {
   position: relative;
   margin-bottom: 0;
-  padding-bottom: 0.55em;
-  border-bottom: 1px solid var(--color-line);
-  color: var(--color-brand-dark);
-  letter-spacing: 0.08em;
+  padding-bottom: 0.6em;
+  border-bottom: 1px solid var(--color-border);
 }
-.section-title::after {
+.section-title::after,
+.page-head__title::after {
   content: "";
   position: absolute;
   left: 0;
@@ -218,28 +331,111 @@ th {
   background: var(--color-brand);
 }
 .section-lead {
-  max-width: 42em;
+  max-width: var(--measure-prose);
   margin-top: 1.4em;
-  color: var(--color-muted);
 }
 .section-lead > p:last-child {
   margin-bottom: 0;
 }
 
-.lead {
-  font-size: 1.1875rem;
+/* 小見出し（欄の中の区切り）。h2 に付けたときも、同じ太さ・字の間隔で出します */
+.sub-title {
+  margin: var(--block-gap) 0 0.9em;
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
-
-.text-block {
-  max-width: 42em;
+.sub-title:first-child {
+  margin-top: 0;
 }
-
-.muted {
+/* 一覧の中の見出し。見出しではない段落（p）に付けたとき（デイサービスの設備の名前など）も、
+   見出し（h3・h4）と同じ形にします（行の高さと、かなの幅をつめる指定） */
+.item-title {
+  margin: 0 0 0.4em;
+  font-size: var(--fs-h4);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  font-feature-settings: "palt";
+}
+/* 小さな項目名（「電話」「住所」など） */
+.label {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--color-muted);
+  font-feature-settings: "palt";
 }
 
+/* 文章のかたまり（1行が約40字。長い文章は、行の右端もそろえます） */
+.prose {
+  max-width: var(--measure-prose);
+  /* 日本語と、英数字のあいだを少しだけ空ける（対応しているブラウザだけ） */
+  text-autospace: normal;
+}
+.prose p {
+  text-align: justify;
+  /* 最後の行が1〜2文字だけにならないように、ブラウザに行の分け方を整えてもらいます（対応しているブラウザだけ） */
+  text-wrap: pretty;
+}
+/* 右端をそろえる文章では、段落の最後の「ひとまとまり」を使いません
+   （使うと、その前の行の字のあいだが大きく広がってしまうため。幅 600〜1280px で、1字ぶんの 0.3〜0.8 倍ほど広がります） */
+.prose p .nb {
+  white-space: normal;
+}
+/* 右端をそろえない、短い文章のかたまり */
+.text-block {
+  max-width: var(--measure-prose);
+}
+/* 文章のかたまりの最後の段落の下には、余白をつけません（線や枠と文のあいだ、かたまりどうしのあいだの余白をそろえるため） */
+.prose > :last-child,
+.text-block > :last-child {
+  margin-bottom: 0;
+}
+/* 表・一覧のかたまり */
+.data {
+  max-width: var(--measure-data);
+}
+/* かたまりを、同じ間隔で縦に並べる */
+.stack > * {
+  margin-block: 0;
+}
+.stack > * + * {
+  margin-top: var(--block-gap);
+}
+
+/* 左に写真や見出し、右に中身を並べる（パソコン表示。スマホでは縦に並びます） */
+.split {
+  display: grid;
+  gap: var(--head-gap) var(--aside-gap);
+}
+@media (min-width: 1024px) {
+  .split {
+    grid-template-columns: var(--aside) minmax(0, 1fr);
+    align-items: start;
+  }
+  .split--wide {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+}
+
+/* 写真などを2列に並べる（タブレット・パソコン表示。スマホでは1列です。施設の様子：PhotoGallery 部品で使います） */
+.grid {
+  display: grid;
+  gap: var(--space-6) var(--aside-gap);
+}
+@media (min-width: 768px) {
+  .grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.lead {
+  font-size: var(--fs-lead);
+}
 .note {
-  font-size: 1rem;
+  font-size: var(--fs-small);
+  line-height: 1.8;
   color: var(--color-muted);
 }
 
@@ -262,314 +458,20 @@ th {
   left: 8px;
   top: -100px;
   z-index: 100;
-  background: #ffffff;
-  color: #0b0c0c;
-  padding: 12px 16px;
+  padding: 14px 20px;
+  background: var(--color-brand);
+  color: #ffffff;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-decoration: none;
 }
 .skip-link:focus {
   top: 8px;
 }
 
-/* ボタン（角を丸めない、細い枠のボタン） */
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6em;
-  min-height: 52px;
-  padding: 0.55em 1.8em;
-  border: 1px solid var(--accent);
-  border-radius: 0;
-  background: var(--accent);
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 1.0625rem;
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-  font-feature-settings: "palt";
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s,
-    color 0.2s;
-}
-.button:hover {
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
-  color: #ffffff;
-}
-.button--outline {
-  background: #ffffff;
-  color: var(--accent-dark);
-}
-.button--outline:hover {
-  background: var(--accent-tint);
-  color: var(--accent-dark);
-}
-.button--large {
-  min-height: 64px;
-  font-size: 1.1875rem;
-  padding-inline: clamp(1em, 4vw, 2.2em);
-}
-.button--block {
-  display: flex;
-  width: 100%;
-}
-.button svg {
-  flex: none;
-}
-
-.button-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  align-items: center;
-}
-
-/* 「要確認」の目印 */
-.tbd {
-  background: var(--color-tbd-bg);
-  color: var(--color-tbd-text);
-  border-bottom: 2px dashed var(--color-tbd-border);
-  padding: 0 0.2em;
-  font-weight: 600;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-/* 枠で囲んだ説明の箱 */
-.box {
-  border: 1px solid var(--color-line);
-  padding: clamp(22px, 3.4vw, 40px);
-  background: #ffffff;
-}
-.box > :last-child {
-  margin-bottom: 0;
-}
-.box--accent {
-  border-color: var(--accent);
-}
-.box--tint {
-  border-color: transparent;
-  background: var(--accent-tint);
-}
-
-/* 白いカード */
-.card {
-  border: 1px solid var(--color-line);
-  background: #ffffff;
-}
-
-/* ページの最後の「お問い合わせ」「お電話でのお問い合わせ」の紺色の帯（ContactBand・CallSection 部品で使います）
-   帯の中のボタンは、白地に紺色の文字にします。 */
-.cta-band {
-  background: var(--color-brand);
-  color: var(--color-on-dark);
-}
-.cta-band a:not(.button) {
-  color: var(--color-on-dark);
-}
-.cta-box {
-  max-width: 46em;
-  margin-inline: auto;
-  text-align: center;
-}
-.cta-box > :last-child {
-  margin-bottom: 0;
-}
-.cta-box__title {
-  margin-bottom: 0.9em;
-  color: var(--color-on-dark);
-  letter-spacing: 0.08em;
-}
-.cta-box__note {
-  margin: 1.2em 0 0;
-  color: var(--color-on-dark-muted);
-}
-.cta-band .button {
-  border-color: #ffffff;
-  background: #ffffff;
-  color: var(--color-brand-dark);
-}
-.cta-band .button:hover {
-  border-color: var(--color-brand-tint);
-  background: var(--color-brand-tint);
-  color: var(--color-brand-dark);
-}
-
-/* カードを並べる */
-.grid {
-  display: grid;
-  gap: clamp(20px, 3vw, 32px);
-}
-@media (min-width: 768px) {
-  .grid--2 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .grid--3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* 表 */
-.table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  border: 1px solid var(--color-border);
-  background: #ffffff;
-}
-.table caption {
-  text-align: left;
-  font-weight: 600;
-  padding-bottom: 0.4em;
-}
-.table th,
-.table td {
-  border-bottom: 1px solid var(--color-line);
-  padding: 0.9em 1.2em;
-  text-align: left;
-  vertical-align: top;
-}
-.table tbody tr:last-child > * {
-  border-bottom: 0;
-}
-.table th {
-  background: var(--accent-tint);
-  color: var(--accent-dark);
-  font-weight: 600;
-}
-.table thead th {
-  background: var(--accent-dark);
-  color: #ffffff;
-  border-bottom: 0;
-  letter-spacing: 0.06em;
-}
-
-/* 項目名と内容の表（会社概要・営業日など） */
-.info-table th {
-  width: 30%;
-  min-width: 9em;
-}
-.info-table td {
-  border-left: 1px solid var(--color-line);
-}
-.info-table .gloss {
-  display: block;
-  font-weight: 500;
-  font-size: 1rem;
-  color: var(--color-muted);
-  line-height: 1.7;
-  margin-top: 0.2em;
-  letter-spacing: 0.02em;
-}
-@media (max-width: 599px) {
-  .info-table {
-    border: 0;
-    overflow: visible;
-    background: transparent;
-  }
-  .info-table,
-  .info-table tbody,
-  .info-table tr,
-  .info-table th,
-  .info-table td {
-    display: block;
-    width: 100%;
-  }
-  .info-table tr {
-    margin-bottom: 12px;
-    border: 1px solid var(--color-border);
-    overflow: hidden;
-    background: #ffffff;
-  }
-  .info-table th,
-  .info-table td,
-  .info-table tbody tr:last-child > * {
-    border: 0;
-  }
-}
-
-/* ページの中の目次 */
-.page-toc {
-  background: #ffffff;
-  border-bottom: 1px solid var(--color-line);
-}
-.page-toc ul {
-  list-style: none;
-  margin: 0;
-  padding: 14px 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-}
-.page-toc a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 0 1.1em;
-  border: 1px solid var(--color-line);
-  background: #ffffff;
-  color: var(--accent-dark);
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-decoration: none;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
-}
-.page-toc a:hover {
-  background: var(--accent-tint);
-  border-color: var(--accent);
-}
-.page-toc a::before {
-  content: "";
-  width: 0.4em;
-  height: 0.4em;
-  margin-right: 0.7em;
-  border-right: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  transform: rotate(45deg) translateY(-0.15em);
-}
-
-/* 動きを減らす設定の方へ */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition: none !important;
-  }
-}
-
-/* 印刷するとき */
-@media print {
-  .site-nav,
-  .menu-button,
-  .call-bar,
-  .skip-link {
-    display: none !important;
-  }
-  body {
-    padding-bottom: 0 !important;
-  }
-}
-
-/* スマホ表示では、画面の下の「電話する」ボタンの分だけ、ページの最後に余白をとる */
-@media (max-width: 767px) {
-  body {
-    padding-bottom: calc(var(--call-bar-height) + env(safe-area-inset-bottom));
-  }
-}
-
-/* 「本文へ移動」で移動したときに本文の枠が強調されないようにする */
-main:focus {
-  outline: none;
-  box-shadow: none;
+/* 途中で改行させない言葉（「お問い合わせ」や、段落の最後の数文字） */
+.nb {
+  white-space: nowrap;
 }
 
 /* 名前を自然な位置で改行させる（Phrase 部品で使います） */
@@ -583,4 +485,490 @@ main:focus {
 .chunk {
   display: inline-block;
   max-width: 100%;
+}
+
+/* 部品 ------------------------------------------------------------------ */
+
+/* ボタン（角を丸めない、細い枠のボタン）
+   紺色でぬったボタンは、電話をかけるボタンと、ヘッダーの「お問い合わせ」だけに使います。
+   ほかのページへ進むボタンは、白地に紺色の枠（button--outline）にします。 */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 56px;
+  padding: 0.4em 2em;
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  font-feature-settings: "palt";
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--ease),
+    border-color var(--ease),
+    color var(--ease);
+}
+.button svg {
+  flex: none;
+}
+.button--outline {
+  background: #ffffff;
+  color: var(--accent-dark);
+}
+/* マウスを重ねたときは、地の色と文字の色を入れかえる */
+@media (hover: hover) {
+  .button:hover {
+    background: #ffffff;
+    color: var(--accent-dark);
+  }
+  .button--outline:hover {
+    background: var(--accent);
+    color: #ffffff;
+  }
+}
+.button:active {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+  color: #ffffff;
+}
+.button--small {
+  min-height: 48px;
+  padding-inline: 1.5em;
+  font-size: var(--fs-small);
+}
+/* 2行（上に言葉、下に電話番号）の電話のボタン */
+.button--large {
+  min-height: 72px;
+  padding-inline: clamp(1.2em, 4vw, 2.2em);
+}
+.button--block {
+  display: flex;
+  width: 100%;
+}
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+}
+
+/* 矢印つきの文字のリンク（ほかのページへの案内） */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 44px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.text-link::after {
+  content: "";
+  flex: none;
+  width: 0.45em;
+  height: 0.45em;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* 電話番号（PhoneLink 部品で使います）。数字の幅をそろえ、途中で改行しません。
+   押せる範囲を上下に広げています（行の高さは変わりません）。 */
+.tel {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+a.tel {
+  padding-block: 0.6em;
+}
+/* 電話番号のリンクを、キーボードで選んだとき（フォーカス）の枠。
+   上下に広げた押せる範囲ではなく、番号の数字（PhoneLink 部品の .tel__digits）にそって囲みます。
+   枠の色と太さは、ほかのリンクと同じです（紺色の線と、その内側の白い線。紺色の地では、白い線と、その内側の紺色の線）。
+   選んでいるあいだだけ、数字のまとまりを、数字の上の端から下の端までの高さにします（枠を数字に近づけるため。
+   この指定に対応していないブラウザでは、文字の高さで囲みます。どちらでも、文字の並びや行の高さは変わりません。
+   選んでいないときの見た目は、これまでと少しも変わりません）。
+   選んでいるあいだは、下線を消します（下線が枠のすぐ下に重なって、二重の線に見えないようにするためです。枠が下線の代わりになります） */
+a.tel:focus-visible {
+  outline: none;
+  box-shadow: none;
+  text-decoration-line: none;
+}
+a.tel:focus-visible .tel__digits {
+  text-box: trim-both cap alphabetic;
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+.on-dark a.tel:focus-visible .tel__digits {
+  outline-color: #ffffff;
+  box-shadow: 0 0 0 3px var(--color-brand);
+}
+.tel--s {
+  font-size: var(--fs-tel-s);
+}
+.tel--m {
+  font-size: var(--fs-tel-m);
+}
+.tel--l {
+  font-size: var(--fs-tel-l);
+}
+.tel--xl {
+  font-size: var(--fs-tel-xl);
+  letter-spacing: 0.06em;
+}
+
+/* 線で区切った一覧（いちばん上に紺色の線、行のあいだに細い線。枠や背景はつけません）
+   ul・ol・dl や div に付けます。中の要素が、そのまま1行になります。 */
+.rule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-rule-strong);
+  line-height: 1.75;
+}
+.rule-list > * {
+  margin: 0;
+  padding-block: var(--row-pad);
+  border-bottom: 1px solid var(--color-border);
+}
+/* いちばん上の線も細い線にする */
+.rule-list--plain {
+  border-top-color: var(--color-border);
+}
+/* リンクを並べた一覧（1行の高さは、指で押しやすい 44px のリンクに、上下の余白を足したものです） */
+.rule-list--links > * {
+  padding-block: var(--space-2);
+}
+/* 2列に並べる（パソコン・タブレット表示。スマホでは1列です）。
+   どの項目も、1列のときと同じく自分の下に細い線を引きます。紺色の線は、1行目の2つの項目の上にだけ引きます
+   （項目の数が奇数で、最後の行が1つだけのときも、線が欠けたり余ったりしません） */
+@media (min-width: 768px) {
+  .rule-list--2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--aside-gap);
+    border-top: 0;
+  }
+  .rule-list--2 > :nth-child(-n + 2) {
+    border-top: 1px solid var(--color-rule-strong);
+  }
+}
+
+/* 表（横の細い線だけで区切ります。縦の線・枠・背景の色はつけません）。
+   表の下には余白を付けず、表とほかのかたまりのあいだは、まわりの並べ方（.stack など）で決めます */
+.table {
+  width: 100%;
+  margin-bottom: 0;
+  border-collapse: collapse;
+  border-top: 1px solid var(--color-rule-strong);
+  line-height: 1.75;
+}
+.table caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.6em;
+}
+.table th,
+.table td {
+  padding: var(--row-pad) 1.5em var(--row-pad) 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+/* 表のいちばん上の、列の名前の行（小さな文字。下に紺色の線。ほかの小さな項目名と同じく、かなの幅をつめます） */
+.table thead th {
+  padding-block: 0.7em;
+  border-bottom: 1px solid var(--color-rule-strong);
+  font-size: var(--fs-small);
+  letter-spacing: 0.08em;
+  font-feature-settings: "palt";
+  color: var(--color-muted);
+  vertical-align: bottom;
+}
+.table td > :last-child {
+  margin-bottom: 0;
+}
+
+/* 項目名と内容の表（会社概要・営業日など）。スマホでは、項目名の下に内容を並べます */
+.info-table {
+  max-width: var(--measure-data);
+  table-layout: fixed;
+}
+.info-table th {
+  width: var(--label-col);
+  padding-right: 2em;
+}
+/* 項目名に長い説明が付く表（デイサービスの「ご利用の案内」など）は、項目名の列を広くします */
+.info-table--wide {
+  --label-col: var(--label-col-wide);
+}
+/* 項目名の下の、短い言い換え（本文と同じ字の間隔、表と同じ行の高さ） */
+.info-table .gloss {
+  display: block;
+  margin-top: 0.2em;
+  font-weight: 500;
+  font-size: var(--fs-small);
+  line-height: 1.75;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+/* スマホ（ふつうの文字の大きさでは幅 599px 以下。37.4375em と書いて、文字を大きくする設定のときは、その分だけ広い画面から
+   切りかえます）では、項目名の下に内容を並べます */
+@media (max-width: 37.4375em) {
+  .info-table,
+  .info-table tbody,
+  .info-table tr,
+  .info-table th,
+  .info-table td {
+    display: block;
+    width: 100%;
+  }
+  .info-table th {
+    padding: var(--row-pad) 0 0;
+    border-bottom: 0;
+    font-size: var(--fs-small);
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+  .info-table td {
+    padding: 0.2em 0 var(--row-pad);
+  }
+}
+
+/* 「項目名：内容」をいくつか並べる小さな一覧（電話・休み・住所のまとめなど） */
+.facts {
+  margin: 0;
+  line-height: 1.75;
+}
+.facts dt {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+  font-feature-settings: "palt";
+}
+.facts dd {
+  margin: 0;
+}
+
+/* 細い枠で囲んだ、補足の箱（「〜について」のような注意書きだけに使います） */
+.box {
+  border: 1px solid var(--color-border);
+  padding: clamp(20px, 3.2vw, 32px) clamp(20px, 3.4vw, 36px);
+  background: #ffffff;
+}
+.box > :last-child {
+  margin-bottom: 0;
+}
+
+/* 「要確認」の目印 */
+.tbd {
+  background: var(--color-tbd-bg);
+  color: var(--color-tbd-text);
+  border-bottom: 2px dashed var(--color-tbd-border);
+  padding: 0 0.2em;
+  font-weight: 600;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 紺色の地の上（フッターなど）。中の文字・リンク・線を、白にします */
+.on-dark {
+  color: var(--color-on-dark);
+}
+.on-dark a {
+  color: var(--color-on-dark);
+}
+.on-dark .note,
+.on-dark .label {
+  color: var(--color-on-dark-muted);
+}
+
+/* ページの題の帯（事業所のページ：PageHero、会社概要など：PageHeader 部品で使います）
+   うすい色の帯に、現在の位置・ページの題・はじめの一文を、左にそろえて出します。 */
+.page-head {
+  background: var(--color-bg-soft);
+}
+.page-head__title {
+  font-size: var(--fs-h1);
+}
+/* 幅 360px より せまい画面では、長い題（「そめかわメンタルカウンセリング」など）が言葉の途中で改行しないように、
+   題の文字を、欄の見出しと同じ大きさにします。
+   （幅は、文字の大きさを基準にした単位 em で書いています。360px は、ブラウザの文字の大きさが標準のときの幅で、
+   文字を大きくしている方には、それに合わせて広い幅から切りかわります） */
+@media (max-width: 22.4375em) {
+  .page-head__title {
+    font-size: var(--fs-h2);
+  }
+}
+.page-head__lead {
+  max-width: 30em;
+  margin: 1.2em 0 0;
+  font-size: var(--fs-lead);
+  line-height: 1.9;
+  /* 文節の切れ目で改行する（対応していないブラウザでは、ふつうの改行のままです） */
+  word-break: auto-phrase;
+}
+
+/* ページの中の目次（文字のリンクを横に並べます。枠はつけません） */
+.page-toc {
+  border-bottom: 1px solid var(--color-border);
+}
+.page-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2em;
+}
+.page-toc a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 44px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.page-toc a::before {
+  content: "";
+  flex: none;
+  width: 0.4em;
+  height: 0.4em;
+  margin-top: -0.2em;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* スマホ表示では、画面の下の「電話する」ボタンの分だけ、ページの最後に余白をとる
+   （電話のボタンを出さないページ：お問い合わせ では、余白をとりません） */
+@media (max-width: 767px) {
+  body.has-call-bar {
+    padding-bottom: calc(var(--call-bar-height) + env(safe-area-inset-bottom));
+  }
+  /* キーボードで移動したとき、今いる場所が下のボタンに隠れないようにする */
+  html:has(.call-bar) {
+    scroll-padding-bottom: calc(var(--call-bar-height) + 16px);
+  }
+}
+/* 画面の高さがとても低いとき（スマホを横にしたときなど）は、電話のボタンを画面に固定しません */
+@media (max-width: 767px) and (max-height: 479px) {
+  body.has-call-bar {
+    padding-bottom: 0;
+  }
+}
+
+/* 動きを減らす設定の方へ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+/* 色を強制する設定（ハイコントラスト）の方へ：背景でかいた飾りの線が消えないようにする */
+@media (forced-colors: active) {
+  .section-title::after,
+  .page-head__title::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .button {
+    border-color: ButtonText;
+  }
+}
+
+/* 印刷するとき（メニューや電話のボタンは出さず、白い紙に黒い文字で刷ります） */
+@media print {
+  .site-nav,
+  .menu-button,
+  .header-actions,
+  .call-bar,
+  .skip-link,
+  .page-toc,
+  .breadcrumb,
+  [data-slideshow] [data-slide]:not(:first-child) {
+    display: none !important;
+  }
+  /* トップページの写真（TopHero 部品の data-slide）は、1枚目だけを刷ります。
+     画面で写真が切り替わっている途中に印刷しても、1枚目がはっきり刷られるようにします */
+  [data-slideshow] [data-slide]:first-child {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: none !important;
+  }
+  /* 文字の大きさは、画面と同じ割合のまま、全体を紙に合わせて小さくします（本文は約11ポイント。
+     項目名などの小さな文字も、本文より小さいままです） */
+  html {
+    font-size: 9.75pt;
+  }
+  body,
+  body.has-call-bar {
+    padding-bottom: 0 !important;
+    line-height: 1.7;
+    color: #000000;
+  }
+  /* 見出しの下の紺色の太い線は、背景の色ではなく線で刷ります（背景の色は、ふつうは印刷されないため） */
+  .section-title::after,
+  .page-head__title::after {
+    height: 0;
+    border-top: 2px solid #000000;
+    background: none;
+  }
+  /* 欄と欄のあいだは、どこでも同じ 20pt あけます（画面用の「欄が続くときは上の余白をとらない」指定より優先します） */
+  .section,
+  .section + .section,
+  .section + .section--band,
+  .section--band + .section {
+    padding-block: 20pt 0;
+  }
+  .page-head,
+  .section--band,
+  .site-footer,
+  .on-dark {
+    background: none !important;
+    color: #000000 !important;
+  }
+  a,
+  .on-dark a {
+    color: #000000 !important;
+    text-decoration: none;
+  }
+  .button {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none !important;
+    color: #000000 !important;
+  }
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+  .section-head,
+  .rule-list > *,
+  .table tr,
+  .box {
+    break-inside: avoid;
+  }
 }

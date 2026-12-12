@@ -1,12 +1,15 @@
 ---
 /**
- * 全ページ共通のヘッダー（ロゴと社名・電話番号・各事業所への案内・会社概要・採用・お問い合わせ）。
+ * 全ページ共通のヘッダー（ロゴと社名・電話番号・会社概要・採用情報・お問い合わせ・各事業所への案内）。
  * 事業所の並びは src/data/site.ts の offices の順番です。
  * パソコン表示の右上の電話番号は、事業所のページではその事業所の番号、ほかのページでは会社の代表番号です。
+ * パソコン表示の事業所名は、「そめかわ／整骨院」「デイサービス／ほのぼの」のように、
+ * はじめの言葉（src/lib/wbr.ts の LEADING_WORDS）のあとで2行に分けて、5つの名前の形をそろえます。
+ * 今いるページには、名前の下に紺色の線を引きます。
  */
 import { company, offices } from '../data/site.ts';
 import { isCallable, telHref, url } from '../lib/links.ts';
-import Icon from './Icon.astro';
+import { splitLeadingWord } from '../lib/wbr.ts';
 import LogoMark from './LogoMark.astro';
 import Phrase from './Phrase.astro';
 
@@ -22,6 +25,12 @@ const prefix = company.name.startsWith('株式会社') ? '株式会社' : '';
 const shortName = company.name.replace(/^株式会社/, '');
 const showPhone = isCallable(call.phone);
 const phoneLabel = call.name === company.name ? `${company.name}（代表）` : call.name;
+
+/**
+ * 事業所名を「はじめの言葉」と「残り」に分けます（パソコン表示では、はじめの言葉を1行目、残りを2行目に出します）。
+ * はじめの言葉が付かない名前は null になり、そのときは文字の種類が変わる位置で改行させます（Phrase 部品）。
+ */
+const navOffices = offices.map((office) => ({ office, parts: splitLeadingWord(office.name) }));
 ---
 <header class="site-header">
   <div class="container header-top">
@@ -37,39 +46,64 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
       {
         showPhone && (
           <a class="header-phone" href={telHref(call.phone)}>
-            <span class="header-phone__icon">
-              <Icon name="phone" size={20} />
-            </span>
-            <span class="header-phone__text">
-              <span class="header-phone__label">{phoneLabel}</span>
-              <span class="header-phone__number">{call.phone}</span>
-            </span>
+            <span class="label header-phone__label">{phoneLabel}</span>
+            <span class="tel tel--l header-phone__number">{call.phone}</span>
           </a>
         )
       }
       <nav class="header-utility" aria-label="会社概要・採用情報・お問い合わせ">
         <ul>
-          <li><a class="header-utility__link" href={url('/company/')} aria-current={current('/company/')}>会社概要</a></li>
-          <li><a class="header-utility__link" href={url('/recruit/')} aria-current={current('/recruit/')}>採用情報</a></li>
-          <li><a class="button header-utility__contact" href={url('/contact/')} aria-current={current('/contact/')}>お問い合わせ</a></li>
+          <li>
+            <a class="header-utility__link" href={url('/company/')} aria-current={current('/company/')}>
+              <span class="header-utility__name">会社概要</span>
+            </a>
+          </li>
+          <li>
+            <a class="header-utility__link" href={url('/recruit/')} aria-current={current('/recruit/')}>
+              <span class="header-utility__name">採用情報</span>
+            </a>
+          </li>
+          <li>
+            <a
+              class="button button--small header-utility__contact"
+              href={url('/contact/')}
+              aria-current={current('/contact/')}
+            >
+              <span class="header-utility__name">お問い合わせ</span>
+            </a>
+          </li>
         </ul>
       </nav>
     </div>
 
-    <button type="button" class="menu-button" aria-expanded="false" aria-controls="site-menu" data-menu-button>
+    <button
+      type="button"
+      class="button button--outline button--small menu-button"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      data-menu-button
+    >
       <span class="menu-button__icon" aria-hidden="true"><span></span></span>
       <span class="menu-button__label">メニュー</span>
     </button>
   </div>
 
   <nav id="site-menu" class="site-nav" aria-label="メインメニュー">
-    <div class="container">
+    <div class="container site-nav__inner">
       <ul class="site-nav__list">
         {
-          offices.map((office) => (
+          navOffices.map(({ office, parts }) => (
             <li class="site-nav__item" data-theme={office.theme}>
               <a class="site-nav__link" href={url(office.path)} aria-current={current(office.path)}>
-                <span class="site-nav__name"><Phrase text={office.name} /></span>
+                {parts ? (
+                  <span class="site-nav__name site-nav__name--split">
+                    <span class="site-nav__line">{parts.lead}</span>{parts.gap}<wbr class="site-nav__break" /><span class="site-nav__line">{parts.rest}</span>
+                  </span>
+                ) : (
+                  <span class="site-nav__name">
+                    <Phrase text={office.name} />
+                  </span>
+                )}
               </a>
             </li>
           ))
@@ -95,7 +129,7 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
 </header>
 
 <script>
-  // スマホ表示のときのメニューの開け閉め（このサイトで使っている JavaScript はこれだけです）
+  // スマホ表示のときのメニューの開け閉め（このサイトで使っている JavaScript は、これとトップページの写真の切り替えだけです）
   const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
   const menu = document.getElementById('site-menu');
   if (button && menu) {
@@ -118,28 +152,34 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
 </script>
 
 <style>
+  /* 画面の幅の切りかえは、文字の大きさを基準にした単位（em）で書いています。
+     ブラウザの文字を大きくしている方には、パソコンでも、せまい画面用（ロゴとメニューボタン）の形で出ます。 */
   .site-header {
     position: relative;
     z-index: 20;
-    background: #ffffff;
-    border-top: 3px solid var(--color-brand);
-    border-bottom: 1px solid var(--color-line);
+    background: var(--color-bg);
+    border-top: 4px solid var(--color-brand);
+    border-bottom: 1px solid var(--color-border);
   }
 
+  /* 上の段（ロゴ・電話番号・会社概要など）。入りきらないときは、右側が下の行に折り返します */
   .header-top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--space-2) var(--space-3);
     min-height: 76px;
+    padding-block: var(--space-1);
   }
 
   /* ロゴ（カエルのマークと TANIGUKU）と社名 */
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3);
     min-height: var(--tap);
+    padding-block: var(--space-1);
     color: var(--color-text);
     text-decoration: none;
   }
@@ -151,118 +191,106 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     flex-direction: column;
   }
   .logo__prefix {
-    font-size: 0.875rem;
+    font-size: var(--fs-caption);
     font-weight: 600;
     line-height: 1.3;
     letter-spacing: 0.3em;
-    color: var(--color-brand);
     white-space: nowrap;
   }
   .logo__name {
-    font-size: 1.625rem;
+    font-size: var(--fs-tel-l);
     font-weight: 600;
     line-height: 1.25;
     letter-spacing: 0.22em;
-    color: var(--color-brand-dark);
     white-space: nowrap;
   }
 
-  /* 電話番号・会社概要・採用情報・お問い合わせ（パソコン表示） */
+  /* 電話番号・会社概要・採用情報・お問い合わせ（パソコン表示だけ） */
   .header-actions {
     display: none;
   }
+  /* 電話番号（上に小さく電話先の名前、下に番号。番号には、ほかの電話番号と同じ下線を引きます） */
   .header-phone {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     min-height: var(--tap);
     color: var(--color-text);
     text-decoration: none;
-  }
-  .header-phone__icon {
-    display: grid;
-    place-items: center;
-    color: var(--accent);
-  }
-  .header-phone__text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.35;
+    white-space: nowrap;
   }
   .header-phone__label {
-    font-size: 0.875rem;
-    color: var(--color-muted);
-    letter-spacing: 0.08em;
+    line-height: 1.4;
   }
   .header-phone__number {
-    font-size: 1.5rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    font-variant-numeric: tabular-nums;
-    color: var(--accent-dark);
-  }
-  .header-phone:hover .header-phone__number {
+    line-height: 1.3;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    transition: text-decoration-color var(--ease);
   }
   .header-utility ul {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    justify-content: flex-end;
   }
   .header-utility__link {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     min-height: var(--tap);
-    padding: 0 0.8em;
+    padding-inline: 0.9em;
+    font-size: var(--fs-small);
     font-weight: 600;
     letter-spacing: 0.08em;
+    font-feature-settings: "palt";
     color: var(--color-text);
     text-decoration: none;
-  }
-  .header-utility__link:hover,
-  .header-utility__link[aria-current="page"] {
-    color: var(--color-brand-dark);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.4em;
+    white-space: nowrap;
   }
   .header-utility__contact {
-    min-height: var(--tap);
-    margin-left: 8px;
-    padding-inline: 1.6em;
-    font-size: 1rem;
+    margin-left: 0.9em;
+    white-space: nowrap;
+  }
+  /* 今いるページの目印（名前の下の、名前と同じ幅の線）。会社概要・採用情報・お問い合わせ・事業所名で、
+     同じ形にしています。マウスを重ねたときは、同じ場所にうすい色の線が出ます。 */
+  .header-utility__name {
+    position: relative;
+    line-height: 1.4;
+  }
+  .header-utility__name::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0.08em;
+    bottom: -0.4em;
+    border-bottom: 2px solid transparent;
+    transition: border-color var(--ease);
+  }
+  [aria-current="page"] > .header-utility__name::after {
+    border-bottom-color: currentColor;
   }
 
-  /* メニューボタン（スマホ表示・JavaScript が動くときだけ表示） */
+  /* メニューボタン（せまい画面・JavaScript が動くときだけ表示）。
+     「メニュー」と「閉じる」で幅が変わらないように、いちばんせまい幅を決めています */
   .menu-button {
     display: none;
   }
   :global(.js) .menu-button {
     display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-height: var(--tap);
-    min-width: var(--tap);
-    padding: 0 16px;
-    border: 1px solid var(--color-border);
-    border-radius: 0;
-    background: #ffffff;
-    color: var(--color-text);
-    font: inherit;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    cursor: pointer;
-  }
-  .menu-button__label {
+    gap: var(--space-2);
+    min-width: min(8em, 100%);
+    margin-left: auto;
+    padding-inline: 1em;
     white-space: nowrap;
   }
   .menu-button__icon {
     position: relative;
+    flex: none;
     display: block;
     width: 20px;
     height: 13px;
@@ -276,6 +304,7 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     top: 5px;
     border-top: 1px solid currentColor;
   }
+  /* 開いているときは、3本の線を「×」にする */
   .menu-button[aria-expanded="true"] .menu-button__icon {
     border-color: transparent;
   }
@@ -298,9 +327,11 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
     display: none;
   }
 
-  /* メインメニュー */
+  /* メニュー（せまい画面）。1行ずつ、画面の端から端までの細い線で区切ります。
+     事業所の5行のあとに少しあけて、会社概要・採用情報・お問い合わせの3行を並べます。
+     JavaScript が動かないときは、はじめから開いた形で出ます。 */
   .site-nav {
-    border-top: 1px solid var(--color-line);
+    border-top: 1px solid var(--color-border);
   }
   :global(.js) .site-nav {
     display: none;
@@ -308,154 +339,220 @@ const phoneLabel = call.name === company.name ? `${company.name}（代表）` : 
   :global(.js) .site-nav.is-open {
     display: block;
   }
+  .site-nav__inner {
+    max-width: none;
+    padding-inline: 0;
+  }
   .site-nav__list {
     list-style: none;
     margin: 0;
-    padding: 4px 0 20px;
-    display: grid;
+    padding: 0;
   }
+  .site-nav__item {
+    border-bottom: 1px solid var(--color-border);
+  }
+  .site-nav__item:last-child {
+    border-bottom: 0;
+  }
+  .site-nav__item:not(.site-nav__item--sub) + .site-nav__item--sub {
+    margin-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+  /* 文字の左端を、ロゴの左端にそろえます。左の端の3pxは、今いるページの目印の線の場所です */
   .site-nav__link {
+    --edge: max(var(--gutter), calc((100% - var(--container)) / 2));
     display: flex;
     align-items: center;
     min-height: 56px;
-    padding: 8px 4px 8px 14px;
-    border-bottom: 1px solid var(--color-line);
-    border-left: 2px solid var(--accent);
+    padding: var(--space-2) var(--edge) var(--space-2) calc(var(--edge) - 3px);
+    border-left: 3px solid transparent;
     color: var(--color-text);
-    text-decoration: none;
-    line-height: 1.5;
-  }
-  .site-nav__link:hover .site-nav__name {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.3em;
-  }
-  .site-nav__link[aria-current="page"] {
-    background: var(--accent-tint);
-  }
-  .site-nav__link[aria-current="page"] .site-nav__name {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.3em;
-  }
-  .site-nav__name {
     font-weight: 600;
+    line-height: 1.45;
     letter-spacing: 0.08em;
     font-feature-settings: "palt";
+    text-decoration: none;
+    transition:
+      background-color var(--ease),
+      border-color var(--ease);
   }
-  .site-nav__item--sub .site-nav__link {
-    border-left-color: var(--color-border-strong);
+  /* 名前は、言葉の切れ目でだけ改行します */
+  .site-nav__name {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  @media (hover: hover) {
+    .site-nav__link:hover {
+      border-left-color: var(--color-border);
+    }
+  }
+  /* 今いるページの行（うすい地の色と、左端の紺色の線） */
+  .site-nav__link[aria-current="page"] {
+    background: var(--color-bg-soft);
+    border-left-color: var(--color-brand);
   }
 
-  /* 幅のせまいスマホでは、ロゴ・社名・メニューボタンを少し小さくして1行に収める */
-  @media (max-width: 419px) {
+  /* 幅のせまいスマホ（幅 420px より せまい画面）では、ロゴと社名を少し小さくして、メニューボタンと1行に収める
+     （文字を大きくする設定のときも、社名が画面の幅に合わせた大きさより大きくならないようにしています） */
+  @media (max-width: 26.1875em) {
     .header-top,
     .logo {
-      gap: 8px;
+      column-gap: var(--space-2);
     }
     .logo :global(.logo-mark) {
-      width: 54px;
+      width: 58px;
     }
     .logo__name {
-      font-size: 1.4375rem;
+      font-size: min(var(--fs-h3), 6.1vw);
       letter-spacing: 0.16em;
     }
-    :global(.js) .menu-button {
-      gap: 8px;
-      padding-inline: 12px;
-      letter-spacing: 0.04em;
-    }
   }
-  @media (max-width: 359px) {
+  /* もっとせまい画面（幅 360px より せまい画面）では、メニューボタンの3本線を出さず、文字だけにします */
+  @media (max-width: 22.4375em) {
     .logo :global(.logo-mark) {
       width: 46px;
     }
     .logo__name {
-      font-size: 1.3125rem;
+      font-size: min(var(--fs-h4), 6.3vw);
       letter-spacing: 0.12em;
+    }
+    :global(.js) .menu-button {
+      min-width: min(6em, 100%);
+    }
+    .menu-button__icon {
+      display: none;
     }
   }
 
-  /* パソコン表示 */
-  @media (min-width: 1024px) {
+  /* パソコン表示（文字の大きさが 16px のとき、幅 1024px から）
+     上の段：ロゴ、右に電話番号・会社概要・採用情報・お問い合わせ。下の段：5つの事業所名。 */
+  @media (min-width: 64em) {
     .header-top {
-      min-height: 96px;
+      column-gap: var(--space-5);
+      min-height: 84px;
     }
     .logo :global(.logo-mark) {
       width: 80px;
     }
     .header-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 28px;
+      justify-content: flex-end;
+      gap: var(--space-2) var(--space-5);
+      margin-left: auto;
     }
     :global(.js) .menu-button {
       display: none;
     }
+
+    /* 事業所名の段。名前の長さに合わせて幅を分け、あいだに細い縦の線を入れます */
     .site-nav,
     :global(.js) .site-nav {
       display: block;
-      background: #ffffff;
+    }
+    .site-nav__inner {
+      max-width: calc(var(--container) + var(--gutter) * 2);
+      padding-inline: var(--gutter);
+      /* 段の幅を、下の @container で調べられるようにします */
+      container-type: inline-size;
     }
     .site-nav__list {
       display: flex;
-      gap: 0;
-      padding: 0;
+      flex-wrap: wrap;
     }
-    .site-nav__item {
-      display: flex;
-      flex: 1 1 0;
-    }
-    .site-nav__item--sub {
-      display: none;
-    }
-    .site-nav__link {
+    .site-nav__item,
+    .site-nav__item:not(.site-nav__item--sub) + .site-nav__item--sub {
       position: relative;
-      flex: 1;
-      justify-content: center;
-      min-height: 64px;
-      padding: 10px 14px;
-      border-bottom: 0;
-      border-left: 0;
-      background: #ffffff;
-      text-align: center;
-      transition: color 0.2s;
+      display: flex;
+      flex: 1 1 auto;
+      margin: 0;
+      border: 0;
     }
-    /* 事業所名のあいだの細い縦線 */
-    .site-nav__item + .site-nav__item .site-nav__link::before {
+    .site-nav__item + .site-nav__item::before {
       content: "";
       position: absolute;
       left: 0;
-      top: 22%;
-      bottom: 22%;
-      border-left: 1px solid var(--color-line);
+      top: 18px;
+      bottom: 18px;
+      border-left: 1px solid var(--color-border);
     }
-    /* 今いるページと、マウスを重ねたときの下線（事業所の色） */
-    .site-nav__link::after {
+    .site-nav__item--sub,
+    .site-nav__item:not(.site-nav__item--sub) + .site-nav__item--sub {
+      display: none;
+    }
+    .site-nav__link,
+    .site-nav__link[aria-current="page"] {
+      position: relative;
+      flex: 1;
+      justify-content: center;
+      align-items: stretch;
+      min-height: 74px;
+      padding: 0 var(--space-4);
+      border-left: 0;
+      background: none;
+      text-align: center;
+    }
+    .site-nav__link:focus-visible {
+      z-index: 1;
+    }
+    .site-nav__name {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-wrap: balance;
+    }
+    /* 2行に分けた名前（1行目：はじめの言葉、2行目：残り）。行の途中では改行しません */
+    .site-nav__name--split {
+      white-space: nowrap;
+    }
+    .site-nav__break {
+      display: none;
+    }
+    /* 今いるページの線は、段の下の線に重ねて引きます */
+    .site-nav__name::after {
       content: "";
       position: absolute;
-      left: 22%;
-      right: 22%;
-      bottom: 0;
-      height: 2px;
-      background: var(--accent);
-      transform: scaleX(0);
-      transition: transform 0.25s;
+      left: 0;
+      right: 0.08em;
+      bottom: -1px;
+      border-bottom: 2px solid transparent;
+      transition: border-color var(--ease);
     }
-    .site-nav__link:hover {
-      color: var(--accent-dark);
+    .site-nav__link[aria-current="page"] .site-nav__name::after {
+      border-bottom-color: var(--color-brand);
     }
-    .site-nav__link:hover::after,
-    .site-nav__link[aria-current="page"]::after {
-      transform: scaleX(1);
+  }
+  /* 文字をとても大きくしていて、5つの名前が1行に入らないとき（段の幅が、文字の大きさの45文字分より せまいとき）は、
+     名前が2行目へ折り返すので、あいだの縦の線を出しません（行のはじめに線だけが残らないようにするためです） */
+  @container (max-width: 44.99em) {
+    .site-nav__item + .site-nav__item::before {
+      display: none;
     }
-    .site-nav__link[aria-current="page"] {
-      background: #ffffff;
-      color: var(--accent-dark);
+  }
+  /* 色を強制する設定（ハイコントラスト）の方へ：この設定では、透明にしてある線にも色が付くので、
+     今いるページの線だけを出し、ほかの名前の下・左の線と、メニューボタンの「×」のまわりの線は出しません */
+  @media (forced-colors: active) {
+    :not([aria-current="page"]) > .header-utility__name::after,
+    .site-nav__link:not([aria-current="page"]) .site-nav__name::after {
+      display: none;
     }
-    .site-nav__link:hover .site-nav__name,
-    .site-nav__link[aria-current="page"] .site-nav__name {
-      text-decoration: none;
+    .site-nav__link:not([aria-current="page"]) {
+      border-left-color: Canvas;
+    }
+    .menu-button[aria-expanded="true"] .menu-button__icon {
+      border-color: ButtonFace;
+    }
+  }
+  /* パソコン表示で、マウスを重ねたとき */
+  @media (min-width: 64em) and (hover: hover) {
+    .header-phone:hover .header-phone__number {
+      text-decoration-color: currentColor;
+    }
+    .header-utility__link:not([aria-current="page"]):hover .header-utility__name::after,
+    .site-nav__link:not([aria-current="page"]):hover .site-nav__name::after {
+      border-bottom-color: var(--color-border);
     }
   }
 </style>

@@ -1,9 +1,11 @@
 ---
 /**
  * ページが見つからないときに表示するページ
+ * ページの題の下に、トップページ・各事業所・お問い合わせへのリンクを、線で区切った一覧で出します。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
+import Phrase from '../components/Phrase.astro';
 import { offices } from '../data/site.ts';
 import { url } from '../lib/links.ts';
 ---
@@ -11,29 +13,23 @@ import { url } from '../lib/links.ts';
   <PageHeader
     title="ページが見つかりません"
     lead="お探しのページは、移動したか、なくなった可能性があります。お手数ですが、下のリンクからお進みください。"
+    breadcrumb={false}
   />
   <section class="section">
     <div class="container">
-      <ul class="links">
-        <li><a href={url('/')}>トップページ</a></li>
+      <ul class="rule-list rule-list--links text-block">
+        <li><a class="text-link" href={url('/')}>トップページ</a></li>
         {
           offices.map((office) => (
             <li>
-              <a href={url(office.path)}>{office.name}</a>
+              <a class="text-link" href={url(office.path)}>
+                <Phrase text={office.name} />
+              </a>
             </li>
           ))
         }
-        <li><a href={url('/contact/')}>お問い合わせ</a></li>
+        <li><a class="text-link" href={url('/contact/')}>お問い合わせ</a></li>
       </ul>
     </div>
   </section>
 </BaseLayout>
-
-<style>
-  .links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 48px;
-    font-weight: 600;
-  }
-</style>

@@ -1,43 +1,100 @@
 ---
 /**
- * ページの最後に置く「お問い合わせ」の案内（会社全体のページで使います）。
- * 事業所のページでは、かわりに CallSection（その事業所への電話ボタン）を使います。
+ * ページの最後に置く、連絡先の帯（うすい色の帯。左に見出しと文、右にボタン。スマホでは縦に並びます）。
+ * ・会社全体のページでは、このまま使います（お問い合わせのページへのボタンが出ます）。
+ * ・事業所のページでは CallSection 部品を使います
+ *   （CallSection は、この部品のボタンの場所に、その事業所への電話のボタンを入れたものです）。
+ * 帯の色と上下の余白は、src/styles/global.css の .section--band です。
  */
 import { url } from '../lib/links.ts';
+import { hasTbd } from '../lib/tbd.ts';
 import Icon from './Icon.astro';
+import NoBreak from './NoBreak.astro';
 import Phrase from './Phrase.astro';
+import Val from './Val.astro';
 
 interface Props {
   title?: string;
+  /** 見出しの下の文（'' にすると出しません） */
   text?: string;
   /** ボタンの文字 */
   label?: string;
+  /** 帯の id（ページの中で、この帯へ移動するリンクを作るときに使います） */
+  id?: string;
+  /** 見出しの id */
+  titleId?: string;
 }
 const {
   title = 'お問い合わせ',
   text = 'お問い合わせは、各事業所へお電話でお願いいたします。各事業所の電話番号は、お問い合わせのページにまとめています。',
   label = 'お問い合わせ先の一覧へ',
+  id,
+  titleId = 'contact-band-title',
 } = Astro.props;
+/** 見出しの下の文を「。」ごとに分けたもの（1文ずつ、行を改めて出します） */
+const sentences = text.split(/(?<=。)/).filter((sentence) => sentence.trim() !== '');
 ---
-<section class="section cta-band" aria-labelledby="contact-band-title">
+<section id={id} class="section section--band" aria-labelledby={titleId}>
   <div class="container">
-    <div class="cta-box">
-      <h2 id="contact-band-title" class="cta-box__title">{title}</h2>
-      <p>{text}</p>
-      <a class="button button--large contact-band__button" href={url('/contact/')}>
-        <Phrase text={label} />
-        <Icon name="arrow" size={20} />
-      </a>
+    <div class="closing">
+      <div class="closing__text">
+        <h2 id={titleId} class="closing__title"><NoBreak text={title} /></h2>
+        {
+          text && (
+            <p class="closing__lead">
+              {hasTbd(text) ? (
+                <Val v={text} />
+              ) : (
+                sentences.map((sentence) => (
+                  <span class="closing__sentence">
+                    <NoBreak text={sentence} />
+                  </span>
+                ))
+              )}
+            </p>
+          )
+        }
+      </div>
+      <div class="closing__action">
+        <slot name="action">
+          <a class="button button--outline" href={url('/contact/')}>
+            <Phrase text={label} />
+            <Icon name="arrow" size={20} />
+          </a>
+        </slot>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  /* 幅のせまいスマホでは、ボタンの文字を少し小さくして1行に収める（入りきらないときは「お問い合わせ先の／一覧へ」で改行） */
-  @media (max-width: 419px) {
-    .contact-band__button {
-      font-size: 1.0625rem;
-      letter-spacing: 0.08em;
+  /* いちばん上に紺色の細い線を引き、その下に、見出し・文・ボタンを左にそろえて並べます */
+  .closing {
+    display: grid;
+    gap: var(--space-6) var(--space-8);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-rule-strong);
+  }
+  .closing__title {
+    margin-bottom: 0;
+  }
+  /* 文は1文ずつ行を改めます。入りきらない文は、文節の切れ目で、行の長さをそろえて折り返します
+     （「お問い合わせ」のような言葉の途中では改行しません。文節での改行・長さをそろえる折り返しに
+     対応していないブラウザでは、ふつうの改行になります） */
+  .closing__lead {
+    max-width: var(--measure-prose);
+    margin: var(--space-4) 0 0;
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+  .closing__sentence {
+    display: block;
+  }
+  /* パソコンでは、左に見出しと文、右にボタンを並べ、上下の中央をそろえます */
+  @media (min-width: 1024px) {
+    .closing {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
     }
   }
 </style>

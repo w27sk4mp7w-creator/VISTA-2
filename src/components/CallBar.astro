@@ -1,8 +1,15 @@
 ---
 /**
- * スマホ表示のとき、画面の下に固定で表示する「電話する」ボタン。
+ * スマホ表示のとき、画面の下に固定で表示する「電話する」ボタン（幅 768px から下）。
+ * 上の行に「電話する（電話先の名前）」、下の行に電話番号を出します（どこへの電話かが、見て分かるようにしています）。
  * ・事業所のページ：その事業所の電話番号
  * ・会社全体のページ：会社の代表番号（'' の場合はお問い合わせページへのリンク）
+ * お問い合わせのページでは出しません（src/layouts/BaseLayout.astro の callBar）。
+ * 画面の高さがとても低いとき（スマホを横にしたときなど）は、画面に固定せず、ページのいちばん下に出します。
+ * 帯の高さは 73px です（上の線 1px ＋ 上下の余白 8px ずつ ＋ ボタン 56px）。文字を大きくする設定のときは、
+ * ボタンの中の2行に合わせて高くなります。
+ * 余白・ボタンの高さ・2行の文字の大きさや行の高さを変えるときは、src/styles/global.css の --call-bar-height
+ * （ページの最後に、この帯の分だけとる余白）も合わせて変えてください。
  */
 import { isCallable, telHref, url } from '../lib/links.ts';
 import { isEmpty } from '../lib/tbd.ts';
@@ -21,31 +28,27 @@ const empty = isEmpty(phone);
 <aside class="call-bar" aria-label="電話でのお問い合わせ">
   {
     callable ? (
-      <a class="call-bar__button" href={telHref(phone)}>
-        <Icon name="phone" size={26} />
-        <span class="call-bar__text">
-          <span class="call-bar__label">
-            電話する<span class="sr-only">（{name}）</span>
-          </span>
-          <span class="call-bar__sub">{phone}</span>
+      <a class="button button--block call-bar__button" href={telHref(phone)}>
+        <span class="call-bar__label">電話する（{name}）</span>
+        <span class="call-bar__main">
+          <Icon name="phone" size={20} />
+          <span class="tel tel--m">{phone}</span>
         </span>
       </a>
     ) : empty ? (
-      <a class="call-bar__button" href={url('/contact/')}>
-        <Icon name="phone" size={26} />
-        <span class="call-bar__text">
-          <span class="call-bar__label">電話でのお問い合わせ</span>
-          <span class="call-bar__sub">事業所ごとの電話番号の一覧へ</span>
+      <a class="button button--block call-bar__button" href={url('/contact/')}>
+        <span class="call-bar__label">電話でのお問い合わせ</span>
+        <span class="call-bar__main">
+          <Icon name="phone" size={20} />
+          事業所ごとの電話番号の一覧へ
         </span>
       </a>
     ) : (
       <div class="call-bar__button call-bar__button--pending">
-        <Icon name="phone" size={26} />
-        <span class="call-bar__text">
-          <span class="call-bar__label">電話する</span>
-          <span class="call-bar__sub">
-            <Val v={phone} />
-          </span>
+        <span class="call-bar__label">電話する</span>
+        <span class="call-bar__main">
+          <Icon name="phone" size={20} />
+          <Val v={phone} />
         </span>
       </div>
     )
@@ -59,56 +62,73 @@ const empty = isEmpty(phone);
     right: 0;
     bottom: 0;
     z-index: 50;
-    padding: 8px var(--gutter) calc(8px + env(safe-area-inset-bottom));
-    background: rgba(255, 255, 255, 0.97);
+    padding: var(--space-2) var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom));
+    background: var(--color-bg);
     border-top: 1px solid var(--color-border);
   }
+  /* 紺色のボタン（色と、押したときの変化は src/styles/global.css の .button。高さは .button と同じ 56px）。
+     中は、名前の行と番号の行の2行です */
   .call-bar__button {
+    flex-direction: column;
+    gap: 0;
+    padding: 0 var(--space-3);
+  }
+  /* 上の行「電話する（名前）」は1行で出します。それでも入りきらないとき（文字をとても大きくする設定のときなど）は、
+     はみ出さずに、終わりを「…」にします（読み上げでは、名前は最後まで読まれます） */
+  .call-bar__label {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: var(--fs-small);
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .call-bar__main {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-small);
+    line-height: 1.25;
+  }
+  .call-bar__main :global(svg) {
+    flex: none;
+  }
+  /* 電話番号が「要確認」のとき（押せないので、白地に点線の枠で出します） */
+  .call-bar__button--pending {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    height: 56px;
-    padding: 0 16px;
-    background: var(--accent);
-    color: #ffffff;
+    min-height: 56px;
+    border: 1px dashed var(--color-text);
+    background: var(--color-bg);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-decoration: none;
+    text-align: center;
   }
-  .call-bar__button:hover {
-    background: var(--accent-dark);
-    color: #ffffff;
+  /* 幅 375px より せまい画面では、長い名前（そめかわメンタルカウンセリング）も1行に入るように、
+     上の行の文字を 15px にして、字のあいだをつめます。
+     （ここと次の幅は、文字の大きさを基準にした単位 em で書いています。375px・360px は、ブラウザの文字の
+     大きさが標準のときの幅で、文字を大きくしている方には、それに合わせて広い幅から切りかわります） */
+  @media (max-width: 23.375em) {
+    .call-bar__label {
+      font-size: var(--fs-caption);
+      letter-spacing: 0;
+    }
   }
-  .call-bar__button :global(svg) {
-    flex: none;
+  /* 幅 360px より せまい画面では、帯の左右の余白をつめて、ボタンを広くします */
+  @media (max-width: 22.4375em) {
+    .call-bar {
+      padding-inline: var(--space-2);
+    }
+    .call-bar__button {
+      padding-inline: var(--space-1);
+    }
   }
-  .call-bar__text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    line-height: 1.3;
-  }
-  .call-bar__label,
-  .call-bar__sub {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .call-bar__label {
-    font-size: 1.125rem;
-  }
-  .call-bar__sub {
-    font-size: 1rem;
-    letter-spacing: 0.03em;
-  }
-  .call-bar__button--pending {
-    background: #ffffff;
-    color: var(--color-text);
-    border: 2px dashed var(--accent);
-  }
-  .call-bar__button--pending :global(svg) {
-    color: var(--accent-dark);
+  /* 画面の高さがとても低いときは、画面に固定しません */
+  @media (max-height: 479px) {
+    .call-bar {
+      position: static;
+    }
   }
   @media (min-width: 768px) {
     .call-bar {

@@ -1,0 +1,42 @@
+---
+/**
+ * 文を、最後の数文字が途中で改行されないようにして表示する部品
+ * （最後の行に「さい。」のような2〜3文字だけが残らないようにするためです）。
+ * 文の中の電話番号・時刻の範囲も、途中で改行させません。
+ * どこをひとまとまりにするかは、src/lib/wbr.ts の paragraphParts で決めています。
+ * 段落（<p>）ごと出すときは Paragraphs 部品を使います（Paragraphs 部品も、段落の中身はこの部品で出しています）。
+ * <p> や <li> の中に文だけを出すときに、この部品を使います。
+ */
+import { hasTbd } from '../lib/tbd.ts';
+import { paragraphParts } from '../lib/wbr.ts';
+import Val from './Val.astro';
+
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+// 「要確認」の目印が入っている文は、分けずにそのまま出します
+const parts = hasTbd(text) ? null : paragraphParts(text);
+---
+{
+  parts ? (
+    parts.map((part) => (part.keep ? <span class="nb" data-end={part.end}>{part.text}</span> : part.text))
+  ) : (
+    <Val v={text} />
+  )
+}
+
+<style>
+  /* 段落の最後のひとことと、そのすぐ前の言葉（data-end の印が付いたもの）。
+     どちらも、ふだんは途中で改行しません（行の残りに入らないときは、そのまま次の行に送ります。
+     2つのあいだでは改行できます）。
+     文字をとても大きくしているときなど、それだけで1行に入りきらないときは、
+     画面の外にはみ出さないように、途中でも改行します。
+     リンクの中で使ったときも下線が途切れないように、下線の指定は外側の文字と同じにします。
+     行の右端をそろえる文章（.prose の中の段落）では使いません（そこでの扱いは src/styles/global.css の決まりのままです）。 */
+  :global(:not(.prose p)) > .nb[data-end] {
+    display: inline-block;
+    white-space: normal;
+    text-decoration: inherit;
+  }
+</style>

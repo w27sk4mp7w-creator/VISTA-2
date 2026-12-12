@@ -1,9 +1,10 @@
 ---
 /**
- * 地図の枠。
+ * 地図の案内。
+ * ・ふつうは（site.ts の mapEmbedUrl が ''）、地図を埋め込まず、「Googleマップで場所を見る」ボタンだけを出します。
+ *   ボタンは、Googleマップを新しい画面で開くだけのリンクです（このサイトには、何も読み込みません）。
  * ・mapEmbedUrl が確定していれば、Googleマップを埋め込みます（Google のサービスが読み込まれます）。
- * ・未確定なら、グレーの枠と「要確認」の目印を表示します。
- * ・'' なら地図は埋め込まず、「Googleマップで場所を見る」リンクだけを表示します。
+ * ・mapEmbedUrl が未確定なら、細い枠と「要確認」の目印を表示します。
  */
 import type { Office } from '../data/types.ts';
 import { mapEmbedSrc, mapSearchUrl } from '../lib/links.ts';
@@ -18,79 +19,94 @@ const { office } = Astro.props;
 const raw = office.mapEmbedUrl.trim();
 // 埋め込み用のURLの取り出し方とチェックは src/lib/links.ts の mapEmbedSrc にあります
 const embedSrc = mapEmbedSrc(raw);
+const pending = !embedSrc && isTbd(raw);
+const hasLink = isSet(office.address);
 ---
 {
-  embedSrc ? (
-    <iframe
-      class="map-frame"
-      src={embedSrc}
-      title={`${office.name}の地図`}
-      loading="lazy"
-      referrerpolicy="no-referrer-when-downgrade"
-      allowfullscreen
-    />
-  ) : isTbd(raw) ? (
-    <div class="map-placeholder" role="img" aria-label="地図の準備中">
-      <Icon name="map" size={36} />
-      <span class="map-placeholder__label">地図（Googleマップの埋め込み）</span>
-      <span class="map-placeholder__note">
-        <Val v={raw} />
-      </span>
+  (embedSrc || pending || hasLink) && (
+    <div class="map">
+      {embedSrc && (
+        <iframe
+          class="map__frame"
+          src={embedSrc}
+          title={`${office.name}の地図`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        />
+      )}
+      {pending && (
+        <div class="map__frame map__pending" role="img" aria-label="地図の準備中">
+          <span class="map__pending-label">地図（Googleマップの埋め込み）</span>
+          <span class="note">
+            <Val v={raw} />
+          </span>
+        </div>
+      )}
+      {hasLink && (
+        <p class="map__link">
+          <a class="button button--outline" href={mapSearchUrl(office.address)} target="_blank" rel="noopener">
+            {/* 1行に入りきらないときは、「Googleマップで」と「場所を見る」のあいだで改行します（下の .map__link-part） */}
+            <span>
+              <span class="map__link-part">
+                <span class="map__link-part">Google</span>
+                <span class="map__link-part">マップで</span>
+              </span>
+              <wbr />
+              <span class="map__link-part">場所を見る</span>
+            </span>
+            <span class="sr-only">（新しい画面で開きます）</span>
+            <Icon name="external" size={20} />
+          </a>
+        </p>
+      )}
     </div>
-  ) : null
-}
-{
-  isSet(office.address) && (
-    <p class="map-link">
-      <a class="button button--outline" href={mapSearchUrl(office.address)} target="_blank" rel="noopener">
-        Googleマップで場所を見る
-        <span class="sr-only">（新しい画面で開きます）</span>
-        <Icon name="external" size={18} />
-      </a>
-    </p>
   )
 }
 
 <style>
-  .map-frame,
-  .map-placeholder {
+  .map__link {
+    margin: 0;
+  }
+  /* ボタンの文字のまとまり（「Googleマップで」「場所を見る」）。1行に入りきらないときは、まとまりのあいだで改行し、
+     まとまりの途中では改行しません。ただし、とても大きな文字の設定で、「Googleマップで」も1行に入りきらないときだけ、
+     「Google」と「マップで」のあいだで改行します（ボタンが画面からはみ出さないようにするためです） */
+  .map__link-part {
+    display: inline-block;
+  }
+  /* スマホでは、ボタンを画面の幅いっぱいにします（文字がなるべく1行に入るように）。
+     左右の余白は 16px のままにして、文字を大きくする設定のときも、文字の入る幅をなるべく広くとります */
+  @media (max-width: 599px) {
+    .map__link .button {
+      display: flex;
+      padding-inline: var(--space-4);
+    }
+  }
+
+  /* 埋め込んだ地図と、準備中の枠（どちらも、いまのページでは使っていません） */
+  .map__frame {
     display: flex;
     width: 100%;
     aspect-ratio: 4 / 3;
-  }
-  .map-frame {
     border: 1px solid var(--color-border);
   }
-  .map-placeholder {
+  .map__frame + .map__link {
+    margin-top: var(--space-5);
+  }
+  .map__pending {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.3em;
-    min-height: 200px;
-    padding: 16px;
-    border: 1px solid var(--color-line);
-    background: var(--color-bg-soft);
-    color: var(--color-muted);
+    gap: var(--space-1);
+    padding: var(--space-4);
     text-align: center;
   }
-  .map-placeholder__label {
+  .map__pending-label {
     font-weight: 600;
-    letter-spacing: 0.06em;
-    color: var(--color-brand-dark);
-  }
-  .map-placeholder__note {
-    font-size: 1rem;
-  }
-  .map-link {
-    margin: 0;
-  }
-  .map-frame + .map-link,
-  .map-placeholder + .map-link {
-    margin-top: 1em;
+    letter-spacing: 0.08em;
   }
   @media (min-width: 768px) {
-    .map-frame,
-    .map-placeholder {
+    .map__frame {
       aspect-ratio: 16 / 10;
     }
   }

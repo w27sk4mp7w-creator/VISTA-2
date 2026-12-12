@@ -1,16 +1,23 @@
 ---
 /**
  * 文章（1つの段落、または段落の配列）を段落ごとに表示する部品。
+ * 段落の最後の数文字は、途中で改行しないひとまとまりにしています
+ * （最後の行に「さい。」のような2〜3文字だけが残らないようにするためです）。
+ * 段落の中の電話番号・時刻の範囲（例：13:10〜16:15）も、途中で改行させません。
+ * 段落の中身は KeepTail 部品で出しています（どこをひとまとまりにするかは、src/lib/wbr.ts の paragraphParts で決めています）。
  */
 import type { Text } from '../data/types.ts';
 import { toParagraphs } from '../lib/tbd.ts';
-import Val from './Val.astro';
+import KeepTail from './KeepTail.astro';
 
 interface Props {
   text: Text | undefined | null;
   class?: string;
 }
 const { text, class: className } = Astro.props;
-const paragraphs = toParagraphs(text);
 ---
-{paragraphs.map((p) => <p class={className}><Val v={p} /></p>)}
+{
+  toParagraphs(text).map((p) => (
+    <p class={className}><KeepTail text={p} /></p>
+  ))
+}

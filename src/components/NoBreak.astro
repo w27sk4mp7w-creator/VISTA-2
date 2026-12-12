@@ -1,0 +1,17 @@
+---
+/**
+ * 見出しなどの文字を、次のものの途中では改行させずに表示する部品。
+ *   ・「お問い合わせ」「お申し込み」などの言葉（src/lib/wbr.ts の KEEP_WORDS に並べています）
+ *   ・電話番号と時刻の範囲（例：「0798-20- / 5687」「13:10〜 / 16:15」にしない）
+ * ふつうの段落は Paragraphs 部品、段落の中の文は KeepTail 部品を使います
+ * （そちらでは、電話番号・時刻の範囲と、段落の最後のひとことを、途中で改行させません）。
+ */
+import { keepWords } from '../lib/wbr.ts';
+
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+const parts = keepWords(text);
+---
+{parts.map((part) => (part.keep ? <span class="nb">{part.text}</span> : part.text))}

@@ -1,26 +1,35 @@
 ---
 /**
  * デイサービスのページの共通テンプレート。
- * デイサービス ハピネス夙川・デイサービスほのぼのの2つのページで使います（配色だけが変わります）。
+ * デイサービス ハピネス夙川・デイサービスほのぼのの2つのページで使います。
  * 事実情報は src/data/site.ts の各デイサービスの欄から読み込んでいます。
+ *
+ * 見た目の決まり：
+ * ・欄の中は、枠や色のついた箱を使わず、細い線で区切ります。枠で囲むのは、補足の「料金表」「見学・体験について」だけです。
+ *   枠の中の文は、枠（表と同じ幅）いっぱいまで使います。
+ * ・このページの表は、どれも項目名の列を広くしています（「ご利用の案内」の項目名の下に説明が付くため）。
+ *   1日の流れ・営業時間・ご利用の案内・アクセスの表で、内容のはじまる位置が縦にそろいます。
+ * ・説明の文（特徴・設備・1日の流れの補足・料金・ご利用までの流れ）は、どれも1〜2文の短い文なので、
+ *   行の右端をそろえない文のかたまり（.text-block）に入れます。
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import type { DayService } from '../data/types.ts';
 import { localBusinessJsonLd } from '../lib/jsonld.ts';
 import { readyPhotos } from '../lib/photos.ts';
 import { officeDescription, officeTitle } from '../lib/seo.ts';
-import { isEmpty } from '../lib/tbd.ts';
+import { hasTbd, isEmpty } from '../lib/tbd.ts';
 import AccessSection from './AccessSection.astro';
-import Breadcrumb from './Breadcrumb.astro';
 import CallSection from './CallSection.astro';
 import HoursTable from './HoursTable.astro';
 import InfoRow from './InfoRow.astro';
 import InfoTable from './InfoTable.astro';
+import KeepTail from './KeepTail.astro';
 import PageHero from './PageHero.astro';
 import PageToc from './PageToc.astro';
 import Paragraphs from './Paragraphs.astro';
 import PhoneButton from './PhoneButton.astro';
 import PhotoGallery from './PhotoGallery.astro';
+import Phrase from './Phrase.astro';
 import SectionHead from './SectionHead.astro';
 import Val from './Val.astro';
 
@@ -49,6 +58,21 @@ const steps = [
     text: 'サービスの内容や料金について説明を受け、契約を結んだうえで、ご利用が始まります。',
   },
 ];
+
+/**
+ * ページの中の目次。このページに実際に出している欄（と、「主な設備」の小見出し）だけを並べます。
+ * デイサービスのページは、いつも欄が6つ以上あるので、目次を出します。
+ */
+const tocItems = [
+  { id: 'features', label: '事業所の特徴' },
+  ...(office.equipment.length > 0 ? [{ id: 'equipment', label: '主な設備' }] : []),
+  { id: 'schedule', label: '1日の流れ' },
+  { id: 'info', label: '営業日・ご利用の案内' },
+  { id: 'fee', label: '料金' },
+  { id: 'flow', label: 'ご利用までの流れ' },
+  ...(readyPhotos(office.photos).length > 0 ? [{ id: 'photos', label: '施設の様子' }] : []),
+  { id: 'access', label: 'アクセス' },
+];
 ---
 <BaseLayout
   title={officeTitle(office)}
@@ -58,178 +82,189 @@ const steps = [
   call={{ phone: office.phone, name: office.name }}
   jsonLd={localBusinessJsonLd(office)}
 >
-  <Breadcrumb current={office.name} />
-
   <PageHero office={office}>
     <PhoneButton slot="actions" phone={office.phone} label={visitLabel} name={office.name} large />
   </PageHero>
 
-  <PageToc
-    items={[
-      { id: 'features', label: '事業所の特徴' },
-      ...(office.equipment.length > 0 ? [{ id: 'equipment', label: '主な設備' }] : []),
-      { id: 'schedule', label: '1日の流れ' },
-      { id: 'info', label: '営業日・ご利用の案内' },
-      { id: 'fee', label: '料金' },
-      { id: 'flow', label: 'ご利用までの流れ' },
-      ...(readyPhotos(office.photos).length > 0 ? [{ id: 'photos', label: '施設の様子' }] : []),
-      { id: 'access', label: 'アクセス' },
-    ]}
-  />
+  <PageToc items={tocItems} />
 
   <section id="features" class="section" aria-labelledby="features-title">
     <div class="container">
       <SectionHead id="features-title" title="事業所の特徴" />
-      <div class:list={['grid', office.features.length % 3 === 0 ? 'grid--3' : 'grid--2', 'features']}>
+      <div class="stack">
+        <ul class="rule-list rule-list--2 item-list">
+          {
+            office.features.map((feature) => (
+              <li>
+                <h3 class="item-title">
+                  <Val v={feature.title} />
+                </h3>
+                <div class="text-block">
+                  <Paragraphs text={feature.text} />
+                </div>
+              </li>
+            ))
+          }
+        </ul>
         {
-          office.features.map((feature, i) => (
-            <div class="feature">
-              <p class="feature__number" aria-hidden="true">
-                {i + 1}
-              </p>
-              <h3 class="feature__title">
-                <Val v={feature.title} />
+          office.equipment.length > 0 && (
+            <div>
+              <h3 id="equipment" class="sub-title">
+                主な設備
               </h3>
-              <Paragraphs text={feature.text} />
+              <ul class="rule-list rule-list--2 item-list">
+                {office.equipment.map((item) => (
+                  <li>
+                    <p class="item-title">
+                      <Val v={item.name} />
+                    </p>
+                    <div class="text-block">
+                      <Paragraphs text={item.text} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
-          ))
+          )
         }
       </div>
-      {
-        office.equipment.length > 0 && (
-          <>
-            <h3 id="equipment" class="sub-title equipment-title">
-              主な設備
-            </h3>
-            <ul class:list={['grid', office.equipment.length % 3 === 0 ? 'grid--3' : 'grid--2', 'equipment']}>
-              {office.equipment.map((item) => (
-                <li class="equipment__item">
-                  <p class="equipment__name">
-                    <Val v={item.name} />
-                  </p>
-                  <Paragraphs text={item.text} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )
-      }
     </div>
   </section>
 
-  <section id="schedule" class="section section--soft" aria-labelledby="schedule-title">
+  <section id="schedule" class="section" aria-labelledby="schedule-title">
     <div class="container">
       <SectionHead id="schedule-title" title="1日の流れ" />
-      <table class="table schedule-table">
-        <caption class="sr-only">1日の流れ（時刻と内容）</caption>
-        <thead>
-          <tr>
-            <th scope="col">時刻</th>
-            <th scope="col">内容</th>
-          </tr>
-        </thead>
-        <tbody>
-          {
-            office.schedule.map((item) => (
-              <tr>
-                <th scope="row">
-                  <Val v={item.time} />
-                </th>
-                <td>
-                  <Val v={item.program} />
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-      {
-        !isEmpty(office.scheduleNote) && (
-          <p class="note">
-            <Val v={office.scheduleNote} />
-          </p>
-        )
-      }
+      <div class="schedule">
+        <table class="table schedule__table">
+          <caption class="sr-only">1日の流れ（時刻と内容）</caption>
+          <colgroup>
+            <col class="schedule__time-col" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">時刻</th>
+              <th scope="col">内容</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              office.schedule.map((item) => (
+                <tr>
+                  <th scope="row">
+                    <Val v={item.time} />
+                  </th>
+                  <td>{hasTbd(item.program) ? <Val v={item.program} /> : <Phrase text={item.program} sentence />}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <div class="text-block schedule__note">
+          <Paragraphs text={office.scheduleNote} class="note" />
+        </div>
+      </div>
     </div>
   </section>
 
   <section id="info" class="section" aria-labelledby="info-title">
     <div class="container">
       <SectionHead id="info-title" title="営業日・ご利用の案内" />
-      <h3 class="sub-title">営業日・営業時間</h3>
-      <HoursTable rows={office.hours} caption="営業時間と営業する曜日" openLabel="営業" closedLabel="休み" />
-      <InfoTable caption="休みと補足">
-        <InfoRow label="休み" value={office.closedDays} />
-        <InfoRow label="補足" value={office.hoursNote} />
-      </InfoTable>
-      <h3 class="sub-title">ご利用の案内</h3>
-      <InfoTable caption="ご利用の案内">
-        <InfoRow label="サービス提供時間" gloss="介護保険のサービスとして、事業所でお過ごしいただく時間" value={office.serviceHours} />
-        <InfoRow label="定員" gloss="1日にご利用いただける人数" value={office.capacity} />
-        <InfoRow label="サービスを提供する地域" gloss="ふだんサービスを提供している地域" value={office.serviceArea} />
-        <InfoRow label="送迎の範囲" gloss="ご自宅への送り迎えができる地域" value={office.transportArea} />
-        <InfoRow label="ご利用いただける方" value={office.eligibility} />
-        <InfoRow
-          label="介護保険の事業所番号"
-          gloss="介護保険のサービスを行う事業所に付けられる番号"
-          value={office.officeNumber}
-        />
-      </InfoTable>
+      <div class="stack">
+        <div>
+          <h3 class="sub-title">営業日・営業時間</h3>
+          <div class="stack">
+            <HoursTable rows={office.hours} caption="営業時間と営業する曜日" openLabel="営業" closedLabel="休み" wide />
+            <InfoTable caption="休みと補足" wide>
+              <InfoRow label="休み" value={office.closedDays} />
+              <InfoRow label="補足" value={office.hoursNote} />
+            </InfoTable>
+          </div>
+        </div>
+        <div>
+          <h3 class="sub-title">ご利用の案内</h3>
+          <div class="stack">
+            <InfoTable caption="ご利用の案内" wide>
+              <InfoRow
+                label="サービス提供時間"
+                gloss="介護保険のサービスとして、事業所でお過ごしいただく時間"
+                value={office.serviceHours}
+              />
+              <InfoRow label="定員" gloss="1日にご利用いただける人数" value={office.capacity} />
+              <InfoRow label="サービスを提供する地域" gloss="ふだんサービスを提供している地域" value={office.serviceArea} />
+              <InfoRow label="送迎の範囲" gloss="ご自宅への送り迎えができる地域" value={office.transportArea} />
+              <InfoRow label="ご利用いただける方" value={office.eligibility} />
+              <InfoRow
+                label="介護保険の事業所番号"
+                gloss="介護保険のサービスを行う事業所に付けられる番号"
+                value={office.officeNumber}
+              />
+            </InfoTable>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section id="fee" class="section section--soft" aria-labelledby="fee-title">
+  <section id="fee" class="section" aria-labelledby="fee-title">
     <div class="container">
       <SectionHead id="fee-title" title="料金" />
-      <div class="text-block">
-        <p class="lead">介護保険の自己負担割合により異なります。詳しくはお問い合わせください。</p>
-        <p class="note">自己負担割合：介護保険のサービスを利用したときに、ご本人が負担する割合のことです。</p>
+      <div class="stack">
+        <div class="text-block">
+          <p>
+            <KeepTail text="介護保険の自己負担割合により異なります。詳しくはお問い合わせください。" />
+          </p>
+          <p class="note">
+            <KeepTail text="自己負担割合：介護保険のサービスを利用したときに、ご本人が負担する割合のことです。" />
+          </p>
+        </div>
+        {
+          !isEmpty(office.feeTable) && (
+            <div class="box data">
+              <h3 class="item-title">料金表</h3>
+              <Paragraphs text={office.feeTable} />
+            </div>
+          )
+        }
       </div>
-      {
-        !isEmpty(office.feeTable) && (
-          <div class="box text-block">
-            <h3 class="fee-table-title">料金表</h3>
-            <Paragraphs text={office.feeTable} />
-          </div>
-        )
-      }
     </div>
   </section>
 
   <section id="flow" class="section" aria-labelledby="flow-title">
     <div class="container">
       <SectionHead id="flow-title" title="ご利用までの流れ" />
-      <ol class="steps">
+      <div class="stack">
+        <ol class="rule-list data">
+          {
+            steps.map((step, i) => (
+              <li class="step">
+                <span class="step__number" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div class="step__body text-block">
+                  <h3 class="item-title">{step.title}</h3>
+                  <p>
+                    <KeepTail text={step.text} />
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
         {
-          steps.map((step, i) => (
-            <li class="step">
-              <p class="step__number" aria-hidden="true">
-                {i + 1}
-              </p>
-              <div class="step__body">
-                <h3 class="step__title">{step.title}</h3>
-                <p>{step.text}</p>
-              </div>
-            </li>
-          ))
+          !isEmpty(office.visitNote) && (
+            <div class="box data">
+              <h3 class="item-title">見学・体験について</h3>
+              <Paragraphs text={office.visitNote} />
+            </div>
+          )
         }
-      </ol>
-      {
-        !isEmpty(office.visitNote) && (
-          <div class="box box--tint text-block">
-            <h3 class="visit-note__title">見学・体験について</h3>
-            <p>
-              <Val v={office.visitNote} />
-            </p>
-          </div>
-        )
-      }
+      </div>
     </div>
   </section>
 
   <PhotoGallery title="施設の様子" photos={office.photos} />
 
-  <AccessSection office={office} />
+  <AccessSection office={office} wide />
 
   <CallSection
     id="visit"
@@ -241,144 +276,56 @@ const steps = [
 </BaseLayout>
 
 <style>
-  .feature {
-    height: 100%;
-    padding: clamp(24px, 3.4vw, 36px);
-    border: 1px solid var(--color-line);
-    background: #ffffff;
-  }
-  .feature > :global(p:last-child) {
-    margin-bottom: 0;
-  }
-  /* 特徴の番号（数字と、その横の細い線） */
-  .feature__number {
-    display: flex;
-    align-items: center;
-    gap: 0.6em;
-    margin: 0 0 0.6em;
-    color: var(--accent);
-    font-size: 1.6rem;
-    font-weight: 600;
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-  }
-  .feature__number::after {
-    content: "";
-    width: 32px;
-    height: 1px;
-    background: var(--color-border-strong);
-  }
-  .feature__title {
-    color: var(--accent-dark);
-    font-size: 1.25rem;
+  /* 目次から「主な設備」へ移動したとき、ほかの欄の見出しと同じ高さに来るようにする */
+  #equipment {
+    scroll-margin-top: 24px;
   }
 
-  .schedule-table {
-    max-width: 44em;
+  /* 1日の流れ（時刻と内容の表）。
+     時刻の列の幅は、このページのほかの表の項目名の列と同じです（src/styles/global.css の --label-col-wide。
+     幅 899px 以下は、せまい値に変わります）。幅は列（col）に指定しています。 */
+  .schedule__table {
+    --label-col: var(--label-col-wide);
+    max-width: var(--measure-data);
+    table-layout: fixed;
   }
-  .schedule-table thead th:first-child {
-    width: 34%;
+  .schedule__time-col {
+    width: var(--label-col);
   }
-  .schedule-table td {
-    border-left: 1px solid var(--color-line);
+  .schedule__table tbody th {
+    font-variant-numeric: tabular-nums lining-nums;
+    white-space: nowrap;
   }
-
-  .fee-table-title,
-  .visit-note__title {
-    font-size: 1.15rem;
+  /* 表の下の補足（表のすぐ下に置きます） */
+  .schedule__note {
+    margin-top: var(--space-3);
   }
-  .sub-title {
-    display: flex;
-    align-items: center;
-    gap: 0.6em;
-    font-size: 1.2rem;
-    color: var(--accent-dark);
-    margin-top: 1.8em;
-  }
-  .sub-title::before {
-    content: "";
-    width: 2px;
-    height: 1.1em;
-    background: var(--accent);
-  }
-  .sub-title:first-of-type {
-    margin-top: 0;
+  /* スマホでは、時刻の列をせまくして、内容の列を広くとります
+     （ほかの表と同じく、切りかえの幅は em で書いています。ふつうの文字の大きさでは 599px です） */
+  @media (max-width: 37.4375em) {
+    .schedule__table {
+      --label-col: 5em;
+    }
+    .schedule__table th:first-child {
+      padding-right: 0.5em;
+    }
   }
 
-  /* 主な設備（事業所の特徴の下。site.ts の equipment が [] のときは出ません） */
-  .sub-title.equipment-title {
-    margin-top: clamp(40px, 5vw, 56px);
-    margin-bottom: 20px;
-  }
-  .equipment {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .equipment__item {
-    height: 100%;
-    padding: 20px clamp(20px, 2.6vw, 28px);
-    border: 1px solid var(--color-line);
-    border-top: 2px solid var(--accent);
-    background: #ffffff;
-  }
-  .equipment__name {
-    margin: 0 0 0.4em;
-    color: var(--accent-dark);
-    font-size: 1.15rem;
-    font-weight: 600;
-  }
-  .equipment__item > :global(p:last-child) {
-    margin-bottom: 0;
-  }
-
-  /* ご利用までの流れ（縦に並ぶ手順） */
-  .steps {
-    list-style: none;
-    margin: 0 0 32px;
-    padding: 0;
-    max-width: 50em;
-  }
+  /* ご利用までの流れ（線で区切った、番号つきの一覧。番号は大きな数字で左に置き、見出しと同じ高さにそろえます） */
   .step {
-    position: relative;
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: 20px;
-    padding-bottom: 24px;
-  }
-  .step:not(:last-child)::before {
-    /* 手順どうしをつなぐ線（飾り） */
-    content: "";
-    position: absolute;
-    left: 28px;
-    top: 56px;
-    bottom: 0;
-    border-left: 1px solid var(--color-border);
+    grid-template-columns: var(--space-8) minmax(0, 1fr);
+    align-items: baseline;
   }
   .step__number {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-    margin: 0;
-    border: 1px solid var(--accent);
-    background: #ffffff;
-    color: var(--accent-dark);
-    font-size: 1.4rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
+    font-size: var(--fs-step);
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums lining-nums;
   }
-  .step__body {
-    padding: 16px 24px;
-    border: 1px solid var(--color-line);
-    background: #ffffff;
-  }
-  .step__title {
-    margin-bottom: 0.3em;
-    color: var(--accent-dark);
-  }
-  .step__body p {
-    margin-bottom: 0;
+  @media (max-width: 599px) {
+    .step {
+      grid-template-columns: var(--space-6) minmax(0, 1fr);
+    }
   }
 </style>

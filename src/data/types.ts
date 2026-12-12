@@ -71,7 +71,7 @@ export interface OfficeBase {
   closedDays: string;
   /** 営業時間の補足。ない場合は '' */
   hoursNote: string;
-  /** ページ上部とトップページのカードに出る写真 */
+  /** ページ上部に出る写真（site.ts の topPhotos に並べた事業所では、トップページのいちばん上の写真にも使います） */
   mainPhoto: Photo;
   /** ページの「様子」の欄に出る写真 */
   photos: Photo[];
@@ -194,7 +194,7 @@ export interface NewsItem {
   link?: string;
 }
 
-/** 採用情報の職種カード */
+/** 採用情報の職種（1つの職種ごとに、職種名の見出しと、勤務地・給与などの表を出します） */
 export interface Job {
   /** 職種 */
   title: string;

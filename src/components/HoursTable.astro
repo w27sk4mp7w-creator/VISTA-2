@@ -1,9 +1,13 @@
 ---
 /**
- * 営業時間の表（曜日ごとに「○」と「休」が並ぶ表）。
+ * 営業時間の表（曜日ごとに「○」と「休」が並ぶ表）。下に「○：営業　休：休み」の説明を付けます。
  * 事業所の hours（src/data/site.ts）を表示します。曜日の書き方は src/lib/days.ts で読み取ります。
  * 祝日の列は、どれかの行の days に「祝」と書いたときだけ表示します
  * （祝日のことを書いていないのに「休」と表示しないためです）。
+ *
+ * 見た目：横の細い線だけで区切った表です（縦の線・背景の色はつけません）。
+ * いちばん左の列の幅は、「項目名 ─ 内容」の表（InfoTable）の項目名の列と同じです。
+ * そのため、下に InfoTable を並べると、「月」の列と、内容のはじまる位置が縦にそろいます。
  */
 import type { HoursRow } from '../data/types.ts';
 import { parseDays, WEEK_DAYS } from '../lib/days.ts';
@@ -18,21 +22,32 @@ interface Props {
   openLabel: string;
   /** 「休」の意味（例：休診、休み） */
   closedLabel: string;
+  /** いちばん左の列を広くする（項目名の列が広い InfoTable と同じページで使うときに付けます） */
+  wide?: boolean;
 }
-const { rows, caption, openLabel, closedLabel } = Astro.props;
+const { rows, caption, openLabel, closedLabel, wide = false } = Astro.props;
 
 /** 表の行（未確定の行は open が null） */
 const parsed = rows.map((row) => ({ ...row, open: isTbd(row.days) ? null : parseDays(row.days) }));
 const hasConfirmedRow = parsed.some((row) => row.open !== null);
 const days = WEEK_DAYS.filter((day) => day !== '祝' || parsed.some((row) => row.open?.has('祝')));
 ---
-<div class="hours-table-wrap">
-  <table class="table hours-table">
+<div class="hours">
+  <table class:list={['table', 'hours-table', { 'hours-table--wide': wide }]}>
     <caption class="sr-only">{caption}</caption>
+    <colgroup>
+      <col class="hours-table__first-col" />
+    </colgroup>
     <thead>
       <tr>
         <th scope="col">時間</th>
-        {days.map((day) => <th scope="col">{day}</th>)}
+        {
+          days.map((day) => (
+            <th scope="col">
+              <span class="hours-table__mark">{day}</span>
+            </th>
+          ))
+        }
       </tr>
     </thead>
     <tbody>
@@ -40,26 +55,30 @@ const days = WEEK_DAYS.filter((day) => day !== '祝' || parsed.some((row) => row
         parsed.map((row) => (
           <tr>
             <th scope="row">
-              <span class="hours-table__label">{row.label}</span>
+              <span class="hours-table__label">{row.label}</span>{' '}
               <span class="hours-table__time">
                 <Val v={row.time} />
               </span>
             </th>
             {row.open === null ? (
-              <td colspan={days.length} class="hours-table__pending">
+              <td colspan={days.length}>
                 <Val v={row.days} />
               </td>
             ) : (
               days.map((day) =>
                 row.open?.has(day) ? (
-                  <td class="hours-table__open">
-                    <span aria-hidden="true">○</span>
-                    <span class="sr-only">{openLabel}</span>
+                  <td>
+                    <span class="hours-table__mark hours-table__mark--open">
+                      <span aria-hidden="true">○</span>
+                      <span class="sr-only">{openLabel}</span>
+                    </span>
                   </td>
                 ) : (
-                  <td class="hours-table__closed">
-                    <span aria-hidden="true">休</span>
-                    <span class="sr-only">{closedLabel}</span>
+                  <td>
+                    <span class="hours-table__mark hours-table__mark--closed">
+                      <span aria-hidden="true">休</span>
+                      <span class="sr-only">{closedLabel}</span>
+                    </span>
                   </td>
                 ),
               )
@@ -69,90 +88,106 @@ const days = WEEK_DAYS.filter((day) => day !== '祝' || parsed.some((row) => row
       }
     </tbody>
   </table>
+  {hasConfirmedRow && <p class="note hours__legend">○：{openLabel}　休：{closedLabel}</p>}
 </div>
-{hasConfirmedRow && <p class="note hours-legend">○：{openLabel}　休：{closedLabel}</p>}
 
 <style>
-  .hours-table-wrap {
-    margin-bottom: 0.5em;
-  }
+  /* 表の幅は、ほかの表と同じ（--measure-data）。曜日の列は、残りの幅を同じ割合で分けます */
   .hours-table {
+    max-width: var(--measure-data);
     table-layout: fixed;
-    margin-bottom: 0.5em;
   }
-  .hours-table th,
-  .hours-table td {
-    text-align: center;
-    vertical-align: middle;
-    padding: 0.7em 0.2em;
+  /* いちばん左の列（時間帯）の幅。項目名と内容の表（InfoTable）の項目名の列と同じ値を、
+     src/styles/global.css の --label-col（広い表は --label-col-wide）から読みます（ふつうの文字の大きさでは幅 899px 以下で、
+     せまい値に変わります）。
+     幅は列（col）に指定します。列の文字の大きさ（18px）で計算されるので、InfoTable の項目名の列と同じ幅になります。 */
+  .hours-table__first-col {
+    width: var(--label-col);
   }
-  .hours-table td + td {
-    border-left: 1px solid var(--color-line);
+  .hours-table--wide {
+    --label-col: var(--label-col-wide);
   }
-  .hours-table thead th {
-    padding-block: 0.55em;
-    font-weight: 600;
-  }
-  .hours-table thead th:first-child {
-    width: 40%;
-  }
+  .hours-table thead th:first-child,
   .hours-table tbody th {
-    text-align: left;
-    padding-inline: 0.6em;
-    background: #ffffff;
-    color: var(--color-text);
-    border-right: 1px solid var(--color-line);
+    padding-right: 2em;
   }
+
+  /* 曜日の列。「月」「○」「休」を同じ幅の枠に入れて、列の左はしに置きます
+     （1列めの曜日が、下に並ぶ表の内容と同じ位置からはじまります） */
+  .hours-table thead th + th,
+  .hours-table td {
+    padding-right: 0;
+  }
+  .hours-table tbody th,
+  .hours-table td {
+    vertical-align: baseline;
+  }
+  /* 枠の幅は「○」の字の大きさと同じです */
+  .hours-table__mark {
+    display: inline-block;
+    width: var(--fs-lead);
+    text-align: center;
+  }
+  .hours-table__mark--open {
+    font-size: var(--fs-lead);
+    line-height: 1;
+  }
+  .hours-table__mark--closed {
+    font-size: var(--fs-small);
+    color: var(--color-muted);
+  }
+
+  /* 時間帯の名前（午前など）と、時間。1行に並べ、時間のはじまる位置を行どうしでそろえます */
   .hours-table__label {
-    display: block;
-    font-size: 1rem;
-    color: var(--accent-dark);
+    display: inline-block;
+    min-width: 4.5em;
+    margin-right: 0.5em;
+    font-size: var(--fs-small);
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
   }
   .hours-table__time {
-    display: block;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    font-size: 1rem;
-    letter-spacing: 0;
+    display: inline-block;
+    font-variant-numeric: tabular-nums lining-nums;
     white-space: nowrap;
   }
   /* 時間がまだ「要確認」のときは、目印の文字を折り返して枠からはみ出さないようにする */
   .hours-table__time :global(.tbd) {
     white-space: normal;
   }
-  .hours-table__open {
-    color: var(--accent-dark);
-    font-weight: 600;
-    font-size: 1.25rem;
+
+  /* 「○：営業　休：休み」の説明（表のすぐ下） */
+  .hours__legend {
+    margin: var(--space-3) 0 0;
   }
-  .hours-table__closed {
-    color: var(--color-muted);
-    background: var(--color-bg-soft);
-  }
-  .hours-table__pending {
-    text-align: left !important;
-    padding-inline: 0.8em !important;
-  }
-  .hours-legend {
-    margin-bottom: 1.2em;
-  }
-  @media (min-width: 768px) {
-    .hours-table {
-      max-width: 52em;
-    }
-    .hours-table thead th:first-child {
-      width: 28%;
-    }
-    .hours-table th,
+
+  /* 899px 以下：左の列がせまくなるので（src/styles/global.css の --label-col が、せまい値に変わる幅です。
+     その幅を変えるときは、ここもそろえてください）、時間帯の名前の下に時間を置き、「○」「休」を上下のまん中にそろえます。
+     （この幅と下の 599px は、global.css と同じく em で書いています：56.1875em ＝ 899px、37.4375em ＝ 599px。
+     文字を大きくする設定のときは、その分だけ広い画面から切りかわります） */
+  @media (max-width: 56.1875em) {
+    .hours-table tbody th,
     .hours-table td {
-      padding: 0.85em 0.4em;
+      vertical-align: middle;
     }
+    .hours-table__label {
+      display: block;
+      min-width: 0;
+      margin-right: 0;
+    }
+  }
+  /* スマホ：左の列をさらにせまくして、曜日の列を広くとります */
+  @media (max-width: 37.4375em) {
+    .hours-table,
+    .hours-table--wide {
+      --label-col: 6.5em;
+    }
+    .hours-table thead th:first-child,
     .hours-table tbody th {
-      padding-inline: 1.1em;
+      padding-right: 0.5em;
     }
     .hours-table__time {
-      font-size: 1.05rem;
-      letter-spacing: 0.02em;
+      font-size: var(--fs-small);
     }
   }
 </style>

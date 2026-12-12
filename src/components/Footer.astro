@@ -284,8 +284,10 @@ const shortName = company.name.slice(prefix.length);
 
   /* 印刷するときは、白い紙に黒い文字で刷ります（紙では使えない「ページの先頭へ」は刷りません） */
   @media print {
+    /* 印刷では、フッターの上の黒い線が本文の最後の行にくっつかないよう、上に余白をとります */
     .site-footer {
       border-top-color: #000000;
+      margin-top: 20pt;
     }
     .footer-top-link {
       display: none;

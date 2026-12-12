@@ -78,6 +78,13 @@ const title = isEmpty(company.representativeTitle) ? '' : company.representative
   .greeting__name {
     white-space: nowrap;
   }
+  /* 印刷では、署名だけが次の紙に分かれないよう、あいさつの最後の段落と同じ紙に出します */
+  @media print {
+    .greeting__sign {
+      break-before: avoid;
+      break-inside: avoid;
+    }
+  }
   /* 氏名（24px） */
   .greeting__name {
     font-size: var(--fs-name);

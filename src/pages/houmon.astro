@@ -143,11 +143,3 @@ const tocItems = [
 
   <CallSection office={office} heading="お電話でのお問い合わせ" text="お問い合わせ・ご予約は、お電話でお願いいたします。" />
 </BaseLayout>
-
-<style>
-  /* 右端をそろえない短い文のかたまり。改行はふつうのまま（段落の最後の数文字は Paragraphs がまとめます）。
-     最後の段落の下には、余白をつけません（欄と欄のあいだの余白をそろえるため） */
-  .text-block > :global(:last-child) {
-    margin-bottom: 0;
-  }
-</style>

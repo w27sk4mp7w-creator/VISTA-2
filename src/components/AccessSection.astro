@@ -52,9 +52,6 @@ const hasMap = Boolean(mapEmbedSrc(raw)) || isTbd(raw);
     gap: var(--block-gap);
     max-width: var(--measure-data);
   }
-  .access > :global(*) {
-    margin: 0;
-  }
   /* 地図を埋め込んだときは、パソコンでは表と地図を横に並べます */
   .access--with-map {
     max-width: none;

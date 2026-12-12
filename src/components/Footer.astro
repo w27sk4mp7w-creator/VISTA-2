@@ -6,7 +6,8 @@
  *   2. 5つの事業所（名前・電話・住所。1つずつ細い線で区切ります）
  *   3. 会社概要・採用情報・お問い合わせへのリンクと、右端に「ページの先頭へ」
  *   4. コピーライト
- * パソコンでは、事業所ごとに名前・電話・住所を1行に並べ、どの行でも同じ位置にそろえます。
+ * パソコンでは、事業所ごとに名前・電話・住所を1行に並べ、どの行でも同じ位置にそろえます
+ * （幅 900〜1023px では、電話の下に住所を置きます）。
  * 会社の所在地と電話も、事業所の電話と同じ位置から書きはじめます。
  * 訪問の事業所のように住所を出さない事業所は、住所を出しません（src/data/site.ts で address を '' にします）。
  * プライバシーポリシーへのリンクは、src/pages/privacy.md があるときだけ出ます。
@@ -63,7 +64,7 @@ const shortName = company.name.slice(prefix.length);
               </a>
             </p>
             <dl class="footer-office__info">
-              <div class="footer-pair">
+              <div class="footer-pair footer-pair--tel">
                 <dt class="footer-label">電話</dt>
                 <dd>
                   <PhoneLink phone={office.phone} name={office.name} size="s" />
@@ -127,7 +128,7 @@ const shortName = company.name.slice(prefix.length);
     display: flex;
     align-items: center;
     column-gap: var(--space-4);
-    font-size: var(--fs-tel-l); /* 24px */
+    font-size: var(--fs-name); /* 24px（名前の大きさ） */
     font-weight: 500;
     line-height: 1.4;
     letter-spacing: 0.14em;
@@ -140,11 +141,13 @@ const shortName = company.name.slice(prefix.length);
     min-width: 0;
   }
   /* 会社の所在地と電話（代表）（スマホでは社名の下、パソコンでは社名の右）。
-     文字をとても大きくしていて「電話（代表）」と番号が1行に入らないときは、番号を次の行に送ります */
+     文字をとても大きくしていて「電話（代表）」「電話」と番号が1行に入らないときは、番号を次の行に送ります
+     （事業所の電話も同じです。番号が画面からはみ出さないようにするためです） */
   .footer-company__info {
     margin-top: var(--space-3);
   }
-  .footer-company__info .footer-pair {
+  .footer-company__info .footer-pair,
+  .footer-pair--tel {
     flex-wrap: wrap;
   }
 
@@ -234,9 +237,13 @@ const shortName = company.name.slice(prefix.length);
     font-size: var(--fs-caption);
   }
 
-  /* タブレットでは、事業所の電話と住所を横に並べます（電話の列の幅は、どの事業所でも同じです。
+  /* 下の3つの切りかえの幅は「em」で決めています。ふつうの文字の大きさでは 600px・900px・1024px で、
+     ブラウザーで文字を大きくする設定にしている人には、その分だけ広い画面から切りかえます
+     （列の幅も文字の大きさにあわせて広がるので、せまい画面で切りかえると、住所が1行に1〜2文字ずつになってしまうため） */
+
+  /* タブレット（幅 600px から）では、事業所の電話と住所を横に並べます（電話の列の幅は、どの事業所でも同じです。
      電話番号と住所は文字の大きさがちがうので、文字の下の線をそろえます） */
-  @media (min-width: 600px) {
+  @media (min-width: 37.5em) {
     .footer-office__info {
       display: grid;
       grid-template-columns: 13em minmax(0, 1fr);
@@ -244,9 +251,11 @@ const shortName = company.name.slice(prefix.length);
       align-items: baseline;
     }
   }
-  /* パソコンでは、名前・電話・住所を1行に並べ、どの行でも同じ位置にそろえます。
-     会社の所在地と電話（代表）は、社名の右の、事業所の電話と同じ列から書きはじめます */
-  @media (min-width: 900px) {
+  /* パソコン（幅 900px から）では、名前を左、電話と住所を右に置き、どの行でも同じ位置にそろえます。
+     会社の所在地と電話（代表）は、社名の右の、事業所の電話と同じ列から書きはじめます。
+     幅 1023px までは、電話の下に住所を置きます（会社の所在地と電話（代表）と同じ並べ方です。
+     横に並べると住所の列がせまく、住所が2〜3行に折り返してしまうため） */
+  @media (min-width: 56.25em) {
     .site-footer {
       padding-top: var(--space-8);
     }
@@ -261,6 +270,15 @@ const shortName = company.name.slice(prefix.length);
     }
     .footer-company__info {
       margin-top: 0;
+    }
+    .footer-office__info {
+      display: block;
+    }
+  }
+  /* 幅 1024px からは、名前・電話・住所を1行に並べます（電話と住所の並べ方は、上のタブレットのときと同じです） */
+  @media (min-width: 64em) {
+    .footer-office__info {
+      display: grid;
     }
   }
 

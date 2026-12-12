@@ -282,12 +282,11 @@ const tocItems = [
   }
 
   /* 1日の流れ（時刻と内容の表）。
-     時刻の列の幅は、このページのほかの表の項目名の列と同じです（src/styles/global.css の .info-table--wide と同じ値：
-     21em、899px 以下は 15em）。変えるときは、両方をそろえてください。幅は列（col）に指定しています。 */
+     時刻の列の幅は、このページのほかの表の項目名の列と同じです（src/styles/global.css の --label-col-wide。
+     幅 899px 以下は、せまい値に変わります）。幅は列（col）に指定しています。 */
   .schedule__table {
-    --label-col: 21em;
+    --label-col: var(--label-col-wide);
     max-width: var(--measure-data);
-    margin: 0;
     table-layout: fixed;
   }
   .schedule__time-col {
@@ -301,31 +300,15 @@ const tocItems = [
   .schedule__note {
     margin-top: var(--space-3);
   }
-  @media (max-width: 899px) {
-    .schedule__table {
-      --label-col: 15em;
-    }
-  }
-  /* スマホでは、時刻の列をせまくして、内容の列を広くとります */
-  @media (max-width: 599px) {
+  /* スマホでは、時刻の列をせまくして、内容の列を広くとります
+     （ほかの表と同じく、切りかえの幅は em で書いています。ふつうの文字の大きさでは 599px です） */
+  @media (max-width: 37.4375em) {
     .schedule__table {
       --label-col: 5em;
     }
     .schedule__table th:first-child {
       padding-right: 0.5em;
     }
-  }
-
-  /* 右端をそろえない短い文のかたまり。改行はふつうのまま（段落の最後の数文字は Paragraphs / KeepTail がまとめます）。
-     最後の段落の下には、余白をつけません（線や枠と文のあいだ、かたまりどうしのあいだの余白をそろえるため） */
-  .text-block > :global(:last-child) {
-    margin-bottom: 0;
-  }
-  /* 設備の名前は見出しではありません（p）が、上の特徴の見出し（h3.item-title）と同じ形にします：
-     かなの幅をつめ、行の高さも見出しと同じにします */
-  .item-list p.item-title {
-    line-height: 1.5;
-    font-feature-settings: "palt";
   }
 
   /* ご利用までの流れ（線で区切った、番号つきの一覧。番号は大きな数字で左に置き、見出しと同じ高さにそろえます） */
@@ -335,7 +318,7 @@ const tocItems = [
     align-items: baseline;
   }
   .step__number {
-    font-size: var(--fs-h2);
+    font-size: var(--fs-step);
     font-weight: 500;
     line-height: 1;
     font-variant-numeric: tabular-nums lining-nums;

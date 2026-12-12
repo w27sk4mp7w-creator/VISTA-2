@@ -46,7 +46,15 @@ const hasLink = isSet(office.address);
       {hasLink && (
         <p class="map__link">
           <a class="button button--outline" href={mapSearchUrl(office.address)} target="_blank" rel="noopener">
-            Googleマップで場所を見る
+            {/* 1行に入りきらないときは、「Googleマップで」と「場所を見る」のあいだで改行します（下の .map__link-part） */}
+            <span>
+              <span class="map__link-part">
+                <span class="map__link-part">Google</span>
+                <span class="map__link-part">マップで</span>
+              </span>
+              <wbr />
+              <span class="map__link-part">場所を見る</span>
+            </span>
             <span class="sr-only">（新しい画面で開きます）</span>
             <Icon name="external" size={20} />
           </a>
@@ -60,11 +68,18 @@ const hasLink = isSet(office.address);
   .map__link {
     margin: 0;
   }
-  /* スマホでは、ボタンを画面の幅いっぱいにする（文字が2行に折れないように） */
+  /* ボタンの文字のまとまり（「Googleマップで」「場所を見る」）。1行に入りきらないときは、まとまりのあいだで改行し、
+     まとまりの途中では改行しません。ただし、とても大きな文字の設定で、「Googleマップで」も1行に入りきらないときだけ、
+     「Google」と「マップで」のあいだで改行します（ボタンが画面からはみ出さないようにするためです） */
+  .map__link-part {
+    display: inline-block;
+  }
+  /* スマホでは、ボタンを画面の幅いっぱいにします（文字がなるべく1行に入るように）。
+     左右の余白は 16px のままにして、文字を大きくする設定のときも、文字の入る幅をなるべく広くとります */
   @media (max-width: 599px) {
     .map__link .button {
       display: flex;
-      padding-inline: 1em;
+      padding-inline: var(--space-4);
     }
   }
 

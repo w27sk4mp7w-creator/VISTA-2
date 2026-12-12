@@ -6,8 +6,10 @@
  * ・会社全体のページ：会社の代表番号（'' の場合はお問い合わせページへのリンク）
  * お問い合わせのページでは出しません（src/layouts/BaseLayout.astro の callBar）。
  * 画面の高さがとても低いとき（スマホを横にしたときなど）は、画面に固定せず、ページのいちばん下に出します。
- * 帯の高さは 73px です（上の線 1px ＋ 上下の余白 8px ずつ ＋ ボタン 56px）。
- * 高さを変えるときは、src/styles/global.css の --call-bar-height も合わせて変えてください。
+ * 帯の高さは 73px です（上の線 1px ＋ 上下の余白 8px ずつ ＋ ボタン 56px）。文字を大きくする設定のときは、
+ * ボタンの中の2行に合わせて高くなります。
+ * 余白・ボタンの高さ・2行の文字の大きさや行の高さを変えるときは、src/styles/global.css の --call-bar-height
+ * （ページの最後に、この帯の分だけとる余白）も合わせて変えてください。
  */
 import { isCallable, telHref, url } from '../lib/links.ts';
 import { isEmpty } from '../lib/tbd.ts';

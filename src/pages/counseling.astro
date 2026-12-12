@@ -34,6 +34,9 @@ import { isEmpty } from '../lib/tbd.ts';
 /** 予約用の連絡先（電話以外）があるか */
 const hasReservationContact = !isEmpty(office.reservationContact);
 
+/** 「緊急のときは」の受付時間を、「、」で区切った時間帯ごとに分けたもの（区切りの「、」は前の時間帯に付けます） */
+const timeParts = (time: string) => time.split('、').map((part, i, all) => (i < all.length - 1 ? `${part}、` : part));
+
 /**
  * ページの中の目次。このページに実際に出している欄だけを並べます（「緊急のときは」の欄は、目次より上にあるので入れません）。
  * 欄が4つより少ないときは、目次を出しません。
@@ -80,13 +83,18 @@ const tocItems = [
                   </p>
                   <p class="label emergency__label emergency__label--tel">電話</p>
                   <p class="emergency__phone">
-                    <PhoneLink phone={contact.phone} name={contact.name} size="l" />
+                    <PhoneLink phone={contact.phone} name={contact.name} size="l" breakable />
                   </p>
                   <p class="label emergency__label emergency__label--hours">受付時間</p>
                   <ul class="emergency__hours">
                     {contact.hours.map((h) => (
                       <li>
-                        <Phrase text={h.days} sentence /> <span class="nb">{h.time}</span>
+                        <Phrase text={h.days} sentence />{' '}
+                        <span class="emergency__time">
+                          {timeParts(h.time).map((part) => (
+                            <span class="emergency__time-part">{part}</span>
+                          ))}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -205,8 +213,8 @@ const tocItems = [
   .emergency__title :global(svg) {
     flex: none;
   }
-  /* はじめの2つの文（段落のあいだを少しつめます） */
-  .emergency__lead > :global(p) {
+  /* はじめの2つの文（段落のあいだを少しつめます。最後の文の下の余白は、src/styles/global.css の .text-block で 0 です） */
+  .emergency__lead > :global(p:not(:last-child)) {
     margin-bottom: 0.4em;
   }
 
@@ -236,6 +244,21 @@ const tocItems = [
     margin: 0;
     padding: 0;
   }
+  /* 電話番号は、ふだんは途中で改行しません。とても大きな文字の設定で、せまい画面の枠に入りきらないときだけ、
+     「-」のあとで改行します（PhoneLink 部品の breakable。枠や画面からはみ出さないようにするためです） */
+  .emergency__phone :global(.tel) {
+    white-space: normal;
+  }
+  /* 受付時間（「9:00〜12:00、13:00〜17:00」など）は、できるだけ1行にまとめ、入りきらないときは、まとめて次の行へ送ります。
+     1行にも入りきらないときは、時間帯（「9:00〜12:00、」「13:00〜17:00」のように「、」で分けたもの）ごとに改行します。
+     とても大きな文字の設定で、1つの時間帯も1行に入りきらないときだけ、「〜」のあとで改行します */
+  .emergency__time,
+  .emergency__time-part {
+    display: inline-block;
+  }
+  .emergency__time-part {
+    word-break: keep-all;
+  }
   /* スマホ：上から順に並べ、「電話」「受付時間」の項目名を、内容のすぐ上に置きます */
   .emergency__item .emergency__label {
     margin-top: var(--space-3);
@@ -243,8 +266,11 @@ const tocItems = [
   /* 768px 以上：左に「どんなとき・窓口の名前」、右に「電話」「受付時間」を並べます。
      列の幅はすべての窓口で共通にして（subgrid）、窓口が変わっても列の位置がそろうようにします。
      左の列は窓口の名前が1行に入る幅、右の列は残りの幅です。
-     窓口の名前と電話番号は、文字の下のそろう位置に置きます */
-  @media (min-width: 768px) {
+     窓口の名前と電話番号は、文字の下のそろう位置に置きます。
+     この幅と、下の 1024px は「em」で決めています（ふつうの文字の大きさでは 768px・1024px。ブラウザで文字を大きくする
+     設定にしている人には、その分だけ広い画面から切りかえます。せまい画面で切りかえると、右の列がせまくなりすぎて、
+     受付時間が1行に1〜2文字ずつになってしまうため） */
+  @media (min-width: 48em) {
     .emergency__list {
       display: grid;
       grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
@@ -280,7 +306,7 @@ const tocItems = [
   }
   /* 1024px 以上：「どんなとき・窓口の名前」「電話」「受付時間」の3列。
      1段目に小さな項目名、2段目に名前・電話番号・受付時間の1行目を、文字の下のそろう位置に並べます */
-  @media (min-width: 1024px) {
+  @media (min-width: 64em) {
     .emergency__list {
       grid-template-columns: minmax(0, max-content) max-content minmax(0, 1fr);
     }
@@ -299,10 +325,5 @@ const tocItems = [
      （対応していないブラウザでは、ふつうの改行のままです） */
   .emergency__lead {
     word-break: auto-phrase;
-  }
-  /* 右端をそろえない短い文のかたまり（「緊急のときは」のはじめの文、カウンセリングの内容、資格、予約の方法）。
-     最後の段落の下には、余白をつけません（線や枠と文のあいだ、かたまりどうしのあいだの余白をそろえるため） */
-  .text-block > :global(:last-child) {
-    margin-bottom: 0;
   }
 </style>

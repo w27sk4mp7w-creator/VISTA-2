@@ -95,26 +95,17 @@ const days = WEEK_DAYS.filter((day) => day !== '祝' || parsed.some((row) => row
   /* 表の幅は、ほかの表と同じ（--measure-data）。曜日の列は、残りの幅を同じ割合で分けます */
   .hours-table {
     max-width: var(--measure-data);
-    margin: 0;
     table-layout: fixed;
   }
-  /* いちばん左の列（時間帯）の幅。
-     --label-col の値は、src/styles/global.css の .info-table・.info-table--wide と同じにしています
-     （15em・広い表は 21em。899px 以下は 11em・広い表は 15em）。変えるときは、両方をそろえてください。
+  /* いちばん左の列（時間帯）の幅。項目名と内容の表（InfoTable）の項目名の列と同じ値を、
+     src/styles/global.css の --label-col（広い表は --label-col-wide）から読みます（ふつうの文字の大きさでは幅 899px 以下で、
+     せまい値に変わります）。
      幅は列（col）に指定します。列の文字の大きさ（18px）で計算されるので、InfoTable の項目名の列と同じ幅になります。 */
   .hours-table__first-col {
     width: var(--label-col);
   }
   .hours-table--wide {
-    --label-col: 21em;
-  }
-  @media (max-width: 899px) {
-    .hours-table {
-      --label-col: 11em;
-    }
-    .hours-table--wide {
-      --label-col: 15em;
-    }
+    --label-col: var(--label-col-wide);
   }
   .hours-table thead th:first-child,
   .hours-table tbody th {
@@ -170,8 +161,11 @@ const days = WEEK_DAYS.filter((day) => day !== '祝' || parsed.some((row) => row
     margin: var(--space-3) 0 0;
   }
 
-  /* 899px 以下：左の列がせまくなるので、時間帯の名前の下に時間を置き、「○」「休」を上下のまん中にそろえます */
-  @media (max-width: 899px) {
+  /* 899px 以下：左の列がせまくなるので（src/styles/global.css の --label-col が、せまい値に変わる幅です。
+     その幅を変えるときは、ここもそろえてください）、時間帯の名前の下に時間を置き、「○」「休」を上下のまん中にそろえます。
+     （この幅と下の 599px は、global.css と同じく em で書いています：56.1875em ＝ 899px、37.4375em ＝ 599px。
+     文字を大きくする設定のときは、その分だけ広い画面から切りかわります） */
+  @media (max-width: 56.1875em) {
     .hours-table tbody th,
     .hours-table td {
       vertical-align: middle;
@@ -183,7 +177,7 @@ const days = WEEK_DAYS.filter((day) => day !== '祝' || parsed.some((row) => row
     }
   }
   /* スマホ：左の列をさらにせまくして、曜日の列を広くとります */
-  @media (max-width: 599px) {
+  @media (max-width: 37.4375em) {
     .hours-table,
     .hours-table--wide {
       --label-col: 6.5em;

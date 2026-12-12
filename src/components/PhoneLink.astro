@@ -3,6 +3,9 @@
  * 文中に置く電話番号。確定していれば押すと電話がかかるリンクに、
  * 未確定なら「要確認」の目印をそのまま表示します。
  * 見た目（太さ・数字の幅・大きさ）は src/styles/global.css の .tel です。
+ * キーボードで選んだときの枠は、押せる範囲（上下に広げています）ではなく、番号の数字（.tel__digits）にそって囲みます。
+ * 数字は2重の span に入れています。外側（.tel__number）は、リンクを横に並べる形にしている部品の中でも、
+ * 行の高さをそのまま保つためのものです（内側は、選んでいるあいだ、数字の高さにそろえて小さくするので、そのままだと高さが変わってしまいます）。
  */
 import { isCallable, telHref } from '../lib/links.ts';
 import Val from './Val.astro';
@@ -13,14 +16,26 @@ interface Props {
   name?: string;
   /** 番号の大きさ（s：18px、m：20px、l：24px、xl：ページの最後の帯用）。省略すると、まわりの文字と同じ大きさです */
   size?: 's' | 'm' | 'l' | 'xl';
+  /**
+   * true にすると、番号が1行に入りきらないときだけ、「-」のあとで改行できるようにします
+   * （せまい枠の中で、とても大きな文字の設定にしたときに、番号が枠や画面からはみ出さないようにするためです）。
+   * 省略すると、番号は途中で改行しません。
+   */
+  breakable?: boolean;
 }
-const { phone, name, size } = Astro.props;
+const { phone, name, size, breakable = false } = Astro.props;
 const callable = isCallable(phone);
+/** 「-」で区切った番号の部分（改行できるようにするときだけ分けます。区切りの「-」は前の部分に付けます） */
+const parts = breakable ? phone.split('-') : [phone];
 ---
 {
   callable ? (
     <a class:list={['phone-link', 'tel', size && `tel--${size}`]} href={telHref(phone)}>
-      {phone}
+      <span class="tel__number">
+        <span class="tel__digits">
+          {parts.map((part, i) => (i < parts.length - 1 ? <>{part}-<wbr /></> : part))}
+        </span>
+      </span>
       {name && <span class="sr-only">（{name}に電話する）</span>}
     </a>
   ) : (

@@ -32,8 +32,9 @@ const { caption, wide = false } = Astro.props;
   .info-table__label-col {
     width: var(--label-col);
   }
-  /* スマホでは項目名と内容を縦に並べるので、列の指定は使いません */
-  @media (max-width: 599px) {
+  /* スマホでは項目名と内容を縦に並べるので、列の指定は使いません
+     （切りかえの幅は src/styles/global.css の .info-table と同じ 37.4375em。ふつうの文字の大きさでは 599px です） */
+  @media (max-width: 37.4375em) {
     colgroup {
       display: none;
     }

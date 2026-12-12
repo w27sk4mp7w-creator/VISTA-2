@@ -73,6 +73,7 @@
   --fs-display: clamp(2rem, 1.2rem + 2.6vw, 3rem); /* 32〜48px：トップの社名 */
   --fs-name: 1.5rem; /* 24px：一覧の中の事業所名・代表あいさつの署名の名前 */
   --fs-statement: clamp(1.25rem, 1.05rem + 0.8vw, 1.625rem); /* 20〜26px：経営理念の文 */
+  --fs-step: 1.75rem; /* 28px：「ご利用までの流れ」の番号の数字 */
   /* 電話番号の大きさ（番号は、いつも横の項目名より大きくします） */
   --fs-tel-s: 1.125rem; /* 18px */
   --fs-tel-m: 1.25rem; /* 20px */
@@ -99,7 +100,12 @@
   --gutter: clamp(16px, 5.4vw, 32px); /* 画面の左右の余白 */
   --measure-prose: 42em; /* 文章の1行の長さ（約40字） */
   --measure-data: 52em; /* 表・一覧の幅 */
-  --label-col: 15em; /* 表の項目名の列の幅 */
+  /* 表の項目名の列の幅（項目名と内容の表 .info-table・営業時間の表 HoursTable・1日の流れの表で、同じ幅を使います。
+     同じページの表どうしで、内容のはじまる位置が縦にそろいます）。幅 899px 以下では、せまくします（すぐ下の @media。
+     列の幅は文字の大きさに合わせて広がるので、切りかえの幅も、文字の大きさを基準にした単位 em で書いています） */
+  --label-col-base: 15em; /* ふつうの表 */
+  --label-col-wide: 21em; /* 項目名の下に説明が付く表と、それと同じページの表（デイサービスのページ） */
+  --label-col: var(--label-col-base); /* 表の部品は、この名前で幅を読みます（広い表では --label-col-wide に入れかえます） */
   --aside: 300px; /* 横に並べるときの左の列（写真・見出し） */
   --aside-gap: clamp(40px, 5vw, 64px);
 
@@ -107,8 +113,20 @@
   --radius-lg: 0;
   --radius-small: 0;
   --tap: 48px; /* 押しやすい大きさ（44px 以上） */
-  --call-bar-height: 73px;
+  /* スマホの画面の下の「電話する」の帯の高さ（src/components/CallBar.astro）。
+     上の線 1px ＋ 上下の余白 8px ずつ ＋ ボタンです。ボタンは 56px ですが、文字を大きくする設定のときは、
+     中の2行（16px の字の行 1.35 倍 ＋ 20px の電話番号の行 1.25 倍 ＝ 2.9125rem）と、ボタンの上下の線 2px に
+     合わせて高くなります。帯の高さも、それに合わせて大きくなるようにしています（標準の文字の大きさでは 73px） */
+  --call-bar-height: calc(1px + 2 * var(--space-2) + max(56px, 2.9125rem + 2px));
   --ease: 0.2s; /* 色が変わるときの時間 */
+}
+/* 56.1875em は、ふつうの文字の大きさでは 899px です。ブラウザで文字を大きくする設定にしている人には、その分だけ広い画面から
+   せまい列に切りかえます（列が文字といっしょに広がって、内容の列がせまくなりすぎないようにするためです） */
+@media (max-width: 56.1875em) {
+  :root {
+    --label-col-base: 11em;
+    --label-col-wide: 15em;
+  }
 }
 @media (max-width: 599px) {
   :root {
@@ -278,14 +296,11 @@ main:focus {
   scroll-margin-top: 24px;
 }
 /* ページの最後の、連絡先の帯（うすい色の帯。ContactBand・CallSection 部品で使います） */
-.section--band,
-.cta-band {
+.section--band {
   background: var(--color-bg-soft);
 }
 .section + .section--band,
-.section + .cta-band,
-.section--band + .section,
-.cta-band + .section {
+.section--band + .section {
   padding-top: var(--section-gap);
   scroll-margin-top: calc(24px - var(--section-gap));
 }
@@ -333,12 +348,15 @@ main:focus {
 .sub-title:first-child {
   margin-top: 0;
 }
-/* 一覧の中の見出し */
+/* 一覧の中の見出し。見出しではない段落（p）に付けたとき（デイサービスの設備の名前など）も、
+   見出し（h3・h4）と同じ形にします（行の高さと、かなの幅をつめる指定） */
 .item-title {
   margin: 0 0 0.4em;
   font-size: var(--fs-h4);
   font-weight: 600;
+  line-height: 1.5;
   letter-spacing: 0.08em;
+  font-feature-settings: "palt";
 }
 /* 小さな項目名（「電話」「住所」など） */
 .label {
@@ -357,17 +375,22 @@ main:focus {
 }
 .prose p {
   text-align: justify;
+  /* 最後の行が1〜2文字だけにならないように、ブラウザに行の分け方を整えてもらいます（対応しているブラウザだけ） */
+  text-wrap: pretty;
 }
-.prose > :last-child {
-  margin-bottom: 0;
-}
-/* 右端をそろえる文章では、段落の最後の「ひとまとまり」を使いません（前の行の字のあいだが広がってしまうため） */
+/* 右端をそろえる文章では、段落の最後の「ひとまとまり」を使いません
+   （使うと、その前の行の字のあいだが大きく広がってしまうため。幅 600〜1280px で、1字ぶんの 0.3〜0.8 倍ほど広がります） */
 .prose p .nb {
   white-space: normal;
 }
 /* 右端をそろえない、短い文章のかたまり */
 .text-block {
   max-width: var(--measure-prose);
+}
+/* 文章のかたまりの最後の段落の下には、余白をつけません（線や枠と文のあいだ、かたまりどうしのあいだの余白をそろえるため） */
+.prose > :last-child,
+.text-block > :last-child {
+  margin-bottom: 0;
 }
 /* 表・一覧のかたまり */
 .data {
@@ -396,7 +419,7 @@ main:focus {
   }
 }
 
-/* カードを並べる（2列・3列） */
+/* 写真などを2列に並べる（タブレット・パソコン表示。スマホでは1列です。施設の様子：PhotoGallery 部品で使います） */
 .grid {
   display: grid;
   gap: var(--space-6) var(--aside-gap);
@@ -405,16 +428,10 @@ main:focus {
   .grid--2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .grid--3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 .lead {
   font-size: var(--fs-lead);
-}
-.muted {
-  color: var(--color-muted);
 }
 .note {
   font-size: var(--fs-small);
@@ -538,18 +555,6 @@ main:focus {
   display: flex;
   width: 100%;
 }
-/* 紺色の上に置くボタン（白い枠） */
-.button--on-dark {
-  border-color: #ffffff;
-  background: transparent;
-  color: #ffffff;
-}
-@media (hover: hover) {
-  .button--on-dark:hover {
-    background: #ffffff;
-    color: var(--color-brand);
-  }
-}
 .button-row {
   display: flex;
   flex-wrap: wrap;
@@ -587,6 +592,28 @@ main:focus {
 a.tel {
   padding-block: 0.6em;
 }
+/* 電話番号のリンクを、キーボードで選んだとき（フォーカス）の枠。
+   上下に広げた押せる範囲ではなく、番号の数字（PhoneLink 部品の .tel__digits）にそって囲みます。
+   枠の色と太さは、ほかのリンクと同じです（紺色の線と、その内側の白い線。紺色の地では、白い線と、その内側の紺色の線）。
+   選んでいるあいだだけ、数字のまとまりを、数字の上の端から下の端までの高さにします（枠を数字に近づけるため。
+   この指定に対応していないブラウザでは、文字の高さで囲みます。どちらでも、文字の並びや行の高さは変わりません。
+   選んでいないときの見た目は、これまでと少しも変わりません）。
+   選んでいるあいだは、下線を消します（下線が枠のすぐ下に重なって、二重の線に見えないようにするためです。枠が下線の代わりになります） */
+a.tel:focus-visible {
+  outline: none;
+  box-shadow: none;
+  text-decoration-line: none;
+}
+a.tel:focus-visible .tel__digits {
+  text-box: trim-both cap alphabetic;
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+.on-dark a.tel:focus-visible .tel__digits {
+  outline-color: #ffffff;
+  box-shadow: 0 0 0 3px var(--color-brand);
+}
 .tel--s {
   font-size: var(--fs-tel-s);
 }
@@ -623,7 +650,9 @@ a.tel {
 .rule-list--links > * {
   padding-block: var(--space-2);
 }
-/* 2列に並べる（パソコン・タブレット表示。スマホでは1列です） */
+/* 2列に並べる（パソコン・タブレット表示。スマホでは1列です）。
+   どの項目も、1列のときと同じく自分の下に細い線を引きます。紺色の線は、1行目の2つの項目の上にだけ引きます
+   （項目の数が奇数で、最後の行が1つだけのときも、線が欠けたり余ったりしません） */
 @media (min-width: 768px) {
   .rule-list--2 {
     display: grid;
@@ -631,21 +660,16 @@ a.tel {
     column-gap: var(--aside-gap);
     border-top: 0;
   }
-  .rule-list--2 > * {
-    border-top: 1px solid var(--color-border);
-    border-bottom: 0;
-  }
   .rule-list--2 > :nth-child(-n + 2) {
-    border-top-color: var(--color-rule-strong);
-  }
-  .rule-list--2 > :nth-last-child(-n + 2) {
-    border-bottom: 1px solid var(--color-border);
+    border-top: 1px solid var(--color-rule-strong);
   }
 }
 
-/* 表（横の細い線だけで区切ります。縦の線・枠・背景の色はつけません） */
+/* 表（横の細い線だけで区切ります。縦の線・枠・背景の色はつけません）。
+   表の下には余白を付けず、表とほかのかたまりのあいだは、まわりの並べ方（.stack など）で決めます */
 .table {
   width: 100%;
+  margin-bottom: 0;
   border-collapse: collapse;
   border-top: 1px solid var(--color-rule-strong);
   line-height: 1.75;
@@ -666,12 +690,13 @@ a.tel {
 .table td:last-child {
   padding-right: 0;
 }
-/* 表のいちばん上の、列の名前の行（小さな文字。下に紺色の線） */
+/* 表のいちばん上の、列の名前の行（小さな文字。下に紺色の線。ほかの小さな項目名と同じく、かなの幅をつめます） */
 .table thead th {
   padding-block: 0.7em;
   border-bottom: 1px solid var(--color-rule-strong);
   font-size: var(--fs-small);
   letter-spacing: 0.08em;
+  font-feature-settings: "palt";
   color: var(--color-muted);
   vertical-align: bottom;
 }
@@ -690,26 +715,21 @@ a.tel {
 }
 /* 項目名に長い説明が付く表（デイサービスの「ご利用の案内」など）は、項目名の列を広くします */
 .info-table--wide {
-  --label-col: 21em;
+  --label-col: var(--label-col-wide);
 }
-@media (max-width: 899px) {
-  .info-table {
-    --label-col: 11em;
-  }
-  .info-table--wide {
-    --label-col: 15em;
-  }
-}
+/* 項目名の下の、短い言い換え（本文と同じ字の間隔、表と同じ行の高さ） */
 .info-table .gloss {
   display: block;
   margin-top: 0.2em;
   font-weight: 500;
   font-size: var(--fs-small);
-  line-height: 1.7;
-  letter-spacing: 0.02em;
+  line-height: 1.75;
+  letter-spacing: 0.04em;
   color: var(--color-muted);
 }
-@media (max-width: 599px) {
+/* スマホ（ふつうの文字の大きさでは幅 599px 以下。37.4375em と書いて、文字を大きくする設定のときは、その分だけ広い画面から
+   切りかえます）では、項目名の下に内容を並べます */
+@media (max-width: 37.4375em) {
   .info-table,
   .info-table tbody,
   .info-table tr,
@@ -774,7 +794,6 @@ a.tel {
 .on-dark a {
   color: var(--color-on-dark);
 }
-.on-dark .muted,
 .on-dark .note,
 .on-dark .label {
   color: var(--color-on-dark-muted);
@@ -788,6 +807,15 @@ a.tel {
 .page-head__title {
   font-size: var(--fs-h1);
 }
+/* 幅 360px より せまい画面では、長い題（「そめかわメンタルカウンセリング」など）が言葉の途中で改行しないように、
+   題の文字を、欄の見出しと同じ大きさにします。
+   （幅は、文字の大きさを基準にした単位 em で書いています。360px は、ブラウザの文字の大きさが標準のときの幅で、
+   文字を大きくしている方には、それに合わせて広い幅から切りかわります） */
+@media (max-width: 22.4375em) {
+  .page-head__title {
+    font-size: var(--fs-h2);
+  }
+}
 .page-head__lead {
   max-width: 30em;
   margin: 1.2em 0 0;
@@ -795,19 +823,6 @@ a.tel {
   line-height: 1.9;
   /* 文節の切れ目で改行する（対応していないブラウザでは、ふつうの改行のままです） */
   word-break: auto-phrase;
-}
-
-/* ページの最後の「お問い合わせ」「お電話でのお問い合わせ」の帯の中身（ContactBand・CallSection 部品で使います） */
-.cta-box > :last-child {
-  margin-bottom: 0;
-}
-.cta-box__title {
-  margin-bottom: 0.7em;
-}
-.cta-box__note {
-  margin: 1.2em 0 0;
-  font-size: var(--fs-small);
-  color: var(--color-muted);
 }
 
 /* ページの中の目次（文字のリンクを横に並べます。枠はつけません） */
@@ -890,8 +905,16 @@ a.tel {
   .call-bar,
   .skip-link,
   .page-toc,
-  .breadcrumb {
+  .breadcrumb,
+  [data-slideshow] [data-slide]:not(:first-child) {
     display: none !important;
+  }
+  /* トップページの写真（TopHero 部品の data-slide）は、1枚目だけを刷ります。
+     画面で写真が切り替わっている途中に印刷しても、1枚目がはっきり刷られるようにします */
+  [data-slideshow] [data-slide]:first-child {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transition: none !important;
   }
   /* 文字の大きさは、画面と同じ割合のまま、全体を紙に合わせて小さくします（本文は約11ポイント。
      項目名などの小さな文字も、本文より小さいままです） */
@@ -911,12 +934,15 @@ a.tel {
     border-top: 2px solid #000000;
     background: none;
   }
-  .section {
+  /* 欄と欄のあいだは、どこでも同じ 20pt あけます（画面用の「欄が続くときは上の余白をとらない」指定より優先します） */
+  .section,
+  .section + .section,
+  .section + .section--band,
+  .section--band + .section {
     padding-block: 20pt 0;
   }
   .page-head,
   .section--band,
-  .cta-band,
   .site-footer,
   .on-dark {
     background: none !important;

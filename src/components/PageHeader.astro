@@ -36,14 +36,6 @@ const { title, lead, breadcrumb = true } = Astro.props;
   .page-head__title {
     margin-top: var(--space-4);
   }
-  /* 幅 360px より せまい画面（ブラウザの文字の大きさが標準のときの幅。文字の大きさを基準にした単位 em で
-     書いています）では、長い題が言葉の途中で改行しないように、題の文字を、欄の見出しと同じ大きさにします
-     （事業所のページの PageHero 部品と同じです） */
-  @media (max-width: 22.4375em) {
-    .page-head__title {
-      font-size: var(--fs-h2);
-    }
-  }
   @media (min-width: 768px) {
     .page-head__title {
       margin-top: var(--space-6);

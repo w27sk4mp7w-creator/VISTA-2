@@ -3,7 +3,8 @@
  * 採用情報のページ
  * ・はじめの文章は、行の右端をそろえた文章のかたまりです。
  * ・募集している職種は、職種ごとに、小見出しと「勤務地・雇用形態・給与…」の表（横の細い線だけで区切った表）を並べます。
- *   募集している職種がない（jobs が []）ときは、「現在、募集中の職種はありません。」の1行だけを出します。
+ *   募集している職種がない（jobs が []）ときは、「現在、募集中の職種はありません。」の1行だけを出します
+ *   （せまい画面で、最後の行に「ん。」だけが残らないように、KeepTail 部品で出します）。
  * ・外部の求人票へのリンクは、線で区切った一覧にします。
  * 職種・外部の求人票へのリンク・「外国籍の方の応募も歓迎します」の表示は、
  * src/data/site.ts の「■ 採用情報」で増やしたり、切り替えたりできます。
@@ -14,6 +15,7 @@ import ContactBand from '../components/ContactBand.astro';
 import Icon from '../components/Icon.astro';
 import InfoRow from '../components/InfoRow.astro';
 import InfoTable from '../components/InfoTable.astro';
+import KeepTail from '../components/KeepTail.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Paragraphs from '../components/Paragraphs.astro';
 import PhotoGallery from '../components/PhotoGallery.astro';
@@ -50,7 +52,9 @@ const hasJobs = recruit.jobs.length > 0;
       <SectionHead id="jobs-title" title="募集している職種" />
       {
         !hasJobs ? (
-          <p class="jobs-empty">現在、募集中の職種はありません。</p>
+          <p class="jobs-empty">
+            <KeepTail text="現在、募集中の職種はありません。" />
+          </p>
         ) : (
           <div class="stack">
             {recruit.jobs.map((job) => (
@@ -123,12 +127,11 @@ const hasJobs = recruit.jobs.length > 0;
   .jobs-empty {
     margin: 0;
   }
-  /* 職種ごとの表（表の幅・項目名の列は、ほかのページの表と同じです） */
+  /* 職種ごとの表（表の幅・項目名の列は、ほかのページの表と同じです。InfoTable 部品が決めています） */
   .job .sub-title {
     margin-bottom: var(--space-4);
   }
   .job :global(.info-table) {
-    table-layout: auto; /* 読み上げ用の表の名前が入っている表で、項目名の列が半分の幅にならないようにします */
     margin-bottom: 0;
   }
   /* 外部の求人票へのリンクの一覧。矢印のかわりに「外部のサイト」の印を付けます。

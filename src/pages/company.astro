@@ -19,18 +19,25 @@ import SectionHead from '../components/SectionHead.astro';
 import Val from '../components/Val.astro';
 import { company, offices } from '../data/site.ts';
 import { url } from '../lib/links.ts';
-import { hasTbd, isEmpty } from '../lib/tbd.ts';
+import { isEmpty } from '../lib/tbd.ts';
+import { commaChunks } from '../lib/wbr.ts';
 
 /** 代表者の表示（役職が書いてあれば「役職　氏名」） */
 const representative = isEmpty(company.representativeTitle)
   ? company.representative
   : `${company.representativeTitle.trim()}　${company.representative}`;
-
 /**
- * 「、」で区切った文を、「整骨院、」「デイサービス2か所、」のようなまとまりに分けます。
+ * 表の「代表者」の欄では、氏名を途中で改行させません
+ * （文字を大きくしている画面でも、「染川 / 秀一」のように、名前が2行に分かれないようにするためです）。
+ * 役職があれば、役職と全角の空きを、氏名の前に出します。
+ */
+const representativeTitle = isEmpty(company.representativeTitle) ? '' : `${company.representativeTitle.trim()}　`;
+
+/*
+ * 「事業内容」と「受付時間」は、「、」までのまとまり（「整骨院、」「デイサービス2か所、」や「9:00〜12:00、」）に分けて出します
+ * （commaChunks。src/lib/wbr.ts にあります）。
  * 画面がせまいときも、「メンタルカウ / ンセリング」「15:00〜 / 19:30」のような、言葉や時刻の途中での改行をさせないためです。
  */
-const chunks = (value: string) => (hasTbd(value) ? [value] : value.split(/(?<=、)/));
 ---
 <BaseLayout
   title="会社概要"
@@ -47,7 +54,13 @@ const chunks = (value: string) => (hasTbd(value) ? [value] : value.split(/(?<=�
       <SectionHead id="company-table-title" title="会社の基本情報" />
       <InfoTable caption="会社の基本情報">
         <InfoRow label="会社名" value={company.name} />
-        <InfoRow label="代表者" value={representative} />
+        {
+          !isEmpty(representative) && (
+            <InfoRow label="代表者">
+              <p>{representativeTitle}<span class="nb"><Val v={company.representative} /></span></p>
+            </InfoRow>
+          )
+        }
         <InfoRow label="所在地">
           <Address postalCode={company.postalCode} address={company.address} stacked />
         </InfoRow>
@@ -60,7 +73,7 @@ const chunks = (value: string) => (hasTbd(value) ? [value] : value.split(/(?<=�
           {
             !isEmpty(company.business) && (
               <p>
-                {chunks(company.business).map((chunk) => (
+                {commaChunks(company.business).map((chunk) => (
                   <span class="chunk">
                     <Val v={chunk} />
                   </span>
@@ -95,7 +108,7 @@ const chunks = (value: string) => (hasTbd(value) ? [value] : value.split(/(?<=�
                 {!isEmpty(company.phoneHours) && (
                   <p>
                     受付時間：
-                    {chunks(company.phoneHours).map((chunk) => (
+                    {commaChunks(company.phoneHours).map((chunk) => (
                       <span class="chunk">
                         <Val v={chunk} />
                       </span>
@@ -114,12 +127,9 @@ const chunks = (value: string) => (hasTbd(value) ? [value] : value.split(/(?<=�
 </BaseLayout>
 
 <style>
-  /* 会社の基本情報の表
-     ・項目名の列を、決まった幅（--label-col）にします
-       （読み上げ用の表の名前が入っている表では、列の幅を内容に合わせる設定にしないと、幅が半分ずつになってしまうためです）。
-     ・表が欄の最後にあるので、表の下の余白をなくして、次の欄までの間隔をほかの欄とそろえます。 */
+  /* 会社の基本情報の表。表が欄の最後にあるので、表の下の余白をなくして、次の欄までの間隔をほかの欄とそろえます
+     （項目名の列の幅は、ほかのページの表と同じです。InfoTable 部品が決めています）。 */
   .company-info :global(.info-table) {
-    table-layout: auto;
     margin-bottom: 0;
   }
   /* 「事業内容」の中の、事業所の一覧（各事業所のページへのリンク）。

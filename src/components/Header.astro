@@ -4,11 +4,12 @@
  * 事業所の並びは src/data/site.ts の offices の順番です。
  * パソコン表示の右上の電話番号は、事業所のページではその事業所の番号、ほかのページでは会社の代表番号です。
  * パソコン表示の事業所名は、「そめかわ／整骨院」「デイサービス／ほのぼの」のように、
- * はじめの言葉（下の LEADING_WORDS）のあとで2行に分けて、5つの名前の形をそろえます。
+ * はじめの言葉（src/lib/wbr.ts の LEADING_WORDS）のあとで2行に分けて、5つの名前の形をそろえます。
  * 今いるページには、名前の下に紺色の線を引きます。
  */
 import { company, offices } from '../data/site.ts';
 import { isCallable, telHref, url } from '../lib/links.ts';
+import { splitLeadingWord } from '../lib/wbr.ts';
 import LogoMark from './LogoMark.astro';
 import Phrase from './Phrase.astro';
 
@@ -25,20 +26,11 @@ const shortName = company.name.replace(/^株式会社/, '');
 const showPhone = isCallable(call.phone);
 const phoneLabel = call.name === company.name ? `${company.name}（代表）` : call.name;
 
-/** 事業所名のはじめに付く言葉。パソコン表示では、この言葉を1行目、残りを2行目に出します */
-const LEADING_WORDS = ['そめかわ', 'デイサービス'];
 /**
- * 事業所名を「はじめの言葉」と「残り」に分けます（あいだの空白は gap に残します）。
- * はじめの言葉が付かない名前は null を返し、そのときは文字の種類が変わる位置で改行させます（Phrase 部品）。
+ * 事業所名を「はじめの言葉」と「残り」に分けます（パソコン表示では、はじめの言葉を1行目、残りを2行目に出します）。
+ * はじめの言葉が付かない名前は null になり、そのときは文字の種類が変わる位置で改行させます（Phrase 部品）。
  */
-function splitName(name: string): { lead: string; gap: string; rest: string } | null {
-  const lead = LEADING_WORDS.find((word) => name.startsWith(word) && name.slice(word.length).trim() !== '');
-  if (!lead) return null;
-  const tail = name.slice(lead.length);
-  const rest = tail.trimStart();
-  return { lead, gap: tail.slice(0, tail.length - rest.length), rest };
-}
-const navOffices = offices.map((office) => ({ office, parts: splitName(office.name) }));
+const navOffices = offices.map((office) => ({ office, parts: splitLeadingWord(office.name) }));
 ---
 <header class="site-header">
   <div class="container header-top">

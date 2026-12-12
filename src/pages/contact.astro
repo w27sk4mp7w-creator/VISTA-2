@@ -21,24 +21,16 @@ import Val from '../components/Val.astro';
 import { company, offices } from '../data/site.ts';
 import { url } from '../lib/links.ts';
 import { hasPrivacyPage } from '../lib/pages.ts';
-import { hasTbd, isEmpty } from '../lib/tbd.ts';
+import { isEmpty } from '../lib/tbd.ts';
+import { commaChunks, splitLeadingWord } from '../lib/wbr.ts';
 
-/**
- * 受付時間を「9:00〜12:00、」「15:00〜19:30」のまとまりに分けます。
+/*
+ * 受付時間は、「9:00〜12:00、」「15:00〜19:30」のまとまりに分けて出します（commaChunks）。
  * 画面がせまいときも、「15:00〜 / 19:30」のように時刻の途中では改行させないためです。
+ * 事業所名は、最初の言葉（「そめかわ」「デイサービス」）と残りに分けて、1行に入りきらないときは、
+ * そのあいだだけで改行します（splitLeadingWord。例：そめかわ / メンタルカウンセリング）。
+ * ヘッダーのメニューの2行の名前と、同じ位置です。どちらも src/lib/wbr.ts にあります。
  */
-const timeChunks = (value: string) => (hasTbd(value) ? [value] : value.split(/(?<=、)/));
-
-/**
- * 事業所名を、最初の言葉（「そめかわ」「デイサービス」）と残りに分けます。
- * 1行に入りきらないときは、そのあいだだけで改行します（例：そめかわ / メンタルカウンセリング）。
- * ヘッダーのメニューの2行の名前と、同じ位置です。
- */
-const LEADING_WORDS = ['そめかわ', 'デイサービス'];
-const splitName = (name: string): [string, string] => {
-  const lead = LEADING_WORDS.find((word) => name.startsWith(word) && name.length > word.length);
-  return lead ? [lead, name.slice(lead.length)] : [name, ''];
-};
 
 /** 「お問い合わせフォームについて」の文。この区切りの位置でだけ改行します（「フォー / ム」のような改行をさせないため） */
 const formNotice = [
@@ -66,16 +58,16 @@ const formNotice = [
       <ul class="rule-list directory">
         {
           offices.map((office) => {
-            const [lead, rest] = splitName(office.name);
+            const name = splitLeadingWord(office.name);
             return (
               <li class="directory__row" data-theme={office.theme}>
                 <div class="directory__head">
                   <h3 class="directory__name">
-                    {rest ? (
+                    {name ? (
                       <>
-                        {lead}
+                        {name.lead}
                         <wbr />
-                        {rest}
+                        {name.gap + name.rest}
                       </>
                     ) : (
                       <Phrase text={office.name} />
@@ -91,7 +83,7 @@ const formNotice = [
                       <div>
                         <dt>受付時間</dt>
                         <dd>
-                          {timeChunks(office.phoneHours).map((chunk) => (
+                          {commaChunks(office.phoneHours).map((chunk) => (
                             <span class="chunk">
                               <Val v={chunk} />
                             </span>
@@ -155,7 +147,7 @@ const formNotice = [
                 {!isEmpty(company.phoneHours) && (
                   <p>
                     受付時間：
-                    {timeChunks(company.phoneHours).map((chunk) => (
+                    {commaChunks(company.phoneHours).map((chunk) => (
                       <span class="chunk">
                         <Val v={chunk} />
                       </span>

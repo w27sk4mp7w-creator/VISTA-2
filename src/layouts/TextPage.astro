@@ -14,13 +14,14 @@
  *   文章        … 1行は約40字。行の右端はそろえません。電話番号・時刻の範囲・段落の最後のひとことは、途中で改行しません
  *   ## 見出し   … 欄の見出し（下に細い線を引き、その左端を紺色の太い線にします）
  *   ### 小見出し … 小見出し
- *   表          … 横の細い線だけで区切った表
+ *   表          … 横の細い線だけで区切った表。列が3つ以上ある表は、スマホでは列がせまくなりすぎないように、
+ *                 表だけを横にずらして読めるようにします
  *   箇条書き    … 行頭に「・」、番号付きの箇条書きは「1.」
  */
 import BaseLayout from './BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { company } from '../data/site.ts';
-import { splitTail } from '../lib/wbr.ts';
+import { keepNumbers, paragraphParts, type Part } from '../lib/wbr.ts';
 
 interface Props {
   frontmatter: {
@@ -49,21 +50,35 @@ const description = frontmatter.description ?? `${company.name}の${frontmatter.
  * （ブラウザは「0798-20- / 5687」のように、ハイフンのあとで改行してしまうことがあるためです）。
  * 段落と箇条書きの最後のひとことも、ほかのページと同じように、途中で改行しないようにします
  * （最後の行に「ん。」のような1〜2文字だけが残らないようにするためです）。
+ * どこをひとまとまりにするかは、ほかのページの文章と同じく、src/lib/wbr.ts の paragraphParts・keepNumbers で決めています。
  * 書きかえるのは文字の部分だけで、タグの中（リンク先など）はそのままです。文字そのものは変わりません。
  */
-const KEEP_TOGETHER = /(?<![\d-])0\d{1,4}-\d{1,4}-\d{3,4}(?![\d-])|\d{1,2}:\d{2}[〜～~-]\d{1,2}:\d{2}/g;
-const keep = (text: string) => text.replace(KEEP_TOGETHER, '<span class="text-page__keep">$&</span>');
+const toHtml = (pieces: Part[]) =>
+  pieces
+    .map((piece) =>
+      piece.keep ? `<span class="text-page__keep${piece.end ? ' text-page__end' : ''}">${piece.text}</span>` : piece.text,
+    )
+    .join('');
 const parts = (await Astro.slots.render('default')).split(/(<[^>]*>)/);
-const body = parts
+const text = parts
   .map((part, i) => {
     if (part.startsWith('<')) return part;
     // すぐあとが </p> か </li> の文字（段落・箇条書きの最後）だけ、最後のひとことを分けます
-    // （「&」をふくむ文字は、記号の書き方をこわさないように、そのままにします）
+    // （「&」をふくむ文字は、記号の書き方をこわさないように、電話番号・時刻の範囲だけをまとめます）
     const last = /^<\/(p|li)>$/.test(parts[i + 1] ?? '') && !part.includes('&');
-    const [head, tail]: [string, string] = last ? splitTail(part) : [part, ''];
-    return tail ? `${keep(head)}<span class="text-page__keep">${keep(tail)}</span>` : keep(part);
+    return toHtml(last ? paragraphParts(part) : keepNumbers(part));
   })
   .join('');
+/**
+ * 列が3つ以上ある表は、<div class="text-page__table"> で囲みます（列が2つまでの表は、そのままです）。
+ * スマホでは、列がせまくなりすぎないように表の幅を広めにとり、表だけを横にずらして読めるようにします（下の「表」の決まり）。
+ * キーボードでも横にずらせるように、囲みには tabindex="0"（Tab キーで選べるようにする印）を付けます。
+ */
+const body = text.replace(/<table[\s>][\s\S]*?<\/table>/g, (table) => {
+  const firstRow = table.match(/<tr[\s>][\s\S]*?<\/tr>/)?.[0] ?? '';
+  const columns = (firstRow.match(/<t[hd][\s>]/g) ?? []).length;
+  return columns >= 3 ? `<div class="text-page__table" tabindex="0">${table}</div>` : table;
+});
 ---
 <BaseLayout title={frontmatter.title} description={description} path={path}>
   <PageHeader title={frontmatter.title} lead={frontmatter.lead} />
@@ -108,6 +123,13 @@ const body = parts
   /* 電話番号・時刻の範囲・段落の最後のひとこと（上で囲んだもの）は、途中で改行しません */
   .text-page :global(.text-page__keep) {
     white-space: nowrap;
+  }
+  /* 段落の最後のひとことと、そのすぐ前の言葉は、行の残りに入らないときは、そのまま次の行に送ります（2つのあいだでは改行できます）。
+     文字をとても大きくしているときなど、それだけで1行に入りきらないときは、画面の外にはみ出さないように、途中でも改行します
+     （ほかのページの KeepTail 部品と同じです） */
+  .text-page :global(.text-page__end) {
+    display: inline-block;
+    white-space: normal;
   }
   /* 文章は、行の右端をそろえません。このページの文章には電話番号・時刻・英数字がよく入り、
      途中で改行しない英数字が行の終わりに来ると、右端をそろえた行では字の間が大きく空いてしまうためです */
@@ -166,6 +188,16 @@ const body = parts
     border: 0;
     border-top: 1px solid var(--color-border);
   }
+  /* 列が3つ以上ある表（上で <div class="text-page__table"> で囲んだもの）。
+     表の幅が画面より広いときは、表だけを横にずらして読めるようにします（ページ全体は横にずれません）。
+     表の下の間隔（1.5em）は、上の「表」の決まりと同じ値で、表から囲みのほうに移しています */
+  .text-page :global(.text-page__table) {
+    margin-bottom: 1.5em;
+    overflow-x: auto;
+  }
+  .text-page :global(.text-page__table > table) {
+    margin-bottom: 0;
+  }
   /* スマホでは、表の字を少し小さくし、列のあいだを詰めて、列の幅を広くとります */
   @media (max-width: 599px) {
     .text-page :global(table) {
@@ -174,6 +206,10 @@ const body = parts
     .text-page :global(:is(th, td)) {
       padding-right: 1em;
     }
+    /* 列が3つ以上ある表は、列が1文字か2文字ずつの細い列にならないよう、表の幅を項目名の列2つ分（約30字）より狭くしません */
+    .text-page :global(.text-page__table > table) {
+      min-width: calc(var(--label-col) * 2);
+    }
   }
   /* 印刷するとき、見出しの下の紺色の太い線は、背景の色ではなく線で刷ります（背景の色は、ふつうは印刷されないため） */
   @media print {
@@ -181,6 +217,13 @@ const body = parts
       height: 0;
       border-top: 2px solid #000000;
       background: none;
+    }
+    /* 印刷するときは、表を横にずらせないので、紙の幅に収めます */
+    .text-page :global(.text-page__table) {
+      overflow: visible;
+    }
+    .text-page :global(.text-page__table > table) {
+      min-width: 0;
     }
   }
 </style>
